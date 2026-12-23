@@ -279,6 +279,19 @@
       font-size: 13.5px; font-weight: 800; cursor: pointer;
     }
 
+    .pdf-page-wrap {
+      position: relative; width: 100%; margin-bottom: 10px;
+      background: #ffffff; border-radius: 6px; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .pdf-page-wrap canvas { width: 100%; height: auto; display: block; }
+    .pdf-link-overlay {
+      position: absolute; cursor: pointer;
+      background: rgba(11, 138, 116, 0.08);
+      border: 1px dashed rgba(11, 138, 116, 0.45);
+      border-radius: 3px;
+    }
+
     #qrcode-source { display: none; }
   </style>
 </head>
@@ -643,24 +656,62 @@
       }
     }
 
+    async function fetchPdfBytes(url) {
+      const cacheBust = `${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`;
+      const res = await fetch(cacheBust, { mode: "cors", cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return new Uint8Array(await res.arrayBuffer());
+    }
+
     async function renderPdfToViewer(url, container) {
-      container.innerHTML = `<div style="padding:18px;text-align:center;color:#0b2d4d;font-weight:800;">جاري تحميل صفحات PDF...</div>`;
+      container.innerHTML = `<div style="padding:18px;text-align:center;color:#0b2d4d;font-weight:800;">جاري تحميل صفحات PDF وتفعيل الروابط الداخلية...</div>`;
       if (!window.pdfjsLib) {
         container.innerHTML = `<div style="padding:18px;text-align:center;color:#991b1b;font-weight:800;">تعذر تحميل عارض PDF.js</div>`;
         return;
       }
       try {
-        const pdf = await window.pdfjsLib.getDocument({ url }).promise;
+        const data = await fetchPdfBytes(url);
+        const pdf = await window.pdfjsLib.getDocument({ data, disableRange: true, disableStream: true }).promise;
         container.innerHTML = "";
+
         for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
           const page = await pdf.getPage(pageNum);
           const viewport = page.getViewport({ scale: 1.25 });
+
+          const wrap = document.createElement("div");
+          wrap.className = "pdf-page-wrap";
+
           const canvas = document.createElement("canvas");
           canvas.width = viewport.width;
           canvas.height = viewport.height;
-          canvas.style.cssText = "width:100%;height:auto;display:block;margin-bottom:10px;background:#fff;border-radius:6px;";
           await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-          container.appendChild(canvas);
+          wrap.appendChild(canvas);
+
+          const annotations = await page.getAnnotations({ intent: "display" });
+          for (const ann of annotations) {
+            if (ann.subtype !== "Link" || !ann.url || !Array.isArray(ann.rect)) continue;
+            const [x1, y1, x2, y2] = window.pdfjsLib.Util.transform(viewport.transform, ann.rect);
+            const leftPct = (Math.min(x1, x2) / viewport.width) * 100;
+            const topPct = (Math.min(y1, y2) / viewport.height) * 100;
+            const widthPct = (Math.abs(x2 - x1) / viewport.width) * 100;
+            const heightPct = (Math.abs(y2 - y1) / viewport.height) * 100;
+
+            const hotspot = document.createElement("a");
+            hotspot.className = "pdf-link-overlay";
+            hotspot.href = ann.url;
+            hotspot.title = ann.url;
+            hotspot.style.left = `${leftPct}%`;
+            hotspot.style.top = `${topPct}%`;
+            hotspot.style.width = `${Math.max(widthPct, 2)}%`;
+            hotspot.style.height = `${Math.max(heightPct, 1.5)}%`;
+            hotspot.addEventListener("click", (ev) => {
+              ev.preventDefault();
+              launchSmartExternalUrl(ann.url, ann.url);
+            });
+            wrap.appendChild(hotspot);
+          }
+
+          container.appendChild(wrap);
         }
       } catch (err) {
         container.innerHTML = `<div style="padding:18px;text-align:center;color:#991b1b;font-weight:800;">تعذر عرض PDF: ${err.message}</div>`;
@@ -760,7 +811,7 @@
 
     document.addEventListener("click", (e) => {
       const link = e.target.closest("a[href]");
-      if (!link) return;
+      if (!link || link.classList.contains("pdf-link-overlay")) return;
       const href = link.getAttribute("href") || "";
       const title = link.dataset.fileTitle || link.textContent?.trim() || "معاينة";
       if (launchSmartExternalUrl(href, title)) {
@@ -1179,6 +1230,7 @@
             url: `${GH_PAGES_BASE}/${encodeRepoPath(f.path)}`
           };
         });
+        cachedFiles.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
         renderFileList();
       } catch (err) {
         setFeedback(manageFeedback, `تعذر جلب الملفات: ${err.message}`, "err");
@@ -1238,6 +1290,9 @@
       const target = pendingDeleteItem;
       try {
         await deleteGitHubFile(target.fullPath, `Delete ${target.name}`, getGhToken());
+        const metaCache = loadMetaCache();
+        delete metaCache[target.fullPath];
+        saveMetaCache(metaCache);
         cachedFiles = cachedFiles.filter((x) => x.fullPath !== target.fullPath);
         renderFileList(); closeDeleteModal(); showToast("تم حذف الملف");
       } catch (err) { setFeedback(manageFeedback, err.message, "err"); closeDeleteModal(); }
@@ -1258,8 +1313,37 @@
       const err = validateAnyFile(file);
       if (err) return setFeedback(manageFeedback, err, "err");
       const target = pendingEditItem;
+      const token = getGhToken();
       try {
-        await upsertGitHubFile(target.fullPath, file, `Replace ${target.name}`, getGhToken());
+        const oldExt = (target.fullPath.split(".").pop() || "").toLowerCase();
+        const newExt = (file.name.split(".").pop() || "").toLowerCase();
+        const sameExt = oldExt === newExt;
+        const targetPath = sameExt
+          ? target.fullPath
+          : `${target.fullPath.slice(0, target.fullPath.length - oldExt.length)}${newExt || "bin"}`;
+
+        await upsertGitHubFile(targetPath, file, `Replace ${target.name}`, token);
+        if (!sameExt && targetPath !== target.fullPath) {
+          await deleteGitHubFile(target.fullPath, `Remove old ${target.name}`, token);
+        }
+
+        const updatedAt = new Date().toISOString();
+        const metaCache = loadMetaCache();
+        if (targetPath !== target.fullPath) delete metaCache[target.fullPath];
+        metaCache[targetPath] = {
+          name: file.name, size: file.size, schoolNum: target.schoolNum || "",
+          pin: target.pin || "", studentNum: target.studentNum || "",
+          cipher: target.cipher || "", updated: updatedAt
+        };
+        saveMetaCache(metaCache);
+
+        cachedFiles = cachedFiles
+          .filter((x) => x.fullPath !== target.fullPath && x.fullPath !== targetPath)
+          .concat({
+            ...target, name: file.name, fullPath: targetPath,
+            url: `${GH_PAGES_BASE}/${encodeRepoPath(targetPath)}`, size: file.size, updated: updatedAt
+          });
+        cachedFiles.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
         renderFileList(); closeEditModal(); showToast("تم الاستبدال");
       } catch (e) { setFeedback(manageFeedback, e.message, "err"); }
     });
