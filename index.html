@@ -279,17 +279,25 @@
       font-size: 13.5px; font-weight: 800; cursor: pointer;
     }
 
+    /* عارض ملء الشاشة بدون شريط علوي أو أزرار */
+    #wadiaa-fullscreen-viewer {
+      display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh;
+      z-index: 30000; background: #111827; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
     .pdf-page-wrap {
-      position: relative; width: 100%; margin-bottom: 10px;
-      background: #ffffff; border-radius: 6px; overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      position: relative; width: 100vw; margin: 0; background: #ffffff;
     }
     .pdf-page-wrap canvas { width: 100%; height: auto; display: block; }
     .pdf-link-overlay {
       position: absolute; cursor: pointer;
-      background: rgba(11, 138, 116, 0.08);
-      border: 1px dashed rgba(11, 138, 116, 0.45);
-      border-radius: 3px;
+      background: transparent; border: none;
+    }
+    .fullscreen-back-fab {
+      position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px;
+      z-index: 30010; width: 38px; height: 38px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25); background: rgba(11, 45, 77, 0.55);
+      color: #ffffff; font-size: 18px; font-weight: 800; cursor: pointer;
+      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
     }
 
     #qrcode-source { display: none; }
@@ -425,7 +433,7 @@
           <div class="action-row">
             <button id="copy-result-btn" class="sec-btn" type="button">نسخ الرابط</button>
             <button id="download-qr-btn" class="sec-btn navy" type="button">تحميل QR</button>
-            <a id="open-result-btn" class="sec-btn teal" target="_blank" rel="noopener noreferrer">فتح الملف</a>
+            <a id="open-result-btn" class="sec-btn teal">فتح الملف</a>
           </div>
         </section>
       </section>
@@ -457,6 +465,11 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <div id="wadiaa-fullscreen-viewer" aria-label="عارض ملفات ملء الشاشة">
+    <button id="fullscreen-back-btn" class="fullscreen-back-fab" type="button" aria-label="رجوع">✕</button>
+    <div id="fullscreen-viewer-body"></div>
   </div>
 
   <div id="edit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
@@ -589,6 +602,10 @@
     const manageFeedback = document.getElementById("manage-feedback");
     const fileListEl = document.getElementById("file-list");
 
+    const fullscreenViewer = document.getElementById("wadiaa-fullscreen-viewer");
+    const fullscreenViewerBody = document.getElementById("fullscreen-viewer-body");
+    const fullscreenBackBtn = document.getElementById("fullscreen-back-btn");
+
     const deleteModal = document.getElementById("delete-modal");
     const deleteModalDesc = document.getElementById("delete-modal-desc");
     const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
@@ -645,6 +662,7 @@
     function isDirectAppScheme(rawUrl) {
       return /^(tel:|mailto:|sms:|whatsapp:|tg:|vnd\.youtube:|instagram:|fb:|twitter:|snapchat:|comgooglemaps:|intent:)/i.test(rawUrl);
     }
+
     function buildAndroidIntentUrl(rawUrl, pkg = "") {
       try {
         const u = new URL(rawUrl);
@@ -656,121 +674,9 @@
       }
     }
 
-    async function fetchPdfBytes(url) {
-      const cacheBust = `${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`;
-      const res = await fetch(cacheBust, { mode: "cors", cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return new Uint8Array(await res.arrayBuffer());
-    }
-
-    async function renderPdfToViewer(url, container) {
-      container.innerHTML = `<div style="padding:18px;text-align:center;color:#0b2d4d;font-weight:800;">جاري تحميل صفحات PDF وتفعيل الروابط الداخلية...</div>`;
-      if (!window.pdfjsLib) {
-        container.innerHTML = `<div style="padding:18px;text-align:center;color:#991b1b;font-weight:800;">تعذر تحميل عارض PDF.js</div>`;
-        return;
-      }
-      try {
-        const data = await fetchPdfBytes(url);
-        const pdf = await window.pdfjsLib.getDocument({ data, disableRange: true, disableStream: true }).promise;
-        container.innerHTML = "";
-
-        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-          const page = await pdf.getPage(pageNum);
-          const viewport = page.getViewport({ scale: 1.25 });
-
-          const wrap = document.createElement("div");
-          wrap.className = "pdf-page-wrap";
-
-          const canvas = document.createElement("canvas");
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-          wrap.appendChild(canvas);
-
-          const annotations = await page.getAnnotations({ intent: "display" });
-          for (const ann of annotations) {
-            if (ann.subtype !== "Link" || !ann.url || !Array.isArray(ann.rect)) continue;
-            const [x1, y1, x2, y2] = window.pdfjsLib.Util.transform(viewport.transform, ann.rect);
-            const leftPct = (Math.min(x1, x2) / viewport.width) * 100;
-            const topPct = (Math.min(y1, y2) / viewport.height) * 100;
-            const widthPct = (Math.abs(x2 - x1) / viewport.width) * 100;
-            const heightPct = (Math.abs(y2 - y1) / viewport.height) * 100;
-
-            const hotspot = document.createElement("a");
-            hotspot.className = "pdf-link-overlay";
-            hotspot.href = ann.url;
-            hotspot.title = ann.url;
-            hotspot.style.left = `${leftPct}%`;
-            hotspot.style.top = `${topPct}%`;
-            hotspot.style.width = `${Math.max(widthPct, 2)}%`;
-            hotspot.style.height = `${Math.max(heightPct, 1.5)}%`;
-            hotspot.addEventListener("click", (ev) => {
-              ev.preventDefault();
-              launchSmartExternalUrl(ann.url, ann.url);
-            });
-            wrap.appendChild(hotspot);
-          }
-
-          container.appendChild(wrap);
-        }
-      } catch (err) {
-        container.innerHTML = `<div style="padding:18px;text-align:center;color:#991b1b;font-weight:800;">تعذر عرض PDF: ${err.message}</div>`;
-      }
-    }
-
-    async function openInViewerModal(url, title = "معاينة الملف") {
-      if (!canReadProtectedFiles()) {
-        showToast("فعّل الحساب المعتمد ورمز GitHub أولاً");
-        return false;
-      }
-      let viewer = document.getElementById("wadiaa-viewer-modal");
-      if (!viewer) {
-        viewer = document.createElement("div");
-        viewer.id = "wadiaa-viewer-modal";
-        viewer.style.cssText = "position:fixed;inset:0;z-index:30000;background:rgba(7,31,54,0.82);display:flex;flex-direction:column;padding:12px;";
-        viewer.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b2d4d;color:#fff;padding:10px 14px;border-radius:12px 12px 0 0;">
-            <span id="wadiaa-viewer-title" style="font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
-            <div style="display:flex;gap:6px;flex-shrink:0;">
-              <button id="wadiaa-viewer-ext" type="button" style="background:#0b8a74;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">فتح خارجي</button>
-              <button id="wadiaa-viewer-close" type="button" style="background:#b91c1c;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">إغلاق</button>
-            </div>
-          </div>
-          <div id="wadiaa-viewer-body" style="flex:1;overflow:auto;background:#e2e8f0;padding:10px;border-radius:0 0 12px 12px;"></div>
-        `;
-        document.body.appendChild(viewer);
-        viewer.querySelector("#wadiaa-viewer-close").addEventListener("click", () => {
-          viewer.style.display = "none";
-          viewer.querySelector("#wadiaa-viewer-body").innerHTML = "";
-        });
-      }
-
-      const body = viewer.querySelector("#wadiaa-viewer-body");
-      const extBtn = viewer.querySelector("#wadiaa-viewer-ext");
-      viewer.querySelector("#wadiaa-viewer-title").textContent = title;
-      extBtn.onclick = () => {
-        if (!canReadProtectedFiles()) return showToast("فعّل الحساب ورمز GitHub أولاً");
-        if (window.AndroidBridge?.openUrl) return window.AndroidBridge.openUrl(url);
-        window.location.assign(url);
-      };
-
-      viewer.style.display = "flex";
-      if (/\.pdf($|[?#])/i.test(url)) {
-        await renderPdfToViewer(url, body);
-      } else {
-        body.innerHTML = `<iframe src="${url}" style="width:100%;height:100%;border:none;background:#fff;border-radius:8px;" referrerpolicy="no-referrer"></iframe>`;
-      }
-      return true;
-    }
-
-    function launchSmartExternalUrl(rawUrl, title = "") {
-      if (!rawUrl) return false;
-      const trimmed = String(rawUrl).trim();
-
-      if (trimmed.startsWith(GH_PAGES_BASE) && !canReadProtectedFiles()) {
-        showToast("فعّل الحساب المعتمد ورمز GitHub أولاً");
-        return true;
-      }
+    function launchAppIconDirect(rawUrl) {
+      const trimmed = String(rawUrl || "").trim();
+      if (!trimmed) return false;
 
       if (window.AndroidBridge && typeof window.AndroidBridge.openUrl === "function") {
         window.AndroidBridge.openUrl(trimmed);
@@ -793,37 +699,115 @@
           return true;
         }
         if (isIOS() && matched.iosScheme) {
-          window.location.href = trimmed;
+          window.location.href = matched.iosScheme;
           return true;
         }
       }
 
-      if (/^https?:\/\//i.test(trimmed)) {
-        if (trimmed.startsWith(GH_PAGES_BASE)) {
-          openInViewerModal(trimmed, title || trimmed);
-          return true;
-        }
-        window.location.assign(trimmed);
+      if (isAndroid()) {
+        window.location.href = buildAndroidIntentUrl(trimmed, "");
         return true;
       }
-      return false;
+
+      window.location.assign(trimmed);
+      return true;
     }
 
-    document.addEventListener("click", (e) => {
-      const link = e.target.closest("a[href]");
-      if (!link || link.classList.contains("pdf-link-overlay")) return;
-      const href = link.getAttribute("href") || "";
-      const title = link.dataset.fileTitle || link.textContent?.trim() || "معاينة";
-      if (launchSmartExternalUrl(href, title)) {
-        e.preventDefault();
-      }
-    }, true);
+    async function fetchPdfBytes(url) {
+      const cacheBust = `${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`;
+      const res = await fetch(cacheBust, { mode: "cors", cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return new Uint8Array(await res.arrayBuffer());
+    }
 
-    const nativeOpen = window.open.bind(window);
-    window.open = function(url, target, features) {
-      if (typeof url === "string" && launchSmartExternalUrl(url)) return null;
-      return nativeOpen(url, target, features);
-    };
+    async function openFullscreenPdf(url) {
+      if (!canReadProtectedFiles()) {
+        showToast("فعّل الحساب المعتمد ورمز GitHub أولاً");
+        return false;
+      }
+      fullscreenViewerBody.innerHTML = `<div style="padding:36px 16px;text-align:center;color:#fff;font-weight:800;">جاري تحميل الملف...</div>`;
+      fullscreenViewer.style.display = "block";
+
+      if (!window.pdfjsLib) {
+        fullscreenViewerBody.innerHTML = `<div style="padding:36px 16px;text-align:center;color:#fca5a5;font-weight:800;">تعذر تحميل مكتبة PDF</div>`;
+        return false;
+      }
+
+      try {
+        const data = await fetchPdfBytes(url);
+        const pdf = await window.pdfjsLib.getDocument({ data, disableRange: true, disableStream: true }).promise;
+        fullscreenViewerBody.innerHTML = "";
+
+        const screenW = window.innerWidth || document.documentElement.clientWidth || 390;
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const baseVp = page.getViewport({ scale: 1 });
+          const scale = Math.min(Math.max(screenW / baseVp.width, 1), 2.2);
+          const viewport = page.getViewport({ scale });
+
+          const wrap = document.createElement("div");
+          wrap.className = "pdf-page-wrap";
+
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+          wrap.appendChild(canvas);
+
+          const annotations = await page.getAnnotations({ intent: "display" });
+          for (const ann of annotations) {
+            if (ann.subtype !== "Link" || !ann.url || !Array.isArray(ann.rect)) continue;
+            const [x1, y1, x2, y2] = window.pdfjsLib.Util.transform(viewport.transform, ann.rect);
+            const leftPct = (Math.min(x1, x2) / viewport.width) * 100;
+            const topPct = (Math.min(y1, y2) / viewport.height) * 100;
+            const widthPct = (Math.abs(x2 - x1) / viewport.width) * 100;
+            const heightPct = (Math.abs(y2 - y1) / viewport.height) * 100;
+
+            const hotspot = document.createElement("a");
+            hotspot.className = "pdf-link-overlay";
+            hotspot.href = ann.url;
+            hotspot.style.left = `${leftPct}%`;
+            hotspot.style.top = `${topPct}%`;
+            hotspot.style.width = `${Math.max(widthPct, 2)}%`;
+            hotspot.style.height = `${Math.max(heightPct, 1.5)}%`;
+            hotspot.addEventListener("click", (ev) => {
+              ev.preventDefault();
+              launchAppIconDirect(ann.url);
+            });
+            wrap.appendChild(hotspot);
+          }
+
+          fullscreenViewerBody.appendChild(wrap);
+        }
+        return true;
+      } catch (err) {
+        fullscreenViewerBody.innerHTML = `<div style="padding:36px 16px;text-align:center;color:#fca5a5;font-weight:800;">تعذر فتح الملف: ${err.message}</div>`;
+        return false;
+      }
+    }
+
+    fullscreenBackBtn.addEventListener("click", () => {
+      fullscreenViewer.style.display = "none";
+      fullscreenViewerBody.innerHTML = "";
+    });
+
+    function handleFileOpen(url) {
+      if (!canReadProtectedFiles()) {
+        showToast("فعّل الحساب المعتمد ورمز GitHub أولاً");
+        return;
+      }
+      if (/\.pdf($|[?#])/i.test(url)) {
+        openFullscreenPdf(url);
+      } else {
+        launchAppIconDirect(url);
+      }
+    }
+
+    openResultBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (resultUrl.value) handleFileOpen(resultUrl.value);
+    });
 
     function saveAuthSession(active) {
       try {
@@ -1170,7 +1154,6 @@
         resultUrl.value = pagesUrl;
         cipherOutput.value = signed.cipher;
         openResultBtn.href = pagesUrl;
-        openResultBtn.dataset.fileTitle = selectedFile.name;
         resultCard.style.display = "block";
         setFeedback(uploadFeedback, `تم الرفع (${signed.modeLabel})`, "ok");
         showToast("تم الرفع وتوقيع QR");
@@ -1271,12 +1254,13 @@
         const editBtn = document.createElement("button");
         editBtn.type = "button"; editBtn.className = "sec-btn navy"; editBtn.textContent = "تعديل";
         editBtn.addEventListener("click", () => openEditModal(item));
-        const openLink = document.createElement("a");
-        openLink.className = "sec-btn teal"; openLink.href = item.url; openLink.dataset.fileTitle = item.name; openLink.textContent = "فتح";
+        const openBtn = document.createElement("button");
+        openBtn.type = "button"; openBtn.className = "sec-btn teal"; openBtn.textContent = "فتح";
+        openBtn.addEventListener("click", () => handleFileOpen(item.url));
         const delBtn = document.createElement("button");
         delBtn.type = "button"; delBtn.className = "sec-btn danger"; delBtn.textContent = "حذف";
         delBtn.addEventListener("click", () => openDeleteModal(item));
-        btns.append(copyBtn, editBtn, openLink, delBtn);
+        btns.append(copyBtn, editBtn, openBtn, delBtn);
         row.append(title, meta, btns);
         fileListEl.appendChild(row);
       });
