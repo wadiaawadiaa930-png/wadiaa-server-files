@@ -296,7 +296,6 @@
         </div>
       </header>
 
-      <!-- التحقق من الحساب المعتمد + رمز GitHub Token -->
       <section class="auth-box" aria-label="التحقق من الحساب ورمز GitHub">
         <div class="auth-top">
           <span id="auth-badge" class="badge locked">مقفل</span>
@@ -338,7 +337,6 @@
         <button id="tab-manage" class="tab-btn" type="button">إدارة الملفات</button>
       </nav>
 
-      <!-- الخانة 1: رفع ملف وتشفير QR -->
       <section id="panel-upload" class="tab-panel active">
         <label id="dropzone" for="pdf-file-input" class="dropzone">
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0b8a74" stroke-width="2">
@@ -400,7 +398,6 @@
         </section>
       </section>
 
-      <!-- الخانة 2: إدارة الملفات -->
       <section id="panel-manage" class="tab-panel">
         <div class="manage-toolbar" style="justify-content:flex-end;">
           <button id="refresh-btn" class="refresh-btn" type="button">تحديث القائمة</button>
@@ -430,7 +427,6 @@
     </main>
   </div>
 
-  <!-- نافذة تعديل/استبدال ملف PDF مع الإبقاء على نفس كود QR -->
   <div id="edit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
     <div class="modal-card">
       <h2 id="edit-modal-title" class="modal-title">استبدال الملف (نفس كود QR)</h2>
@@ -447,7 +443,6 @@
     </div>
   </div>
 
-  <!-- نافذة تأكيد الحذف الداخلية -->
   <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
     <div class="modal-card">
       <h2 id="delete-modal-title" class="modal-title">تأكيد حذف الملف</h2>
@@ -462,7 +457,7 @@
   <div id="qrcode-source"></div>
 
   <script type="module">
-    const GH_OWNER = "wadiaawadiaa930-hub"; // غيّره إذا كان اسم حسابك في GitHub مختلفاً
+    const GH_OWNER = "wadiaawadiaa930-png";
     const GH_REPO = "wadiaa-server-files";
     const GH_BRANCH = "main";
     const FOLDER_PATH = "pdfs";
@@ -796,6 +791,10 @@
       };
     }
 
+    function encodeRepoPath(path) {
+      return path.split("/").map(encodeURIComponent).join("/");
+    }
+
     async function ghRequest(path, { method = "GET", body = null, token = "" } = {}) {
       const headers = { Accept: "application/vnd.github+json" };
       if (token) headers.Authorization = `Bearer ${token}`;
@@ -814,7 +813,8 @@
     }
 
     async function upsertGitHubFile(fullPath, file, message, token) {
-      const existing = await ghRequest(`/contents/${encodeURIComponent(fullPath)}?ref=${GH_BRANCH}`, { token });
+      const encodedPath = encodeRepoPath(fullPath);
+      const existing = await ghRequest(`/contents/${encodedPath}?ref=${encodeURIComponent(GH_BRANCH)}`, { token });
       const contentBase64 = await fileToBase64(file);
       const payload = {
         message,
@@ -822,7 +822,7 @@
         branch: GH_BRANCH
       };
       if (existing?.sha) payload.sha = existing.sha;
-      return ghRequest(`/contents/${encodeURIComponent(fullPath)}`, {
+      return ghRequest(`/contents/${encodedPath}`, {
         method: "PUT",
         body: payload,
         token
@@ -830,9 +830,10 @@
     }
 
     async function deleteGitHubFile(fullPath, message, token) {
-      const existing = await ghRequest(`/contents/${encodeURIComponent(fullPath)}?ref=${GH_BRANCH}`, { token });
+      const encodedPath = encodeRepoPath(fullPath);
+      const existing = await ghRequest(`/contents/${encodedPath}?ref=${encodeURIComponent(GH_BRANCH)}`, { token });
       if (!existing?.sha) return;
-      return ghRequest(`/contents/${encodeURIComponent(fullPath)}`, {
+      return ghRequest(`/contents/${encodedPath}`, {
         method: "DELETE",
         body: { message, sha: existing.sha, branch: GH_BRANCH },
         token
@@ -958,7 +959,7 @@
 
       const safeName = selectedFile.name.replace(/[^\w.\-]/g, "_");
       const fullPath = `${FOLDER_PATH}/${schoolNum}_${pin}_${studentNum || "0"}_${Date.now()}_${safeName}`;
-      const pagesUrl = `${GH_PAGES_BASE}/${fullPath}`;
+      const pagesUrl = `${GH_PAGES_BASE}/${encodeRepoPath(fullPath)}`;
 
       uploadBtn.disabled = true;
       progressWrap.style.display = "block";
@@ -1004,7 +1005,7 @@
         cipherOutput.value = cipher;
         openResultBtn.href = pagesUrl;
         resultCard.style.display = "block";
-        setFeedback(uploadFeedback, `تم الرفع إلى GitHub (${signed.modeLabel})`, "ok");
+        setFeedback(uploadFeedback, `تم الرفع إلى ${GH_OWNER}/${GH_REPO}/${fullPath} (${signed.modeLabel})`, "ok");
         showToast("تم الرفع وتوقيع QR");
         triggerQrDownload();
       } catch (err) {
@@ -1073,7 +1074,13 @@
       const token = getGhToken();
 
       try {
-        const contents = await ghRequest(`/contents/${FOLDER_PATH}?ref=${GH_BRANCH}`, { token });
+        const contents = await ghRequest(`/contents/${encodeRepoPath(FOLDER_PATH)}?ref=${encodeURIComponent(GH_BRANCH)}`, { token });
+        if (!contents) {
+          cachedFiles = [];
+          renderFileList();
+          setFeedback(manageFeedback, "مجلد pdfs غير موجود بعد؛ سيتم إنشاؤه تلقائياً عند أول رفع.", "ok");
+          return;
+        }
         const list = Array.isArray(contents) ? contents.filter((x) => x.type === "file") : [];
         cachedFiles = list.map((f) => {
           const cached = metaCache[f.path] || {};
@@ -1087,7 +1094,7 @@
             pin: cached.pin || parsed.pin,
             studentNum: cached.studentNum || parsed.studentNum,
             cipher: cached.cipher || "",
-            url: `${GH_PAGES_BASE}/${f.path}`
+            url: `${GH_PAGES_BASE}/${encodeRepoPath(f.path)}`
           };
         });
         cachedFiles.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
