@@ -551,7 +551,11 @@
       }
       viewer.querySelector("#wadiaa-viewer-title").textContent = title;
       viewer.querySelector("#wadiaa-viewer-ext").href = url;
-      viewer.querySelector("#wadiaa-viewer-frame").src = url;
+      const isPdf = /\.pdf($|[?#])/i.test(url);
+      const frameUrl = isPdf
+        ? `https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(url)}`
+        : url;
+      viewer.querySelector("#wadiaa-viewer-frame").src = frameUrl;
       viewer.style.display = "flex";
     }
 
