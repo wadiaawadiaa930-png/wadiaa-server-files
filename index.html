@@ -94,7 +94,7 @@
     .badge { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 8px; }
     .badge.locked { background: #fee2e2; color: #991b1b; }
     .badge.unlocked { background: #dcfce7; color: #166534; }
-    .auth-row { display: flex; gap: 8px; }
+    .auth-row { display: flex; gap: 8px; margin-bottom: 8px; }
     .auth-input-wrap { position: relative; flex: 1; }
     .auth-input {
       width: 100%; padding: 9px 11px; padding-left: 56px; border-radius: var(--radius-sm);
@@ -112,7 +112,7 @@
     }
     .auth-btn.teal { background: var(--teal); }
     .auth-btn.danger { background: var(--danger); }
-    .auth-actions-sub { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; }
+    .auth-actions-sub { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 8px; flex-wrap: wrap; }
     .link-btn {
       border: none; background: transparent; color: var(--navy-2); font-family: inherit;
       font-size: 11.5px; font-weight: 800; cursor: pointer; padding: 0; text-decoration: underline;
@@ -216,12 +216,6 @@
     .sec-btn.danger { background: #fef2f2; color: var(--danger); border-color: #fca5a5; }
 
     .manage-toolbar { display: flex; gap: 8px; margin-bottom: 8px; }
-    .search-input {
-      flex: 1; padding: 10px 12px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); font-family: inherit; font-size: 13.5px;
-      outline: none; background: #ffffff; color: var(--text);
-    }
-    .search-input:focus { border-color: var(--teal); }
     .refresh-btn {
       padding: 10px 13px; border-radius: var(--radius-sm); border: 1px solid var(--border);
       background: #f4f7fa; color: var(--navy); font-family: inherit; font-size: 12.5px;
@@ -250,7 +244,7 @@
     }
     .file-name { font-size: 13.5px; font-weight: 800; color: var(--navy); word-break: break-word; }
     .file-meta { font-size: 11.5px; color: var(--muted); font-weight: 700; }
-    .file-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .file-btns { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
     .empty-state {
       padding: 28px 14px; text-align: center; color: var(--muted);
       font-size: 13px; font-weight: 700; border: 1px dashed var(--border); border-radius: var(--radius-md);
@@ -285,7 +279,7 @@
     <main class="app-card">
       <header class="brand-header">
         <div class="emblem" aria-hidden="true">
-          <svg viewBox="0 0 120 120" class="w-8 h-8" width="32" height="32">
+          <svg viewBox="0 0 120 120" width="32" height="32">
             <path d="M60 12 L96 24 L92 58 C90 74 78 86 60 94 C42 86 30 74 28 58 L24 24 Z"
                   fill="none" stroke="#e39e2b" stroke-width="7" stroke-linejoin="round" />
             <circle cx="60" cy="54" r="14" fill="#0b8a74" />
@@ -294,26 +288,36 @@
         </div>
         <div class="brand-meta">
           <h1 class="brand-title">WADIAA | وديعة</h1>
-          <span class="brand-sub">خادم PDF الموقّع</span>
+          <span class="brand-sub">خادم PDF الموقّع • GitHub</span>
         </div>
         <div id="storage-chip" class="status-chip">
           <span class="status-led" aria-hidden="true"></span>
-          <span id="storage-chip-label">Storage</span>
+          <span id="storage-chip-label">GitHub</span>
         </div>
       </header>
 
-      <!-- دخول Firebase المعتمد -->
-      <section class="auth-box" aria-label="التحقق من الحساب المعتمد">
+      <!-- التحقق من الحساب المعتمد + رمز GitHub Token -->
+      <section class="auth-box" aria-label="التحقق من الحساب ورمز GitHub">
         <div class="auth-top">
           <span id="auth-badge" class="badge locked">مقفل</span>
+          <span class="brand-sub">البريد المعتمد: wadiaawadiaa930@gmail.com</span>
         </div>
 
-        <form id="auth-login-form" class="auth-row">
-          <div class="auth-input-wrap">
-            <input id="auth-password" class="auth-input" type="password" required autocomplete="current-password" placeholder="كلمة سر الحساب المعتمد" />
-            <button id="toggle-password-btn" class="auth-toggle-pw" type="button">إظهار</button>
+        <form id="auth-login-form">
+          <div class="auth-row">
+            <div class="auth-input-wrap">
+              <input id="auth-password" class="auth-input" type="password" required autocomplete="current-password" placeholder="كلمة سر الحساب المعتمد" />
+              <button id="toggle-password-btn" class="auth-toggle-pw" type="button">إظهار</button>
+            </div>
+            <button id="auth-submit-btn" class="auth-btn" type="submit">تفعيل</button>
           </div>
-          <button id="auth-submit-btn" class="auth-btn" type="submit">تفعيل</button>
+          <div class="auth-row" style="margin-bottom:0;">
+            <div class="auth-input-wrap">
+              <input id="gh-token-input" class="auth-input" type="password" dir="ltr" placeholder="GitHub Token (ghp_...)" />
+              <button id="toggle-token-btn" class="auth-toggle-pw" type="button">إظهار</button>
+            </div>
+            <button id="save-token-btn" class="auth-btn teal" type="button">حفظ الرمز</button>
+          </div>
         </form>
 
         <div id="auth-session-bar" class="auth-top" style="display:none;margin-bottom:0;">
@@ -322,7 +326,8 @@
         </div>
 
         <div class="auth-actions-sub">
-          <button id="auth-reset-btn" class="link-btn" type="button">إرسال رابط استعادة كلمة السر</button>
+          <span id="token-status-label" class="brand-sub">الرمز: غير محفوظ</span>
+          <button id="clear-token-btn" class="link-btn" type="button">مسح الرمز المحفوظ</button>
         </div>
 
         <div id="auth-msg" class="auth-msg" role="status" aria-live="polite"></div>
@@ -341,7 +346,7 @@
             <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" />
           </svg>
           <p id="dropzone-title" class="dropzone-title">اختر أو اسحب ملف PDF هنا</p>
-          <span id="dropzone-meta" class="dropzone-meta">الحد الأقصى 25 MB • يُرفع ويُوقّع تلقائياً</span>
+          <span id="dropzone-meta" class="dropzone-meta">الحد الأقصى 25 MB • يُرفع إلى GitHub ويُوقّع تلقائياً</span>
         </label>
         <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" />
 
@@ -442,7 +447,7 @@
     </div>
   </div>
 
-    <!-- نافذة تأكيد الحذف الداخلية -->
+  <!-- نافذة تأكيد الحذف الداخلية -->
   <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
     <div class="modal-card">
       <h2 id="delete-modal-title" class="modal-title">تأكيد حذف الملف</h2>
@@ -457,46 +462,28 @@
   <div id="qrcode-source"></div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import {
-      getStorage, ref, uploadBytesResumable, getDownloadURL,
-      listAll, deleteObject, getMetadata
-    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
-    import {
-      getAuth, signInWithEmailAndPassword, sendPasswordResetEmail,
-      signOut, onAuthStateChanged, setPersistence, browserLocalPersistence
-    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAlVAJaYSSJq-ezXVV2Cel6s2KAAjmecf4",
-      authDomain: "wadiaa-cloud.firebaseapp.com",
-      projectId: "wadiaa-cloud",
-      storageBucket: "wadiaa-cloud.firebasestorage.app",
-      messagingSenderId: "824172552990",
-      appId: "1:824172552990:web:4f410db4c5135b8aa89f0f",
-      measurementId: "G-S61JVLKNH1"
-    };
+    const GH_OWNER = "wadiaawadiaa930-hub"; // غيّره إذا كان اسم حسابك في GitHub مختلفاً
+    const GH_REPO = "wadiaa-server-files";
+    const GH_BRANCH = "main";
+    const FOLDER_PATH = "pdfs";
+    const GH_PAGES_BASE = `https://${GH_OWNER}.github.io/${GH_REPO}`;
 
     const REQUIRED_EMAIL = "wadiaawadiaa930@gmail.com";
-    const SERVER_SIGN_ENDPOINT = "";
-    const LOCAL_DEV_HMAC_SECRET = "WADIAA_DEV_SECRET_2026";
+    const AUTH_PASS_HASH_KEY = "wadiaa_auth_hash_v1";
+    const GH_TOKEN_KEY = "wadiaa_gh_token_v1";
     const SIGNED_PREFIX = "WADIAA_SIGNED:";
+    const LOCAL_DEV_HMAC_SECRET = "WADIAA_DEV_SECRET_2026";
 
     const MAX_BYTES = 25 * 1024 * 1024;
-    const FOLDER_PATH = "pdfs";
-    const DEMO_STORAGE_KEY = "wadiaa_pdf_server_demo_v2";
     const META_CACHE_KEY = "wadiaa_pdf_server_meta_v2";
     const PREFS_KEY = "wadiaa_pdf_server_prefs_v2";
+    const SEQ_KEY = "wadiaa_pdf_server_seq_v1";
 
-    let app = null;
-    let storage = null;
-    let auth = null;
-    let isDemoMode = false;
     let isAuthenticated = false;
-    let currentUser = null;
     let selectedFile = null;
     let cachedFiles = [];
     let pendingDeleteItem = null;
+    let pendingEditItem = null;
     let lastQrCanvas = null;
 
     const toastEl = document.getElementById("toast");
@@ -508,10 +495,14 @@
     const authPasswordInput = document.getElementById("auth-password");
     const togglePasswordBtn = document.getElementById("toggle-password-btn");
     const authSubmitBtn = document.getElementById("auth-submit-btn");
+    const ghTokenInput = document.getElementById("gh-token-input");
+    const toggleTokenBtn = document.getElementById("toggle-token-btn");
+    const saveTokenBtn = document.getElementById("save-token-btn");
+    const clearTokenBtn = document.getElementById("clear-token-btn");
+    const tokenStatusLabel = document.getElementById("token-status-label");
     const authSessionBar = document.getElementById("auth-session-bar");
     const authSessionLabel = document.getElementById("auth-session-label");
     const authLogoutBtn = document.getElementById("auth-logout-btn");
-    const authResetBtn = document.getElementById("auth-reset-btn");
     const authMsg = document.getElementById("auth-msg");
 
     const tabUpload = document.getElementById("tab-upload");
@@ -561,7 +552,117 @@
     const confirmEditBtn = document.getElementById("confirm-edit-btn");
     const editQrPreview = document.getElementById("edit-qr-preview");
     const copyEditQrBtn = document.getElementById("copy-edit-qr-btn");
-    let pendingEditItem = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function setFeedback(el, msg, type = "") {
+      el.textContent = msg;
+      el.className = `feedback ${type}`.trim();
+    }
+
+    function setAuthMsg(msg, type = "") {
+      authMsg.textContent = msg;
+      authMsg.className = `auth-msg ${type}`.trim();
+    }
+
+    function getGhToken() {
+      return (localStorage.getItem(GH_TOKEN_KEY) || ghTokenInput.value || "").trim();
+    }
+
+    function updateTokenUI() {
+      const saved = (localStorage.getItem(GH_TOKEN_KEY) || "").trim();
+      if (saved) {
+        tokenStatusLabel.textContent = "الرمز: محفوظ محلياً";
+        chipEl.classList.remove("demo");
+        chipLabel.textContent = "GitHub";
+      } else {
+        tokenStatusLabel.textContent = "الرمز: غير محفوظ";
+        chipEl.classList.add("demo");
+        chipLabel.textContent = "قراءة فقط";
+      }
+    }
+
+    function updateAuthUI(unlocked) {
+      isAuthenticated = Boolean(unlocked);
+      if (isAuthenticated) {
+        authBadge.textContent = "مفعّل";
+        authBadge.className = "badge unlocked";
+        authForm.style.display = "none";
+        authSessionBar.style.display = "flex";
+        authSessionLabel.textContent = "الحساب المعتمد مفعّل للتوقيع والرفع";
+      } else {
+        authBadge.textContent = "مقفل";
+        authBadge.className = "badge locked";
+        authForm.style.display = "block";
+        authSessionBar.style.display = "none";
+      }
+      uploadBtn.disabled = !selectedFile || !isAuthenticated || !getGhToken();
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    togglePasswordBtn.addEventListener("click", () => {
+      const hidden = authPasswordInput.type === "password";
+      authPasswordInput.type = hidden ? "text" : "password";
+      togglePasswordBtn.textContent = hidden ? "إخفاء" : "إظهار";
+    });
+
+    toggleTokenBtn.addEventListener("click", () => {
+      const hidden = ghTokenInput.type === "password";
+      ghTokenInput.type = hidden ? "text" : "password";
+      toggleTokenBtn.textContent = hidden ? "إخفاء" : "إظهار";
+    });
+
+    saveTokenBtn.addEventListener("click", () => {
+      const tok = ghTokenInput.value.trim();
+      if (!tok) return setAuthMsg("أدخل رمز GitHub (ghp_...) أولاً.", "err");
+      localStorage.setItem(GH_TOKEN_KEY, tok);
+      updateTokenUI();
+      updateAuthUI(isAuthenticated);
+      setAuthMsg("تم حفظ رمز GitHub محلياً.", "ok");
+    });
+
+    clearTokenBtn.addEventListener("click", () => {
+      localStorage.removeItem(GH_TOKEN_KEY);
+      ghTokenInput.value = "";
+      updateTokenUI();
+      updateAuthUI(isAuthenticated);
+      setAuthMsg("تم مسح رمز GitHub المحفوظ.", "ok");
+    });
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pw = authPasswordInput.value;
+      if (!pw) return setAuthMsg("أدخل كلمة السر أولاً.", "err");
+      const hash = await sha256Hex(`${REQUIRED_EMAIL}:${pw}`);
+      const storedHash = localStorage.getItem(AUTH_PASS_HASH_KEY);
+      if (!storedHash) {
+        localStorage.setItem(AUTH_PASS_HASH_KEY, hash);
+        authPasswordInput.value = "";
+        updateAuthUI(true);
+        setAuthMsg("تم تعيين كلمة السر وتفعيل الحساب المعتمد.", "ok");
+        return;
+      }
+      if (hash !== storedHash) {
+        return setAuthMsg("كلمة السر غير صحيحة.", "err");
+      }
+      authPasswordInput.value = "";
+      updateAuthUI(true);
+      setAuthMsg("تم تفعيل الحساب المعتمد.", "ok");
+    });
+
+    authLogoutBtn.addEventListener("click", () => {
+      updateAuthUI(false);
+      setAuthMsg("تم قفل الحساب.", "ok");
+    });
 
     function bindDigits(inputEl, onChange) {
       inputEl.addEventListener("input", () => {
@@ -583,10 +684,20 @@
         if (p.schoolNum) schoolNumInput.value = String(p.schoolNum).replace(/[^0-9]/g, "");
         if (p.pin) pinCodeInput.value = String(p.pin).replace(/[^0-9]/g, "");
         if (p.studentNum) studentNumInput.value = String(p.studentNum).replace(/[^0-9]/g, "");
+        const savedToken = localStorage.getItem(GH_TOKEN_KEY) || "";
+        if (savedToken) ghTokenInput.value = savedToken;
       } catch (_) {}
     }
 
-    const SEQ_KEY = "wadiaa_pdf_server_seq_v1";
+    function savePrefs() {
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify({
+          schoolNum: schoolNumInput.value.trim(),
+          pin: pinCodeInput.value.trim(),
+          studentNum: studentNumInput.value.trim()
+        }));
+      } catch (_) {}
+    }
 
     function loadSeqMap() {
       try { return JSON.parse(localStorage.getItem(SEQ_KEY) || "{}"); }
@@ -630,17 +741,6 @@
       return nextLast;
     }
 
-
-    function savePrefs() {
-      try {
-        localStorage.setItem(PREFS_KEY, JSON.stringify({
-          schoolNum: schoolNumInput.value.trim(),
-          pin: pinCodeInput.value.trim(),
-          studentNum: studentNumInput.value.trim()
-        }));
-      } catch (_) {}
-    }
-
     function loadMetaCache() {
       try { return JSON.parse(localStorage.getItem(META_CACHE_KEY) || "{}"); }
       catch (_) { return {}; }
@@ -651,133 +751,24 @@
       catch (_) {}
     }
 
-    function loadDemoFiles() {
-      try { return JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY) || "[]"); }
-      catch (_) { return []; }
-    }
-
-    function saveDemoFiles(items) {
-      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(items));
-    }
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
-    }
-
-    function setFeedback(el, msg, type = "") {
-      el.textContent = msg;
-      el.className = `feedback ${type}`.trim();
-    }
-
-    function setAuthMsg(msg, type = "") {
-      authMsg.textContent = msg;
-      authMsg.className = `auth-msg ${type}`.trim();
-    }
-
-    function updateAuthUI(unlocked) {
-      isAuthenticated = Boolean(unlocked);
-      if (isAuthenticated) {
-        authBadge.textContent = "مفعّل";
-        authBadge.className = "badge unlocked";
-        authForm.style.display = "none";
-        authSessionBar.style.display = "flex";
-        authSessionLabel.textContent = "الحساب المعتمد مفعّل للتوقيع";
-      } else {
-        authBadge.textContent = "مقفل";
-        authBadge.className = "badge locked";
-        authForm.style.display = "flex";
-        authSessionBar.style.display = "none";
-      }
-      uploadBtn.disabled = !selectedFile || !isAuthenticated;
-    }
-
-    togglePasswordBtn.addEventListener("click", () => {
-      const hidden = authPasswordInput.type === "password";
-      authPasswordInput.type = hidden ? "text" : "password";
-      togglePasswordBtn.textContent = hidden ? "إخفاء" : "إظهار";
-    });
-
-    function initFirebase() {
-      try {
-        app = initializeApp(firebaseConfig, "wadiaa-pdf-signed");
-        storage = getStorage(app);
-        auth = getAuth(app);
-        setPersistence(auth, browserLocalPersistence).catch(() => {});
-        onAuthStateChanged(auth, (user) => {
-          const email = (user?.email || "").trim().toLowerCase();
-          if (user && email === REQUIRED_EMAIL) {
-            currentUser = user;
-            updateAuthUI(true);
-          } else {
-            currentUser = null;
-            updateAuthUI(false);
-          }
-        });
-        chipEl.classList.remove("demo");
-        chipLabel.textContent = "Storage";
-      } catch (_) {
-        isDemoMode = true;
-        chipEl.classList.add("demo");
-        chipLabel.textContent = "معاينة";
-        updateAuthUI(false);
-      }
-    }
-
-    authForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const pw = authPasswordInput.value;
-      if (!pw) return setAuthMsg("أدخل كلمة السر أولاً.", "err");
-      authSubmitBtn.disabled = true;
-      authSubmitBtn.textContent = "...";
-      try {
-        if (!auth) throw new Error("auth_unavailable");
-        const cred = await signInWithEmailAndPassword(auth, REQUIRED_EMAIL, pw);
-        if ((cred.user?.email || "").trim().toLowerCase() !== REQUIRED_EMAIL) {
-          await signOut(auth);
-          throw new Error("unauthorized_account");
-        }
-        currentUser = cred.user;
-        authPasswordInput.value = "";
-        authPasswordInput.type = "password";
-        togglePasswordBtn.textContent = "إظهار";
-        updateAuthUI(true);
-        setAuthMsg("تم تفعيل التوقيع المعتمد.", "ok");
-      } catch (err) {
-        updateAuthUI(false);
-        setAuthMsg(`تعذر التحقق: ${err.code || err.message}`, "err");
-      } finally {
-        authSubmitBtn.disabled = false;
-        authSubmitBtn.textContent = "تفعيل";
-      }
-    });
-
-    authLogoutBtn.addEventListener("click", async () => {
-      try { if (auth) await signOut(auth); } catch (_) {}
-      currentUser = null;
-      updateAuthUI(false);
-      setAuthMsg("تم قفل التوقيع.", "ok");
-    });
-
-    authResetBtn.addEventListener("click", async () => {
-      try {
-        if (!auth) throw new Error("auth_unavailable");
-        await sendPasswordResetEmail(auth, REQUIRED_EMAIL);
-        setAuthMsg("تم إرسال رابط استعادة كلمة السر إلى الحساب المعتمد.", "ok");
-      } catch (err) {
-        setAuthMsg(`تعذر الإرسال: ${err.code || err.message}`, "err");
-      }
-    });
-
     function toBase64UrlFromBytes(bytes) {
       let bin = "";
       for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
       return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
-    async function signLocalAdapter({ url, refLabel, schoolNum, pin, studentNum, sourceEmail }) {
+    async function fileToBase64(file) {
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    async function signLocalAdapter({ url, refLabel, schoolNum, pin, studentNum }) {
       const enc = new TextEncoder();
       const payloadObj = {
         url,
@@ -786,7 +777,7 @@
         studentNum: studentNum || "",
         pin: pin || "",
         pins: pin ? [pin] : [],
-        sourceEmail,
+        sourceEmail: REQUIRED_EMAIL,
         iat: Date.now()
       };
       const payloadPart = toBase64UrlFromBytes(enc.encode(JSON.stringify(payloadObj)));
@@ -805,25 +796,47 @@
       };
     }
 
-    async function requestSignedPayload({ url, refLabel, schoolNum, pin, studentNum }) {
-      const sourceEmail = REQUIRED_EMAIL;
-      if (SERVER_SIGN_ENDPOINT && !SERVER_SIGN_ENDPOINT.includes("YOUR-SIGNING-SERVER")) {
-        const headers = { "Content-Type": "application/json" };
-        if (currentUser?.getIdToken) {
-          const token = await currentUser.getIdToken();
-          if (token) headers["Authorization"] = `Bearer ${token}`;
-        }
-        const res = await fetch(SERVER_SIGN_ENDPOINT, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({ url, ref: refLabel, schoolNum, pin, pins: pin ? [pin] : [], studentNum, sourceEmail })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) return { error: data.error || "رفض الخادم التوقيع." };
-        const raw = String(data.signedPayload || data.cipher || "").trim();
-        return { cipher: raw.startsWith(SIGNED_PREFIX) ? raw : `${SIGNED_PREFIX}${raw}`, modeLabel: data.modeLabel || "موقّع من الخادم" };
+    async function ghRequest(path, { method = "GET", body = null, token = "" } = {}) {
+      const headers = { Accept: "application/vnd.github+json" };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      if (body) headers["Content-Type"] = "application/json";
+      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}${path}`, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : null
+      });
+      if (res.status === 404) return null;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || `GitHub API error (${res.status})`);
       }
-      return signLocalAdapter({ url, refLabel, schoolNum, pin, studentNum, sourceEmail });
+      return data;
+    }
+
+    async function upsertGitHubFile(fullPath, file, message, token) {
+      const existing = await ghRequest(`/contents/${encodeURIComponent(fullPath)}?ref=${GH_BRANCH}`, { token });
+      const contentBase64 = await fileToBase64(file);
+      const payload = {
+        message,
+        content: contentBase64,
+        branch: GH_BRANCH
+      };
+      if (existing?.sha) payload.sha = existing.sha;
+      return ghRequest(`/contents/${encodeURIComponent(fullPath)}`, {
+        method: "PUT",
+        body: payload,
+        token
+      });
+    }
+
+    async function deleteGitHubFile(fullPath, message, token) {
+      const existing = await ghRequest(`/contents/${encodeURIComponent(fullPath)}?ref=${GH_BRANCH}`, { token });
+      if (!existing?.sha) return;
+      return ghRequest(`/contents/${encodeURIComponent(fullPath)}`, {
+        method: "DELETE",
+        body: { message, sha: existing.sha, branch: GH_BRANCH },
+        token
+      });
     }
 
     function renderQrCard(cipherText, refText) {
@@ -910,12 +923,12 @@
         selectedFile = null;
         uploadBtn.disabled = true;
         dropzoneTitle.textContent = "اختر أو اسحب ملف PDF هنا";
-        dropzoneMeta.textContent = "الحد الأقصى 25 MB • يُرفع ويُوقّع تلقائياً";
+        dropzoneMeta.textContent = "الحد الأقصى 25 MB • يُرفع إلى GitHub ويُوقّع تلقائياً";
         setFeedback(uploadFeedback, err, "err");
         return;
       }
       selectedFile = file;
-      uploadBtn.disabled = !isAuthenticated;
+      uploadBtn.disabled = !isAuthenticated || !getGhToken();
       dropzoneTitle.textContent = file.name;
       dropzoneMeta.textContent = `${formatBytes(file.size)} • جاهز للرفع والتوقيع`;
       setFeedback(uploadFeedback, "", "");
@@ -932,9 +945,10 @@
 
     uploadBtn.addEventListener("click", async () => {
       if (!selectedFile) return;
-      if (!isAuthenticated) {
-        return setFeedback(uploadFeedback, "يرجى تفعيل الحساب المعتمد أولاً.", "err");
-      }
+      if (!isAuthenticated) return setFeedback(uploadFeedback, "يرجى تفعيل الحساب المعتمد أولاً.", "err");
+      const token = getGhToken();
+      if (!token) return setFeedback(uploadFeedback, "يرجى إدخال وحفظ رمز GitHub (Token) أولاً.", "err");
+
       const schoolNum = schoolNumInput.value.trim();
       const pin = pinCodeInput.value.trim();
       const studentNum = studentNumInput.value.trim();
@@ -943,88 +957,60 @@
       savePrefs();
 
       const safeName = selectedFile.name.replace(/[^\w.\-]/g, "_");
-      const fullPath = `${FOLDER_PATH}/${Date.now()}_${safeName}`;
+      const fullPath = `${FOLDER_PATH}/${schoolNum}_${pin}_${studentNum || "0"}_${Date.now()}_${safeName}`;
+      const pagesUrl = `${GH_PAGES_BASE}/${fullPath}`;
 
       uploadBtn.disabled = true;
       progressWrap.style.display = "block";
-      progressFill.style.width = "0%";
-      setFeedback(uploadFeedback, "جاري الرفع...", "");
+      progressFill.style.width = "35%";
+      setFeedback(uploadFeedback, "جاري الرفع إلى GitHub...", "");
 
-      const finalizeWithUrl = async (url, notice) => {
-        const signed = await requestSignedPayload({
-          url,
+      try {
+        await upsertGitHubFile(fullPath, selectedFile, `Upload ${safeName} (school:${schoolNum}, pin:${pin})`, token);
+        progressFill.style.width = "85%";
+
+        const signed = await signLocalAdapter({
+          url: pagesUrl,
           refLabel: studentNum || safeName,
           schoolNum,
           pin,
           studentNum
         });
         const cipher = signed.cipher || "";
+
         const committedSeq = commitStudentSequence(schoolNum, pin, studentNum);
         if (committedSeq) {
           studentNumInput.value = String(committedSeq + 1);
           savePrefs();
         }
+
         const metaCache = loadMetaCache();
-        metaCache[fullPath] = { schoolNum, pin, studentNum, cipher };
+        metaCache[fullPath] = {
+          name: selectedFile.name,
+          size: selectedFile.size,
+          schoolNum,
+          pin,
+          studentNum,
+          cipher,
+          updated: new Date().toISOString()
+        };
         saveMetaCache(metaCache);
 
-        if (isDemoMode || !storage) {
-          const items = loadDemoFiles();
-          items.unshift({ name: selectedFile.name, fullPath, size: selectedFile.size, schoolNum, pin, studentNum, cipher, url, updated: new Date().toISOString() });
-          saveDemoFiles(items);
-        }
-
+        progressFill.style.width = "100%";
         renderQrCard(cipher, studentNum || pin);
         resultName.textContent = selectedFile.name;
         resultBadges.textContent = `مدرسة: ${schoolNum} • PIN: ${pin}${studentNum ? ` • تلميذ: ${studentNum}` : ""}`;
-        resultUrl.value = url;
+        resultUrl.value = pagesUrl;
         cipherOutput.value = cipher;
-        openResultBtn.href = url;
+        openResultBtn.href = pagesUrl;
         resultCard.style.display = "block";
-        setFeedback(uploadFeedback, `${notice} (${signed.modeLabel})`, "ok");
+        setFeedback(uploadFeedback, `تم الرفع إلى GitHub (${signed.modeLabel})`, "ok");
         showToast("تم الرفع وتوقيع QR");
         triggerQrDownload();
-      };
-
-      const demoUrl = `https://firebasestorage.googleapis.com/v0/b/wadiaa-cloud.firebasestorage.app/o/${encodeURIComponent(fullPath)}?alt=media&demo=1`;
-
-      if (isDemoMode || !storage) {
-        progressFill.style.width = "100%";
-        await finalizeWithUrl(demoUrl, "تم الحفظ في وضع المعاينة المحلي");
-        uploadBtn.disabled = false;
-        return;
-      }
-
-      try {
-        const fileRef = ref(storage, fullPath);
-        const task = uploadBytesResumable(fileRef, selectedFile, {
-          contentType: "application/pdf",
-          customMetadata: { schoolNum, pin, studentNum }
-        });
-
-        task.on(
-          "state_changed",
-          (snap) => {
-            const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
-            progressFill.style.width = `${pct}%`;
-            setFeedback(uploadFeedback, `جاري الرفع... ${pct}%`, "");
-          },
-          async (err) => {
-            isDemoMode = true;
-            chipEl.classList.add("demo");
-            chipLabel.textContent = "معاينة";
-            await finalizeWithUrl(demoUrl, `معاينة محلية (${err.code || "rules"})`);
-            uploadBtn.disabled = false;
-          },
-          async () => {
-            const url = await getDownloadURL(task.snapshot.ref);
-            await finalizeWithUrl(url, "تم الرفع إلى Firebase Storage");
-            uploadBtn.disabled = false;
-          }
-        );
       } catch (err) {
         setFeedback(uploadFeedback, `فشل الرفع: ${err.message}`, "err");
-        uploadBtn.disabled = false;
+      } finally {
+        uploadBtn.disabled = !selectedFile || !isAuthenticated || !getGhToken();
       }
     });
 
@@ -1065,50 +1051,51 @@
       }, "image/png");
     }
 
-    downloadQrBtn.addEventListener("click", triggerQrDownload););
+    downloadQrBtn.addEventListener("click", triggerQrDownload);
+
+    function parsePathMeta(path) {
+      const base = path.split("/").pop() || path;
+      const parts = base.split("_");
+      if (parts.length >= 4 && /^\d+$/.test(parts[0])) {
+        return {
+          schoolNum: parts[0],
+          pin: parts[1],
+          studentNum: parts[2] === "0" ? "" : parts[2]
+        };
+      }
+      return { schoolNum: "", pin: "", studentNum: "" };
+    }
 
     async function loadFilesList() {
-      fileListEl.innerHTML = `<div class="empty-state">جاري تحميل قائمة الملفات...</div>`;
+      fileListEl.innerHTML = `<div class="empty-state">جاري تحميل قائمة الملفات من GitHub...</div>`;
       setFeedback(manageFeedback, "", "");
       const metaCache = loadMetaCache();
-
-      if (isDemoMode || !storage) {
-        cachedFiles = loadDemoFiles();
-        renderFileList();
-        return;
-      }
+      const token = getGhToken();
 
       try {
-        const listRef = ref(storage, FOLDER_PATH);
-        const res = await listAll(listRef);
-        const items = await Promise.all(
-          res.items.map(async (itemRef) => {
-            const [url, meta] = await Promise.all([
-              getDownloadURL(itemRef),
-              getMetadata(itemRef).catch(() => ({}))
-            ]);
-            const cm = meta.customMetadata || {};
-            const cached = metaCache[itemRef.fullPath] || {};
-            return {
-              name: itemRef.name,
-              fullPath: itemRef.fullPath,
-              size: meta.size || 0,
-              updated: meta.updated || "",
-              schoolNum: cm.schoolNum || cached.schoolNum || "",
-              pin: cm.pin || cached.pin || "",
-              studentNum: cm.studentNum || cached.studentNum || "",
-              cipher: cached.cipher || "",
-              url
-            };
-          })
-        );
-        items.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
-        cachedFiles = items;
+        const contents = await ghRequest(`/contents/${FOLDER_PATH}?ref=${GH_BRANCH}`, { token });
+        const list = Array.isArray(contents) ? contents.filter((x) => x.type === "file") : [];
+        cachedFiles = list.map((f) => {
+          const cached = metaCache[f.path] || {};
+          const parsed = parsePathMeta(f.path);
+          return {
+            name: cached.name || f.name,
+            fullPath: f.path,
+            size: f.size || 0,
+            updated: cached.updated || "",
+            schoolNum: cached.schoolNum || parsed.schoolNum,
+            pin: cached.pin || parsed.pin,
+            studentNum: cached.studentNum || parsed.studentNum,
+            cipher: cached.cipher || "",
+            url: `${GH_PAGES_BASE}/${f.path}`
+          };
+        });
+        cachedFiles.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
         renderFileList();
       } catch (err) {
-        cachedFiles = loadDemoFiles();
+        cachedFiles = [];
         renderFileList();
-        setFeedback(manageFeedback, `تعذر جلب Storage (${err.code || "rules"}) — عرض السجل المحلي.`, "err");
+        setFeedback(manageFeedback, `تعذر جلب الملفات من GitHub: ${err.message}`, "err");
       }
     }
 
@@ -1151,7 +1138,6 @@
 
         const btns = document.createElement("div");
         btns.className = "file-btns";
-        btns.style.gridTemplateColumns = "1fr 1fr 1fr 1fr";
 
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
@@ -1186,7 +1172,7 @@
 
     function openDeleteModal(item) {
       pendingDeleteItem = item;
-      deleteModalDesc.textContent = `سيتم حذف الملف «${item.name}» نهائياً وإبطال رابطه المباشر.`;
+      deleteModalDesc.textContent = `سيتم حذف الملف «${item.name}» من GitHub نهائياً.`;
       deleteModal.classList.add("open");
     }
 
@@ -1200,23 +1186,21 @@
 
     confirmDeleteBtn.addEventListener("click", async () => {
       if (!pendingDeleteItem) return;
+      const token = getGhToken();
+      if (!token) return setFeedback(manageFeedback, "أدخل رمز GitHub أولاً للحذف.", "err");
       const target = pendingDeleteItem;
       confirmDeleteBtn.disabled = true;
       try {
-        if (!isDemoMode && storage && target.fullPath) {
-          await deleteObject(ref(storage, target.fullPath));
-        }
+        await deleteGitHubFile(target.fullPath, `Delete ${target.name}`, token);
         const metaCache = loadMetaCache();
         delete metaCache[target.fullPath];
         saveMetaCache(metaCache);
-        const demoItems = loadDemoFiles().filter((x) => x.fullPath !== target.fullPath);
-        saveDemoFiles(demoItems);
         cachedFiles = cachedFiles.filter((x) => x.fullPath !== target.fullPath);
         renderFileList();
         showToast("تم حذف الملف");
         closeDeleteModal();
       } catch (err) {
-        setFeedback(manageFeedback, `تعذر الحذف: ${err.code || err.message}`, "err");
+        setFeedback(manageFeedback, `تعذر الحذف: ${err.message}`, "err");
         closeDeleteModal();
       } finally {
         confirmDeleteBtn.disabled = false;
@@ -1227,7 +1211,7 @@
       pendingEditItem = item;
       editPdfInput.value = "";
       editQrPreview.value = item.cipher || item.url || "";
-      editModalDesc.textContent = `استبدال ملف «${item.name}» (يحذف القديم ويضع الجديد في مكانه مع بقاء نفس كود QR).`;
+      editModalDesc.textContent = `استبدال ملف «${item.name}» في نفس المسار مع بقاء نفس كود QR.`;
       editModal.classList.add("open");
     }
     copyEditQrBtn.addEventListener("click", () => copyText(editQrPreview.value, "تم نسخ كود QR"));
@@ -1243,6 +1227,8 @@
 
     confirmEditBtn.addEventListener("click", async () => {
       if (!pendingEditItem) return;
+      const token = getGhToken();
+      if (!token) return setFeedback(manageFeedback, "أدخل رمز GitHub أولاً للتعديل.", "err");
       const file = editPdfInput.files?.[0] || null;
       const err = validatePdf(file);
       if (err) return setFeedback(manageFeedback, err, "err");
@@ -1250,61 +1236,40 @@
       const target = pendingEditItem;
       confirmEditBtn.disabled = true;
       try {
-        let nextUrl = target.url;
-        if (!isDemoMode && storage && target.fullPath) {
-          const fileRef = ref(storage, target.fullPath);
-          try { await deleteObject(fileRef); } catch (_) {}
-          await uploadBytesResumable(fileRef, file, {
-            contentType: "application/pdf",
-            customMetadata: {
-              schoolNum: target.schoolNum || "",
-              pin: target.pin || "",
-              studentNum: target.studentNum || ""
-            }
-          });
-          nextUrl = await getDownloadURL(fileRef);
-        }
-
-        // الإبقاء على نفس كود QR (target.cipher) دون تغييره
+        await upsertGitHubFile(target.fullPath, file, `Replace ${target.name}`, token);
         const preservedCipher = target.cipher || "";
         const metaCache = loadMetaCache();
-        if (target.fullPath) {
-          metaCache[target.fullPath] = {
-            schoolNum: target.schoolNum || "",
-            pin: target.pin || "",
-            studentNum: target.studentNum || "",
-            cipher: preservedCipher
-          };
-          saveMetaCache(metaCache);
-        }
-
-        const demoItems = loadDemoFiles().map((x) =>
-          x.fullPath === target.fullPath
-            ? { ...x, name: file.name, size: file.size, url: nextUrl, cipher: preservedCipher, updated: new Date().toISOString() }
-            : x
-        );
-        saveDemoFiles(demoItems);
-
+        metaCache[target.fullPath] = {
+          name: file.name,
+          size: file.size,
+          schoolNum: target.schoolNum || "",
+          pin: target.pin || "",
+          studentNum: target.studentNum || "",
+          cipher: preservedCipher,
+          updated: new Date().toISOString()
+        };
+        saveMetaCache(metaCache);
         cachedFiles = cachedFiles.map((x) =>
           x.fullPath === target.fullPath
-            ? { ...x, name: file.name, size: file.size, url: nextUrl, cipher: preservedCipher }
+            ? { ...x, name: file.name, size: file.size, cipher: preservedCipher }
             : x
         );
-
         renderFileList();
         showToast("تم تعديل الملف مع الإبقاء على نفس كود QR");
         closeEditModal();
       } catch (e) {
-        setFeedback(manageFeedback, `تعذر التعديل: ${e.code || e.message}`, "err");
+        setFeedback(manageFeedback, `تعذر التعديل: ${e.message}`, "err");
       } finally {
         confirmEditBtn.disabled = false;
       }
     });
+
     refreshBtn.addEventListener("click", loadFilesList);
 
     loadPrefs();
     syncStudentSequenceFromInputs();
-    initFirebase();
+    updateTokenUI();
+    updateAuthUI(false);
   </script>
 </body>
 </html>
