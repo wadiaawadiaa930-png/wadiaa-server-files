@@ -1,49 +1,1310 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Wadiaa — بطاقة التعريف</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>وديعة | WADIAA — خادم رفع وإدارة PDF الموقّع</title>
+
+  <meta name="theme-color" content="#0c3559" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="وديعة" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f5f6f8; color: #111; }
-    .box { max-width: 720px; margin: 0 auto; background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 16px; align-items: center; }
-    .btn { display: inline-block; padding: 10px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+    :root {
+      --navy: #0b2d4d;
+      --navy-2: #12416b;
+      --teal: #0b8a74;
+      --amber: #e39e2b;
+      --bg: #eef3f8;
+      --card: #ffffff;
+      --text: #0f2235;
+      --muted: #5a6d82;
+      --border: #d5e0ea;
+      --danger: #b91c1c;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
 
-    /* ألوان الأزرار */
-    .call { background: #16a34a; color: #fff; }
-    .wa { background: #25d366; color: #fff; }
-    .map { background: #2563eb; color: #fff; }
-    .open { background: #e5e7eb; color: #111; }
+    * { box-sizing: border-box; }
 
-    /* الرقم النصي القابل للنسخ */
-    .phone-text { display: inline-flex; align-items: center; padding: 10px 14px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 8px; font-weight: 700; user-select: all; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh;
+      font-family: 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #f7faff 0%, var(--bg) 65%, #e4ecf4 100%);
+      color: var(--text); -webkit-font-smoothing: antialiased;
+    }
 
-    iframe { width: 100%; height: 70vh; border: 1px solid #ddd; border-radius: 8px; }
+    .toast {
+      position: fixed; top: 18px; left: 50%;
+      transform: translateX(-50%) translateY(-16px); z-index: 20000;
+      background: var(--navy); color: #ffffff; border: 1.5px solid var(--teal);
+      border-radius: 12px; padding: 10px 18px; font-size: 13.5px; font-weight: 800;
+      box-shadow: 0 12px 28px rgba(7, 31, 54, 0.25); opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .app-screen { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 18px; }
+    .app-card {
+      width: 100%; max-width: 500px; background-color: var(--card);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 22px 20px 20px; box-shadow: 0 18px 42px rgba(11, 45, 77, 0.10);
+    }
+
+    .brand-header {
+      display: flex; align-items: center; gap: 12px;
+      padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .brand-meta { flex: 1; min-width: 0; }
+    .emblem {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(145deg, var(--navy), var(--navy-2));
+      border: 1.5px solid var(--amber); display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: 0 4px 10px rgba(11, 45, 77, 0.14);
+    }
+    .brand-title { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--navy); line-height: 1.25; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+
+    .status-chip {
+      padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #f4f7fa; color: var(--navy); font-family: inherit;
+      font-size: 11.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .status-led {
+      width: 8px; height: 8px; border-radius: 999px;
+      background-color: var(--teal); box-shadow: 0 0 0 3px rgba(11, 138, 116, 0.20);
+    }
+    .status-chip.demo { background: #fef3c7; border-color: #d97706; color: #92400e; }
+    .status-chip.demo .status-led { background-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22); }
+
+    .auth-box {
+      padding: 12px; border-radius: var(--radius-md);
+      background: #f8fbfe; border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .auth-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .badge { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 8px; }
+    .badge.locked { background: #fee2e2; color: #991b1b; }
+    .badge.unlocked { background: #dcfce7; color: #166534; }
+    .auth-row { display: flex; gap: 8px; }
+    .auth-input-wrap { position: relative; flex: 1; }
+    .auth-input {
+      width: 100%; padding: 9px 11px; padding-left: 56px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff; font-family: inherit; font-size: 13px; outline: none;
+    }
+    .auth-toggle-pw {
+      position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+      border: none; background: transparent; color: var(--navy); font-family: inherit;
+      font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .auth-btn {
+      padding: 9px 13px; border: none; border-radius: var(--radius-sm);
+      background: var(--navy); color: #ffffff; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      white-space: nowrap;
+    }
+    .auth-btn.teal { background: var(--teal); }
+    .auth-btn.danger { background: var(--danger); }
+    .auth-actions-sub { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; }
+    .link-btn {
+      border: none; background: transparent; color: var(--navy-2); font-family: inherit;
+      font-size: 11.5px; font-weight: 800; cursor: pointer; padding: 0; text-decoration: underline;
+    }
+    .auth-msg {
+      margin-top: 8px; padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; text-align: center; display: none;
+    }
+    .auth-msg.ok { display: block; background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; }
+    .auth-msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .tab-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      padding: 5px; border-radius: var(--radius-md);
+      background-color: var(--bg); border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 11px 12px; border: none; border-radius: var(--radius-sm);
+      background-color: transparent; color: var(--navy); font-family: inherit;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+    .tab-btn.active {
+      background-color: var(--navy); color: #ffffff;
+      box-shadow: 0 4px 10px rgba(11, 45, 77, 0.16);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .dropzone {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      width: 100%; min-height: 165px; padding: 18px 16px; border-radius: 18px;
+      border: 2px dashed var(--teal); background-color: #f7fbfa; color: var(--navy);
+      text-align: center; cursor: pointer; transition: background-color 0.18s ease, border-color 0.18s ease;
+      margin-bottom: 12px;
+    }
+    .dropzone.dragover { background-color: #e6f5f1; border-color: var(--navy); }
+    .dropzone-title { margin: 8px 0 4px; font-size: 14.5px; font-weight: 800; color: var(--navy); }
+    .dropzone-meta { font-size: 12px; color: var(--muted); font-weight: 700; }
+    #pdf-file-input { display: none; }
+
+    .primary-btn {
+      width: 100%; padding: 12px 14px; border: none; border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #ffffff;
+      font-family: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 14px rgba(11, 45, 77, 0.18);
+    }
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+    .meta-box {
+      margin-top: 12px; padding: 12px; border-radius: var(--radius-md);
+      background: #f4f8fc; border: 1.5px solid var(--border);
+    }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .meta-field.full { grid-column: 1 / -1; }
+    .meta-field label {
+      display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 5px;
+    }
+    .meta-field input {
+      width: 100%; padding: 9px 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff; color: var(--text);
+      font-family: 'Inter', 'Tajawal', sans-serif; font-size: 13.5px; font-weight: 700; outline: none;
+    }
+    .meta-field input:focus { border-color: var(--teal); }
+
+    .progress-wrap { margin-top: 12px; display: none; }
+    .progress-bar { width: 100%; height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--amber)); transition: width 0.15s ease; }
+
+    .feedback {
+      margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-sm);
+      font-size: 12.5px; font-weight: 800; text-align: center; display: none;
+    }
+    .feedback.ok { display: block; background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; }
+    .feedback.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .result-card {
+      margin-top: 14px; padding: 14px; border-radius: var(--radius-md);
+      background: #f8fbfe; border: 1px solid var(--border); display: none;
+    }
+    .result-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .qr-box {
+      width: 82px; height: 82px; border-radius: 10px; background: #ffffff;
+      border: 1px solid var(--border); padding: 4px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .result-badges { font-size: 11.5px; color: var(--muted); font-weight: 800; margin-bottom: 6px; }
+    .result-url, .cipher-box {
+      width: 100%; padding: 8px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff; color: var(--navy);
+      font-size: 11px; font-weight: 700; direction: ltr; text-align: left;
+    }
+    .cipher-row { display: flex; gap: 6px; margin-top: 8px; margin-bottom: 8px; }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+    .sec-btn {
+      padding: 9px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: #ffffff; color: var(--navy); font-family: inherit; font-size: 12px;
+      font-weight: 800; cursor: pointer; text-decoration: none; text-align: center;
+    }
+    .sec-btn.teal { background: var(--teal); color: #ffffff; border-color: var(--teal); }
+    .sec-btn.navy { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+    .sec-btn.danger { background: #fef2f2; color: var(--danger); border-color: #fca5a5; }
+
+    .manage-toolbar { display: flex; gap: 8px; margin-bottom: 8px; }
+    .search-input {
+      flex: 1; padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); font-family: inherit; font-size: 13.5px;
+      outline: none; background: #ffffff; color: var(--text);
+    }
+    .search-input:focus { border-color: var(--teal); }
+    .refresh-btn {
+      padding: 10px 13px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: #f4f7fa; color: var(--navy); font-family: inherit; font-size: 12.5px;
+      font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .filter-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      margin-bottom: 12px; padding: 10px; border-radius: var(--radius-md);
+      background: #f4f8fc; border: 1px solid var(--border);
+    }
+    .filter-field.full { grid-column: 1 / -1; }
+    .filter-field label {
+      display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px;
+    }
+    .filter-field input {
+      width: 100%; padding: 8px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff; color: var(--text);
+      font-family: 'Inter', 'Tajawal', sans-serif; font-size: 13px; font-weight: 700; outline: none;
+    }
+    .filter-field input:focus { border-color: var(--teal); }
+
+    .file-list { display: flex; flex-direction: column; gap: 9px; max-height: 360px; overflow-y: auto; }
+    .file-item {
+      padding: 12px; border-radius: var(--radius-md); background: #f8fbfe;
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px;
+    }
+    .file-name { font-size: 13.5px; font-weight: 800; color: var(--navy); word-break: break-word; }
+    .file-meta { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .file-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .empty-state {
+      padding: 28px 14px; text-align: center; color: var(--muted);
+      font-size: 13px; font-weight: 700; border: 1px dashed var(--border); border-radius: var(--radius-md);
+    }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 10000;
+      background: rgba(7, 31, 54, 0.58); backdrop-filter: blur(3px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 370px; background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.25);
+    }
+    .modal-title { margin: 0 0 8px; font-size: 16px; font-weight: 800; color: var(--navy); }
+    .modal-desc { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.5; word-break: break-word; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .confirm-del-btn {
+      padding: 10px; border: none; border-radius: var(--radius-sm);
+      background: var(--danger); color: #ffffff; font-family: inherit;
+      font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+
+    #qrcode-source { display: none; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>ملف التعريف والطوارئ</h2>
-    <div class="actions">
-      <!-- 1. الاتصال الهاتفي بالصيغة الدولية -->
-      <a class="btn call" href="tel:+213564566015">اتصال مباشر</a>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-      <!-- 2. واتساب مع رسالة جاهزة -->
-      <a class="btn wa" href="https://wa.me/213564566015?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D9%88%D8%AC%D8%AF%D8%AA%20%D9%87%D8%B0%D9%87%20%D8%A7%D9%84%D8%A8%D8%B7%D8%A7%D9%82%D8%A9%20%D9%88%D8%A3%D8%AD%D8%AA%D8%A7%D8%AC%20%D9%84%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9." target="_blank" rel="noopener noreferrer">واتساب</a>
+  <div class="app-screen">
+    <main class="app-card">
+      <header class="brand-header">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="w-8 h-8" width="32" height="32">
+            <path d="M60 12 L96 24 L92 58 C90 74 78 86 60 94 C42 86 30 74 28 58 L24 24 Z"
+                  fill="none" stroke="#e39e2b" stroke-width="7" stroke-linejoin="round" />
+            <circle cx="60" cy="54" r="14" fill="#0b8a74" />
+            <circle cx="60" cy="54" r="5" fill="#ffffff" />
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <h1 class="brand-title">WADIAA | وديعة</h1>
+          <span class="brand-sub">خادم PDF الموقّع</span>
+        </div>
+        <div id="storage-chip" class="status-chip">
+          <span class="status-led" aria-hidden="true"></span>
+          <span id="storage-chip-label">Storage</span>
+        </div>
+      </header>
 
-      <!-- 3. الرقم النصي كمسار احتياطي للنسخ -->
-      <span class="phone-text" dir="ltr">+213 564 56 60 15</span>
+      <!-- دخول Firebase المعتمد -->
+      <section class="auth-box" aria-label="التحقق من الحساب المعتمد">
+        <div class="auth-top">
+          <span id="auth-badge" class="badge locked">مقفل</span>
+        </div>
 
-      <!-- 4. الخرائط (عدّل الإحداثيات إلى موقعك الفعلي) -->
-      <a class="btn map" href="https://maps.google.com/?q=35.1975,-0.6300" target="_blank" rel="noopener noreferrer">الموقع على الخريطة</a>
+        <form id="auth-login-form" class="auth-row">
+          <div class="auth-input-wrap">
+            <input id="auth-password" class="auth-input" type="password" required autocomplete="current-password" placeholder="كلمة سر الحساب المعتمد" />
+            <button id="toggle-password-btn" class="auth-toggle-pw" type="button">إظهار</button>
+          </div>
+          <button id="auth-submit-btn" class="auth-btn" type="submit">تفعيل</button>
+        </form>
 
-      <!-- 5. ملف PDF الداخلي -->
-      <a class="btn open" href="./alzheimer.pdf" target="_blank" rel="noopener">فتح PDF في نافذة جديدة</a>
-    </div>
+        <div id="auth-session-bar" class="auth-top" style="display:none;margin-bottom:0;">
+          <span id="auth-session-label" class="brand-sub" style="color:#065f46;">الحساب المعتمد مفعّل</span>
+          <button id="auth-logout-btn" class="auth-btn danger" type="button">قفل</button>
+        </div>
 
-    <!-- عرض ملف الـ PDF -->
-    <iframe src="./alzheimer.pdf" title="بطاقة التعريف"></iframe>
+        <div class="auth-actions-sub">
+          <button id="auth-reset-btn" class="link-btn" type="button">إرسال رابط استعادة كلمة السر</button>
+        </div>
+
+        <div id="auth-msg" class="auth-msg" role="status" aria-live="polite"></div>
+      </section>
+
+      <nav class="tab-bar" aria-label="أقسام التطبيق">
+        <button id="tab-upload" class="tab-btn active" type="button">رفع ملف</button>
+        <button id="tab-manage" class="tab-btn" type="button">إدارة الملفات</button>
+      </nav>
+
+      <!-- الخانة 1: رفع ملف وتشفير QR -->
+      <section id="panel-upload" class="tab-panel active">
+        <label id="dropzone" for="pdf-file-input" class="dropzone">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0b8a74" stroke-width="2">
+            <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" />
+          </svg>
+          <p id="dropzone-title" class="dropzone-title">اختر أو اسحب ملف PDF هنا</p>
+          <span id="dropzone-meta" class="dropzone-meta">الحد الأقصى 25 MB • يُرفع ويُوقّع تلقائياً</span>
+        </label>
+        <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" />
+
+        <button id="upload-btn" class="primary-btn" type="button" disabled>رفع وتشفير QR</button>
+
+        <div class="meta-box" aria-label="بيانات التوقيع والربط">
+          <div class="meta-grid">
+            <div class="meta-field">
+              <label for="school-num-input">رقم المدرسة</label>
+              <input id="school-num-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" placeholder="123456" />
+            </div>
+            <div class="meta-field">
+              <label for="pin-code-input">PIN</label>
+              <input id="pin-code-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" maxlength="8" placeholder="01" />
+            </div>
+            <div class="meta-field full">
+              <label for="student-num-input">رقم التلميذ</label>
+              <input id="student-num-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" placeholder="2026001" />
+            </div>
+          </div>
+        </div>
+
+        <div id="progress-wrap" class="progress-wrap">
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="upload-feedback" class="feedback" role="status" aria-live="polite"></div>
+
+        <section id="result-card" class="result-card">
+          <div class="result-top">
+            <div id="qr-holder" class="qr-box"></div>
+            <div style="flex:1;min-width:0;">
+              <div id="result-name" class="file-name" style="margin-bottom:4px;"></div>
+              <div id="result-badges" class="result-badges"></div>
+              <input id="result-url" class="result-url" type="text" readonly />
+            </div>
+          </div>
+
+          <div class="cipher-row">
+            <input id="cipher-output" class="cipher-box" type="text" readonly placeholder="WADIAA_SIGNED:..." />
+            <button id="copy-cipher-btn" class="sec-btn" type="button">نسخ المشفّر</button>
+          </div>
+
+          <div class="action-row">
+            <button id="copy-result-btn" class="sec-btn" type="button">نسخ الرابط</button>
+            <button id="download-qr-btn" class="sec-btn navy" type="button">تحميل QR</button>
+            <a id="open-result-btn" class="sec-btn teal" target="_blank" rel="noopener noreferrer">فتح PDF</a>
+          </div>
+        </section>
+      </section>
+
+      <!-- الخانة 2: إدارة الملفات -->
+      <section id="panel-manage" class="tab-panel">
+        <div class="manage-toolbar" style="justify-content:flex-end;">
+          <button id="refresh-btn" class="refresh-btn" type="button">تحديث القائمة</button>
+        </div>
+
+        <div class="filter-grid" aria-label="بحث برقم المدرسة والـ PIN ورقم التلميذ">
+          <div class="filter-field">
+            <label for="filter-school-input">رقم المدرسة</label>
+            <input id="filter-school-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" placeholder="بحث برقم المدرسة" />
+          </div>
+          <div class="filter-field">
+            <label for="filter-pin-input">PIN</label>
+            <input id="filter-pin-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" maxlength="8" placeholder="بحث بالـ PIN" />
+          </div>
+          <div class="filter-field full">
+            <label for="filter-student-input">رقم التلميذ</label>
+            <input id="filter-student-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" placeholder="بحث برقم التلميذ" />
+          </div>
+        </div>
+
+        <div id="manage-feedback" class="feedback" role="status" aria-live="polite"></div>
+
+        <div id="file-list" class="file-list">
+          <div class="empty-state">جاري تحميل قائمة الملفات...</div>
+        </div>
+      </section>
+    </main>
   </div>
+
+  <!-- نافذة تعديل/استبدال ملف PDF مع الإبقاء على نفس كود QR -->
+  <div id="edit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-card">
+      <h2 id="edit-modal-title" class="modal-title">استبدال الملف (نفس كود QR)</h2>
+      <p id="edit-modal-desc" class="modal-desc"></p>
+      <input id="edit-pdf-input" type="file" accept="application/pdf,.pdf" style="width:100%;margin-bottom:10px;font-size:12.5px;" />
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <input id="edit-qr-preview" class="cipher-box" type="text" readonly placeholder="كود QR محفوظ..." />
+        <button id="copy-edit-qr-btn" class="sec-btn" type="button">نسخ QR</button>
+      </div>
+      <div class="modal-actions">
+        <button id="cancel-edit-btn" class="sec-btn" type="button">إلغاء</button>
+        <button id="confirm-edit-btn" class="sec-btn teal" type="button">حفظ واستبدال</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- نافذة تأكيد الحذف الداخلية -->
+  <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-card">
+      <h2 id="delete-modal-title" class="modal-title">تأكيد حذف الملف</h2>
+      <p id="delete-modal-desc" class="modal-desc"></p>
+      <div class="modal-actions">
+        <button id="cancel-delete-btn" class="sec-btn" type="button">إلغاء</button>
+        <button id="confirm-delete-btn" class="confirm-del-btn" type="button">حذف نهائي</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="qrcode-source"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import {
+      getStorage, ref, uploadBytesResumable, getDownloadURL,
+      listAll, deleteObject, getMetadata
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
+    import {
+      getAuth, signInWithEmailAndPassword, sendPasswordResetEmail,
+      signOut, onAuthStateChanged, setPersistence, browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAlVAJaYSSJq-ezXVV2Cel6s2KAAjmecf4",
+      authDomain: "wadiaa-cloud.firebaseapp.com",
+      projectId: "wadiaa-cloud",
+      storageBucket: "wadiaa-cloud.firebasestorage.app",
+      messagingSenderId: "824172552990",
+      appId: "1:824172552990:web:4f410db4c5135b8aa89f0f",
+      measurementId: "G-S61JVLKNH1"
+    };
+
+    const REQUIRED_EMAIL = "wadiaawadiaa930@gmail.com";
+    const SERVER_SIGN_ENDPOINT = "";
+    const LOCAL_DEV_HMAC_SECRET = "WADIAA_DEV_SECRET_2026";
+    const SIGNED_PREFIX = "WADIAA_SIGNED:";
+
+    const MAX_BYTES = 25 * 1024 * 1024;
+    const FOLDER_PATH = "pdfs";
+    const DEMO_STORAGE_KEY = "wadiaa_pdf_server_demo_v2";
+    const META_CACHE_KEY = "wadiaa_pdf_server_meta_v2";
+    const PREFS_KEY = "wadiaa_pdf_server_prefs_v2";
+
+    let app = null;
+    let storage = null;
+    let auth = null;
+    let isDemoMode = false;
+    let isAuthenticated = false;
+    let currentUser = null;
+    let selectedFile = null;
+    let cachedFiles = [];
+    let pendingDeleteItem = null;
+    let lastQrCanvas = null;
+
+    const toastEl = document.getElementById("toast");
+    const chipEl = document.getElementById("storage-chip");
+    const chipLabel = document.getElementById("storage-chip-label");
+
+    const authBadge = document.getElementById("auth-badge");
+    const authForm = document.getElementById("auth-login-form");
+    const authPasswordInput = document.getElementById("auth-password");
+    const togglePasswordBtn = document.getElementById("toggle-password-btn");
+    const authSubmitBtn = document.getElementById("auth-submit-btn");
+    const authSessionBar = document.getElementById("auth-session-bar");
+    const authSessionLabel = document.getElementById("auth-session-label");
+    const authLogoutBtn = document.getElementById("auth-logout-btn");
+    const authResetBtn = document.getElementById("auth-reset-btn");
+    const authMsg = document.getElementById("auth-msg");
+
+    const tabUpload = document.getElementById("tab-upload");
+    const tabManage = document.getElementById("tab-manage");
+    const panelUpload = document.getElementById("panel-upload");
+    const panelManage = document.getElementById("panel-manage");
+
+    const dropzone = document.getElementById("dropzone");
+    const dropzoneTitle = document.getElementById("dropzone-title");
+    const dropzoneMeta = document.getElementById("dropzone-meta");
+    const fileInput = document.getElementById("pdf-file-input");
+    const uploadBtn = document.getElementById("upload-btn");
+    const schoolNumInput = document.getElementById("school-num-input");
+    const pinCodeInput = document.getElementById("pin-code-input");
+    const studentNumInput = document.getElementById("student-num-input");
+    const progressWrap = document.getElementById("progress-wrap");
+    const progressFill = document.getElementById("progress-fill");
+    const uploadFeedback = document.getElementById("upload-feedback");
+
+    const resultCard = document.getElementById("result-card");
+    const qrHolder = document.getElementById("qr-holder");
+    const qrcodeSource = document.getElementById("qrcode-source");
+    const resultName = document.getElementById("result-name");
+    const resultBadges = document.getElementById("result-badges");
+    const resultUrl = document.getElementById("result-url");
+    const cipherOutput = document.getElementById("cipher-output");
+    const copyCipherBtn = document.getElementById("copy-cipher-btn");
+    const copyResultBtn = document.getElementById("copy-result-btn");
+    const downloadQrBtn = document.getElementById("download-qr-btn");
+    const openResultBtn = document.getElementById("open-result-btn");
+
+    const filterSchoolInput = document.getElementById("filter-school-input");
+    const filterPinInput = document.getElementById("filter-pin-input");
+    const filterStudentInput = document.getElementById("filter-student-input");
+    const refreshBtn = document.getElementById("refresh-btn");
+    const manageFeedback = document.getElementById("manage-feedback");
+    const fileListEl = document.getElementById("file-list");
+
+    const deleteModal = document.getElementById("delete-modal");
+    const deleteModalDesc = document.getElementById("delete-modal-desc");
+    const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
+    const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
+    const editModal = document.getElementById("edit-modal");
+    const editModalDesc = document.getElementById("edit-modal-desc");
+    const editPdfInput = document.getElementById("edit-pdf-input");
+    const cancelEditBtn = document.getElementById("cancel-edit-btn");
+    const confirmEditBtn = document.getElementById("confirm-edit-btn");
+    const editQrPreview = document.getElementById("edit-qr-preview");
+    const copyEditQrBtn = document.getElementById("copy-edit-qr-btn");
+    let pendingEditItem = null;
+
+    function bindDigits(inputEl, onChange) {
+      inputEl.addEventListener("input", () => {
+        const cleaned = String(inputEl.value || "").replace(/[^0-9]/g, "");
+        if (inputEl.value !== cleaned) inputEl.value = cleaned;
+        if (onChange) onChange();
+      });
+    }
+    bindDigits(schoolNumInput, () => { savePrefs(); syncStudentSequenceFromInputs(true); });
+    bindDigits(pinCodeInput, () => { savePrefs(); syncStudentSequenceFromInputs(true); });
+    bindDigits(studentNumInput, savePrefs);
+    bindDigits(filterSchoolInput, renderFileList);
+    bindDigits(filterPinInput, renderFileList);
+    bindDigits(filterStudentInput, renderFileList);
+
+    function loadPrefs() {
+      try {
+        const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+        if (p.schoolNum) schoolNumInput.value = String(p.schoolNum).replace(/[^0-9]/g, "");
+        if (p.pin) pinCodeInput.value = String(p.pin).replace(/[^0-9]/g, "");
+        if (p.studentNum) studentNumInput.value = String(p.studentNum).replace(/[^0-9]/g, "");
+      } catch (_) {}
+    }
+
+    const SEQ_KEY = "wadiaa_pdf_server_seq_v1";
+
+    function loadSeqMap() {
+      try { return JSON.parse(localStorage.getItem(SEQ_KEY) || "{}"); }
+      catch (_) { return {}; }
+    }
+
+    function saveSeqMap(map) {
+      try { localStorage.setItem(SEQ_KEY, JSON.stringify(map)); }
+      catch (_) {}
+    }
+
+    function getSeqKey(schoolNum, pin) {
+      return `${String(schoolNum || "").trim()}__${String(pin || "").trim()}`;
+    }
+
+    function syncStudentSequenceFromInputs(forceResetIfEmpty = false) {
+      const schoolNum = schoolNumInput.value.trim();
+      const pin = pinCodeInput.value.trim();
+      if (!schoolNum || !pin) {
+        if (forceResetIfEmpty) studentNumInput.value = "";
+        return;
+      }
+      const seqMap = loadSeqMap();
+      const key = getSeqKey(schoolNum, pin);
+      const lastNum = parseInt(seqMap[key] || "0", 10) || 0;
+      if (forceResetIfEmpty || !studentNumInput.value.trim()) {
+        studentNumInput.value = String(lastNum + 1);
+        savePrefs();
+      }
+    }
+
+    function commitStudentSequence(schoolNum, pin, usedStudentNum) {
+      if (!schoolNum || !pin) return;
+      const seqMap = loadSeqMap();
+      const key = getSeqKey(schoolNum, pin);
+      const currentLast = parseInt(seqMap[key] || "0", 10) || 0;
+      const parsedUsed = parseInt(String(usedStudentNum || "").replace(/[^0-9]/g, ""), 10) || 0;
+      const nextLast = Math.max(currentLast, parsedUsed, currentLast + 1);
+      seqMap[key] = nextLast;
+      saveSeqMap(seqMap);
+      return nextLast;
+    }
+
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify({
+          schoolNum: schoolNumInput.value.trim(),
+          pin: pinCodeInput.value.trim(),
+          studentNum: studentNumInput.value.trim()
+        }));
+      } catch (_) {}
+    }
+
+    function loadMetaCache() {
+      try { return JSON.parse(localStorage.getItem(META_CACHE_KEY) || "{}"); }
+      catch (_) { return {}; }
+    }
+
+    function saveMetaCache(map) {
+      try { localStorage.setItem(META_CACHE_KEY, JSON.stringify(map)); }
+      catch (_) {}
+    }
+
+    function loadDemoFiles() {
+      try { return JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY) || "[]"); }
+      catch (_) { return []; }
+    }
+
+    function saveDemoFiles(items) {
+      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function setFeedback(el, msg, type = "") {
+      el.textContent = msg;
+      el.className = `feedback ${type}`.trim();
+    }
+
+    function setAuthMsg(msg, type = "") {
+      authMsg.textContent = msg;
+      authMsg.className = `auth-msg ${type}`.trim();
+    }
+
+    function updateAuthUI(unlocked) {
+      isAuthenticated = Boolean(unlocked);
+      if (isAuthenticated) {
+        authBadge.textContent = "مفعّل";
+        authBadge.className = "badge unlocked";
+        authForm.style.display = "none";
+        authSessionBar.style.display = "flex";
+        authSessionLabel.textContent = "الحساب المعتمد مفعّل للتوقيع";
+      } else {
+        authBadge.textContent = "مقفل";
+        authBadge.className = "badge locked";
+        authForm.style.display = "flex";
+        authSessionBar.style.display = "none";
+      }
+      uploadBtn.disabled = !selectedFile || !isAuthenticated;
+    }
+
+    togglePasswordBtn.addEventListener("click", () => {
+      const hidden = authPasswordInput.type === "password";
+      authPasswordInput.type = hidden ? "text" : "password";
+      togglePasswordBtn.textContent = hidden ? "إخفاء" : "إظهار";
+    });
+
+    function initFirebase() {
+      try {
+        app = initializeApp(firebaseConfig, "wadiaa-pdf-signed");
+        storage = getStorage(app);
+        auth = getAuth(app);
+        setPersistence(auth, browserLocalPersistence).catch(() => {});
+        onAuthStateChanged(auth, (user) => {
+          const email = (user?.email || "").trim().toLowerCase();
+          if (user && email === REQUIRED_EMAIL) {
+            currentUser = user;
+            updateAuthUI(true);
+          } else {
+            currentUser = null;
+            updateAuthUI(false);
+          }
+        });
+        chipEl.classList.remove("demo");
+        chipLabel.textContent = "Storage";
+      } catch (_) {
+        isDemoMode = true;
+        chipEl.classList.add("demo");
+        chipLabel.textContent = "معاينة";
+        updateAuthUI(false);
+      }
+    }
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pw = authPasswordInput.value;
+      if (!pw) return setAuthMsg("أدخل كلمة السر أولاً.", "err");
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = "...";
+      try {
+        if (!auth) throw new Error("auth_unavailable");
+        const cred = await signInWithEmailAndPassword(auth, REQUIRED_EMAIL, pw);
+        if ((cred.user?.email || "").trim().toLowerCase() !== REQUIRED_EMAIL) {
+          await signOut(auth);
+          throw new Error("unauthorized_account");
+        }
+        currentUser = cred.user;
+        authPasswordInput.value = "";
+        authPasswordInput.type = "password";
+        togglePasswordBtn.textContent = "إظهار";
+        updateAuthUI(true);
+        setAuthMsg("تم تفعيل التوقيع المعتمد.", "ok");
+      } catch (err) {
+        updateAuthUI(false);
+        setAuthMsg(`تعذر التحقق: ${err.code || err.message}`, "err");
+      } finally {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = "تفعيل";
+      }
+    });
+
+    authLogoutBtn.addEventListener("click", async () => {
+      try { if (auth) await signOut(auth); } catch (_) {}
+      currentUser = null;
+      updateAuthUI(false);
+      setAuthMsg("تم قفل التوقيع.", "ok");
+    });
+
+    authResetBtn.addEventListener("click", async () => {
+      try {
+        if (!auth) throw new Error("auth_unavailable");
+        await sendPasswordResetEmail(auth, REQUIRED_EMAIL);
+        setAuthMsg("تم إرسال رابط استعادة كلمة السر إلى الحساب المعتمد.", "ok");
+      } catch (err) {
+        setAuthMsg(`تعذر الإرسال: ${err.code || err.message}`, "err");
+      }
+    });
+
+    function toBase64UrlFromBytes(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    async function signLocalAdapter({ url, refLabel, schoolNum, pin, studentNum, sourceEmail }) {
+      const enc = new TextEncoder();
+      const payloadObj = {
+        url,
+        ref: refLabel || "",
+        schoolNum,
+        studentNum: studentNum || "",
+        pin: pin || "",
+        pins: pin ? [pin] : [],
+        sourceEmail,
+        iat: Date.now()
+      };
+      const payloadPart = toBase64UrlFromBytes(enc.encode(JSON.stringify(payloadObj)));
+      const key = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(LOCAL_DEV_HMAC_SECRET),
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"]
+      );
+      const sigBuffer = await crypto.subtle.sign("HMAC", key, enc.encode(payloadPart));
+      const sigPart = toBase64UrlFromBytes(new Uint8Array(sigBuffer));
+      return {
+        cipher: `${SIGNED_PREFIX}${payloadPart}.${sigPart}`,
+        modeLabel: "موقّع HMAC-SHA256"
+      };
+    }
+
+    async function requestSignedPayload({ url, refLabel, schoolNum, pin, studentNum }) {
+      const sourceEmail = REQUIRED_EMAIL;
+      if (SERVER_SIGN_ENDPOINT && !SERVER_SIGN_ENDPOINT.includes("YOUR-SIGNING-SERVER")) {
+        const headers = { "Content-Type": "application/json" };
+        if (currentUser?.getIdToken) {
+          const token = await currentUser.getIdToken();
+          if (token) headers["Authorization"] = `Bearer ${token}`;
+        }
+        const res = await fetch(SERVER_SIGN_ENDPOINT, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ url, ref: refLabel, schoolNum, pin, pins: pin ? [pin] : [], studentNum, sourceEmail })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return { error: data.error || "رفض الخادم التوقيع." };
+        const raw = String(data.signedPayload || data.cipher || "").trim();
+        return { cipher: raw.startsWith(SIGNED_PREFIX) ? raw : `${SIGNED_PREFIX}${raw}`, modeLabel: data.modeLabel || "موقّع من الخادم" };
+      }
+      return signLocalAdapter({ url, refLabel, schoolNum, pin, studentNum, sourceEmail });
+    }
+
+    function renderQrCard(cipherText, refText) {
+      qrcodeSource.innerHTML = "";
+      qrHolder.innerHTML = "";
+      const levels = [QRCode.CorrectLevel.M, QRCode.CorrectLevel.L, QRCode.CorrectLevel.H];
+      let ok = false;
+      for (const lvl of levels) {
+        try {
+          qrcodeSource.innerHTML = "";
+          new QRCode(qrcodeSource, {
+            text: cipherText,
+            width: 360,
+            height: 360,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: lvl
+          });
+          if (qrcodeSource.querySelector("canvas") || qrcodeSource.querySelector("img")) {
+            ok = true;
+            break;
+          }
+        } catch (_) {}
+      }
+      if (!ok) return false;
+
+      const src = qrcodeSource.querySelector("canvas") || qrcodeSource.querySelector("img");
+      const canvas = document.createElement("canvas");
+      const qrSize = 360, pad = 32, labelSpace = refText ? 54 : 12;
+      canvas.width = qrSize + pad * 2;
+      canvas.height = qrSize + pad * 2 + labelSpace;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(src, pad, pad, qrSize, qrSize);
+      if (refText) {
+        ctx.fillStyle = "#0b2d4d";
+        ctx.font = "bold 24px 'Inter', 'Tajawal', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(refText, canvas.width / 2, pad + qrSize + 26);
+      }
+      lastQrCanvas = canvas;
+
+      const thumb = document.createElement("canvas");
+      thumb.width = 74;
+      thumb.height = 74;
+      thumb.getContext("2d").drawImage(canvas, 0, 0, 74, 74);
+      qrHolder.appendChild(thumb);
+      return true;
+    }
+
+    function switchTab(mode) {
+      const isUpload = mode === "upload";
+      tabUpload.classList.toggle("active", isUpload);
+      tabManage.classList.toggle("active", !isUpload);
+      panelUpload.classList.toggle("active", isUpload);
+      panelManage.classList.toggle("active", !isUpload);
+      if (!isUpload) loadFilesList();
+    }
+
+    tabUpload.addEventListener("click", () => switchTab("upload"));
+    tabManage.addEventListener("click", () => switchTab("manage"));
+
+    function validatePdf(file) {
+      if (!file) return "لم يتم اختيار ملف.";
+      const okType = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+      if (!okType) return "يُسمح بملفات PDF فقط.";
+      if (file.size > MAX_BYTES) return "حجم الملف يتجاوز 25 MB.";
+      return null;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes && bytes !== 0) return "";
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function selectPdf(file) {
+      const err = validatePdf(file);
+      resultCard.style.display = "none";
+      if (err) {
+        selectedFile = null;
+        uploadBtn.disabled = true;
+        dropzoneTitle.textContent = "اختر أو اسحب ملف PDF هنا";
+        dropzoneMeta.textContent = "الحد الأقصى 25 MB • يُرفع ويُوقّع تلقائياً";
+        setFeedback(uploadFeedback, err, "err");
+        return;
+      }
+      selectedFile = file;
+      uploadBtn.disabled = !isAuthenticated;
+      dropzoneTitle.textContent = file.name;
+      dropzoneMeta.textContent = `${formatBytes(file.size)} • جاهز للرفع والتوقيع`;
+      setFeedback(uploadFeedback, "", "");
+    }
+
+    fileInput.addEventListener("change", (e) => selectPdf(e.target.files?.[0] || null));
+    ["dragenter", "dragover"].forEach((ev) => {
+      dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    });
+    ["dragleave", "drop"].forEach((ev) => {
+      dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); });
+    });
+    dropzone.addEventListener("drop", (e) => selectPdf(e.dataTransfer?.files?.[0] || null));
+
+    uploadBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      if (!isAuthenticated) {
+        return setFeedback(uploadFeedback, "يرجى تفعيل الحساب المعتمد أولاً.", "err");
+      }
+      const schoolNum = schoolNumInput.value.trim();
+      const pin = pinCodeInput.value.trim();
+      const studentNum = studentNumInput.value.trim();
+      if (!schoolNum) return setFeedback(uploadFeedback, "يرجى إدخال رقم المدرسة.", "err");
+      if (!pin) return setFeedback(uploadFeedback, "يرجى إدخال رقم PIN.", "err");
+      savePrefs();
+
+      const safeName = selectedFile.name.replace(/[^\w.\-]/g, "_");
+      const fullPath = `${FOLDER_PATH}/${Date.now()}_${safeName}`;
+
+      uploadBtn.disabled = true;
+      progressWrap.style.display = "block";
+      progressFill.style.width = "0%";
+      setFeedback(uploadFeedback, "جاري الرفع...", "");
+
+      const finalizeWithUrl = async (url, notice) => {
+        const signed = await requestSignedPayload({
+          url,
+          refLabel: studentNum || safeName,
+          schoolNum,
+          pin,
+          studentNum
+        });
+        const cipher = signed.cipher || "";
+        const committedSeq = commitStudentSequence(schoolNum, pin, studentNum);
+        if (committedSeq) {
+          studentNumInput.value = String(committedSeq + 1);
+          savePrefs();
+        }
+        const metaCache = loadMetaCache();
+        metaCache[fullPath] = { schoolNum, pin, studentNum, cipher };
+        saveMetaCache(metaCache);
+
+        if (isDemoMode || !storage) {
+          const items = loadDemoFiles();
+          items.unshift({ name: selectedFile.name, fullPath, size: selectedFile.size, schoolNum, pin, studentNum, cipher, url, updated: new Date().toISOString() });
+          saveDemoFiles(items);
+        }
+
+        renderQrCard(cipher, studentNum || pin);
+        resultName.textContent = selectedFile.name;
+        resultBadges.textContent = `مدرسة: ${schoolNum} • PIN: ${pin}${studentNum ? ` • تلميذ: ${studentNum}` : ""}`;
+        resultUrl.value = url;
+        cipherOutput.value = cipher;
+        openResultBtn.href = url;
+        resultCard.style.display = "block";
+        setFeedback(uploadFeedback, `${notice} (${signed.modeLabel})`, "ok");
+        showToast("تم الرفع وتوقيع QR");
+        triggerQrDownload();
+      };
+
+      const demoUrl = `https://firebasestorage.googleapis.com/v0/b/wadiaa-cloud.firebasestorage.app/o/${encodeURIComponent(fullPath)}?alt=media&demo=1`;
+
+      if (isDemoMode || !storage) {
+        progressFill.style.width = "100%";
+        await finalizeWithUrl(demoUrl, "تم الحفظ في وضع المعاينة المحلي");
+        uploadBtn.disabled = false;
+        return;
+      }
+
+      try {
+        const fileRef = ref(storage, fullPath);
+        const task = uploadBytesResumable(fileRef, selectedFile, {
+          contentType: "application/pdf",
+          customMetadata: { schoolNum, pin, studentNum }
+        });
+
+        task.on(
+          "state_changed",
+          (snap) => {
+            const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
+            progressFill.style.width = `${pct}%`;
+            setFeedback(uploadFeedback, `جاري الرفع... ${pct}%`, "");
+          },
+          async (err) => {
+            isDemoMode = true;
+            chipEl.classList.add("demo");
+            chipLabel.textContent = "معاينة";
+            await finalizeWithUrl(demoUrl, `معاينة محلية (${err.code || "rules"})`);
+            uploadBtn.disabled = false;
+          },
+          async () => {
+            const url = await getDownloadURL(task.snapshot.ref);
+            await finalizeWithUrl(url, "تم الرفع إلى Firebase Storage");
+            uploadBtn.disabled = false;
+          }
+        );
+      } catch (err) {
+        setFeedback(uploadFeedback, `فشل الرفع: ${err.message}`, "err");
+        uploadBtn.disabled = false;
+      }
+    });
+
+    function copyText(text, label = "تم النسخ") {
+      if (!text) return;
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast(label);
+    }
+
+    copyResultBtn.addEventListener("click", () => copyText(resultUrl.value, "تم نسخ الرابط"));
+    copyCipherBtn.addEventListener("click", () => copyText(cipherOutput.value, "تم نسخ النص المشفّر"));
+
+    function triggerQrDownload() {
+      if (!lastQrCanvas) return;
+      lastQrCanvas.toBlob((blob) => {
+        if (!blob) return;
+        const u = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = u;
+        a.download = `${studentNumInput.value.trim() || "wadiaa-qr"}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 1500);
+      }, "image/png");
+    }
+
+    downloadQrBtn.addEventListener("click", triggerQrDownload););
+
+    async function loadFilesList() {
+      fileListEl.innerHTML = `<div class="empty-state">جاري تحميل قائمة الملفات...</div>`;
+      setFeedback(manageFeedback, "", "");
+      const metaCache = loadMetaCache();
+
+      if (isDemoMode || !storage) {
+        cachedFiles = loadDemoFiles();
+        renderFileList();
+        return;
+      }
+
+      try {
+        const listRef = ref(storage, FOLDER_PATH);
+        const res = await listAll(listRef);
+        const items = await Promise.all(
+          res.items.map(async (itemRef) => {
+            const [url, meta] = await Promise.all([
+              getDownloadURL(itemRef),
+              getMetadata(itemRef).catch(() => ({}))
+            ]);
+            const cm = meta.customMetadata || {};
+            const cached = metaCache[itemRef.fullPath] || {};
+            return {
+              name: itemRef.name,
+              fullPath: itemRef.fullPath,
+              size: meta.size || 0,
+              updated: meta.updated || "",
+              schoolNum: cm.schoolNum || cached.schoolNum || "",
+              pin: cm.pin || cached.pin || "",
+              studentNum: cm.studentNum || cached.studentNum || "",
+              cipher: cached.cipher || "",
+              url
+            };
+          })
+        );
+        items.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
+        cachedFiles = items;
+        renderFileList();
+      } catch (err) {
+        cachedFiles = loadDemoFiles();
+        renderFileList();
+        setFeedback(manageFeedback, `تعذر جلب Storage (${err.code || "rules"}) — عرض السجل المحلي.`, "err");
+      }
+    }
+
+    function renderFileList() {
+      const qSchool = String(filterSchoolInput.value || "").trim();
+      const qPin = String(filterPinInput.value || "").trim();
+      const qStudent = String(filterStudentInput.value || "").trim();
+
+      const filtered = cachedFiles.filter((f) => {
+        const matchSchool = !qSchool || String(f.schoolNum || "").includes(qSchool);
+        const matchPin = !qPin || String(f.pin || "").includes(qPin);
+        const matchStudent = !qStudent || String(f.studentNum || "").includes(qStudent);
+        return matchSchool && matchPin && matchStudent;
+      });
+
+      if (!filtered.length) {
+        fileListEl.innerHTML = `<div class="empty-state">لا توجد ملفات مطابقة.</div>`;
+        return;
+      }
+
+      fileListEl.innerHTML = "";
+      filtered.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "file-item";
+
+        const title = document.createElement("div");
+        title.className = "file-name";
+        title.textContent = item.name;
+
+        const metaParts = [];
+        if (item.schoolNum) metaParts.push(`مدرسة: ${item.schoolNum}`);
+        if (item.pin) metaParts.push(`PIN: ${item.pin}`);
+        if (item.studentNum) metaParts.push(`تلميذ: ${item.studentNum}`);
+        const sz = formatBytes(item.size);
+        if (sz) metaParts.push(sz);
+
+        const meta = document.createElement("div");
+        meta.className = "file-meta";
+        meta.textContent = metaParts.length ? metaParts.join(" • ") : "PDF";
+
+        const btns = document.createElement("div");
+        btns.className = "file-btns";
+        btns.style.gridTemplateColumns = "1fr 1fr 1fr 1fr";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "sec-btn";
+        copyBtn.textContent = item.cipher ? "QR" : "نسخ";
+        copyBtn.addEventListener("click", () => copyText(item.cipher || item.url, item.cipher ? "تم نسخ المشفّر" : "تم نسخ الرابط"));
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "sec-btn navy";
+        editBtn.textContent = "تعديل";
+        editBtn.addEventListener("click", () => openEditModal(item));
+
+        const openLink = document.createElement("a");
+        openLink.className = "sec-btn teal";
+        openLink.href = item.url;
+        openLink.target = "_blank";
+        openLink.rel = "noopener noreferrer";
+        openLink.textContent = "فتح";
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "sec-btn danger";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", () => openDeleteModal(item));
+
+        btns.append(copyBtn, editBtn, openLink, delBtn);
+        row.append(title, meta, btns);
+        fileListEl.appendChild(row);
+      });
+    }
+
+    function openDeleteModal(item) {
+      pendingDeleteItem = item;
+      deleteModalDesc.textContent = `سيتم حذف الملف «${item.name}» نهائياً وإبطال رابطه المباشر.`;
+      deleteModal.classList.add("open");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteItem = null;
+      deleteModal.classList.remove("open");
+    }
+
+    cancelDeleteBtn.addEventListener("click", closeDeleteModal);
+    deleteModal.addEventListener("click", (e) => { if (e.target === deleteModal) closeDeleteModal(); });
+
+    confirmDeleteBtn.addEventListener("click", async () => {
+      if (!pendingDeleteItem) return;
+      const target = pendingDeleteItem;
+      confirmDeleteBtn.disabled = true;
+      try {
+        if (!isDemoMode && storage && target.fullPath) {
+          await deleteObject(ref(storage, target.fullPath));
+        }
+        const metaCache = loadMetaCache();
+        delete metaCache[target.fullPath];
+        saveMetaCache(metaCache);
+        const demoItems = loadDemoFiles().filter((x) => x.fullPath !== target.fullPath);
+        saveDemoFiles(demoItems);
+        cachedFiles = cachedFiles.filter((x) => x.fullPath !== target.fullPath);
+        renderFileList();
+        showToast("تم حذف الملف");
+        closeDeleteModal();
+      } catch (err) {
+        setFeedback(manageFeedback, `تعذر الحذف: ${err.code || err.message}`, "err");
+        closeDeleteModal();
+      } finally {
+        confirmDeleteBtn.disabled = false;
+      }
+    });
+
+    function openEditModal(item) {
+      pendingEditItem = item;
+      editPdfInput.value = "";
+      editQrPreview.value = item.cipher || item.url || "";
+      editModalDesc.textContent = `استبدال ملف «${item.name}» (يحذف القديم ويضع الجديد في مكانه مع بقاء نفس كود QR).`;
+      editModal.classList.add("open");
+    }
+    copyEditQrBtn.addEventListener("click", () => copyText(editQrPreview.value, "تم نسخ كود QR"));
+
+    function closeEditModal() {
+      pendingEditItem = null;
+      editPdfInput.value = "";
+      editModal.classList.remove("open");
+    }
+
+    cancelEditBtn.addEventListener("click", closeEditModal);
+    editModal.addEventListener("click", (e) => { if (e.target === editModal) closeEditModal(); });
+
+    confirmEditBtn.addEventListener("click", async () => {
+      if (!pendingEditItem) return;
+      const file = editPdfInput.files?.[0] || null;
+      const err = validatePdf(file);
+      if (err) return setFeedback(manageFeedback, err, "err");
+
+      const target = pendingEditItem;
+      confirmEditBtn.disabled = true;
+      try {
+        let nextUrl = target.url;
+        if (!isDemoMode && storage && target.fullPath) {
+          const fileRef = ref(storage, target.fullPath);
+          try { await deleteObject(fileRef); } catch (_) {}
+          await uploadBytesResumable(fileRef, file, {
+            contentType: "application/pdf",
+            customMetadata: {
+              schoolNum: target.schoolNum || "",
+              pin: target.pin || "",
+              studentNum: target.studentNum || ""
+            }
+          });
+          nextUrl = await getDownloadURL(fileRef);
+        }
+
+        // الإبقاء على نفس كود QR (target.cipher) دون تغييره
+        const preservedCipher = target.cipher || "";
+        const metaCache = loadMetaCache();
+        if (target.fullPath) {
+          metaCache[target.fullPath] = {
+            schoolNum: target.schoolNum || "",
+            pin: target.pin || "",
+            studentNum: target.studentNum || "",
+            cipher: preservedCipher
+          };
+          saveMetaCache(metaCache);
+        }
+
+        const demoItems = loadDemoFiles().map((x) =>
+          x.fullPath === target.fullPath
+            ? { ...x, name: file.name, size: file.size, url: nextUrl, cipher: preservedCipher, updated: new Date().toISOString() }
+            : x
+        );
+        saveDemoFiles(demoItems);
+
+        cachedFiles = cachedFiles.map((x) =>
+          x.fullPath === target.fullPath
+            ? { ...x, name: file.name, size: file.size, url: nextUrl, cipher: preservedCipher }
+            : x
+        );
+
+        renderFileList();
+        showToast("تم تعديل الملف مع الإبقاء على نفس كود QR");
+        closeEditModal();
+      } catch (e) {
+        setFeedback(manageFeedback, `تعذر التعديل: ${e.code || e.message}`, "err");
+      } finally {
+        confirmEditBtn.disabled = false;
+      }
+    });
+    refreshBtn.addEventListener("click", loadFilesList);
+
+    loadPrefs();
+    syncStudentSequenceFromInputs();
+    initFirebase();
+  </script>
 </body>
 </html>
