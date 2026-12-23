@@ -493,7 +493,7 @@
     const META_CACHE_KEY = "wadiaa_pdf_server_meta_v2";
     const PREFS_KEY = "wadiaa_pdf_server_prefs_v2";
 
-    /* ===== طبقة التوجيه الذكي للروابط خارج المتصفح ===== */
+    /* ===== طبقة فتح الروابط والملفات داخل التطبيق أو المتصفح ===== */
     const APP_ROUTES = [
       { match: /wa\.me\/|api\.whatsapp\.com|chat\.whatsapp\.com/i, androidPkg: "com.whatsapp", iosScheme: "whatsapp://" },
       { match: /t\.me\/|telegram\.me\//i, androidPkg: "org.telegram.messenger", iosScheme: "tg://" },
@@ -508,6 +508,9 @@
 
     function isAndroid() { return /Android/i.test(navigator.userAgent || ""); }
     function isIOS() { return /iPhone|iPad|iPod/i.test(navigator.userAgent || ""); }
+    function isWebViewWrapper() {
+      return Boolean(window.AndroidBridge || window.webkit?.messageHandlers?.wadiaa);
+    }
 
     function isDirectAppScheme(rawUrl) {
       return /^(tel:|mailto:|sms:|whatsapp:|tg:|vnd\.youtube:|instagram:|fb:|twitter:|snapchat:|comgooglemaps:|intent:)/i.test(rawUrl);
@@ -524,9 +527,46 @@
       }
     }
 
-    function launchSmartExternalUrl(rawUrl) {
+    function openInViewerModal(url, title = "معاينة الملف") {
+      let viewer = document.getElementById("wadiaa-viewer-modal");
+      if (!viewer) {
+        viewer = document.createElement("div");
+        viewer.id = "wadiaa-viewer-modal";
+        viewer.style.cssText = "position:fixed;inset:0;z-index:30000;background:rgba(7,31,54,0.78);display:flex;flex-direction:column;padding:12px;";
+        viewer.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b2d4d;color:#fff;padding:10px 14px;border-radius:12px 12px 0 0;">
+            <span id="wadiaa-viewer-title" style="font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <a id="wadiaa-viewer-ext" target="_blank" rel="noopener noreferrer" style="background:#0b8a74;color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:800;">متصفح</a>
+              <button id="wadiaa-viewer-close" type="button" style="background:#b91c1c;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">إغلاق</button>
+            </div>
+          </div>
+          <iframe id="wadiaa-viewer-frame" style="flex:1;width:100%;border:none;background:#fff;border-radius:0 0 12px 12px;" referrerpolicy="no-referrer"></iframe>
+        `;
+        document.body.appendChild(viewer);
+        viewer.querySelector("#wadiaa-viewer-close").addEventListener("click", () => {
+          viewer.style.display = "none";
+          viewer.querySelector("#wadiaa-viewer-frame").src = "about:blank";
+        });
+      }
+      viewer.querySelector("#wadiaa-viewer-title").textContent = title;
+      viewer.querySelector("#wadiaa-viewer-ext").href = url;
+      viewer.querySelector("#wadiaa-viewer-frame").src = url;
+      viewer.style.display = "flex";
+    }
+
+    function launchSmartExternalUrl(rawUrl, title = "") {
       if (!rawUrl) return false;
       const trimmed = String(rawUrl).trim();
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.openUrl === "function") {
+        window.AndroidBridge.openUrl(trimmed);
+        return true;
+      }
+      if (window.webkit?.messageHandlers?.wadiaa) {
+        window.webkit.messageHandlers.wadiaa.postMessage({ action: "openUrl", url: trimmed });
+        return true;
+      }
 
       if (isDirectAppScheme(trimmed)) {
         window.location.href = trimmed;
@@ -534,21 +574,29 @@
       }
 
       const matched = APP_ROUTES.find((r) => r.match.test(trimmed));
-      if (!matched) return false;
-
-      if (isAndroid()) {
-        window.location.href = buildAndroidIntentUrl(trimmed, matched.androidPkg);
-        return true;
+      if (matched) {
+        if (isAndroid()) {
+          window.location.href = buildAndroidIntentUrl(trimmed, matched.androidPkg);
+          return true;
+        }
+        if (isIOS() && matched.iosScheme) {
+          const start = Date.now();
+          window.location.href = trimmed;
+          setTimeout(() => {
+            if (Date.now() - start < 1800 && document.visibilityState === "visible") {
+              window.location.assign(trimmed);
+            }
+          }, 900);
+          return true;
+        }
       }
 
-      if (isIOS() && matched.iosScheme) {
-        const start = Date.now();
-        window.location.href = trimmed;
-        setTimeout(() => {
-          if (Date.now() - start < 1800 && document.visibilityState === "visible") {
-            window.open(trimmed, "_blank", "noopener,noreferrer");
-          }
-        }, 900);
+      if (/^https?:\/\//i.test(trimmed)) {
+        if (trimmed.startsWith(GH_PAGES_BASE) || !isWebViewWrapper()) {
+          openInViewerModal(trimmed, title || trimmed);
+          return true;
+        }
+        window.location.assign(trimmed);
         return true;
       }
 
@@ -559,8 +607,8 @@
       const link = e.target.closest("a[href]");
       if (!link) return;
       const href = link.getAttribute("href") || "";
-      if (href.startsWith(GH_PAGES_BASE) && !APP_ROUTES.some((r) => r.match.test(href))) return;
-      if (launchSmartExternalUrl(href)) {
+      const title = link.dataset.fileTitle || link.textContent?.trim() || "معاينة";
+      if (launchSmartExternalUrl(href, title)) {
         e.preventDefault();
       }
     }, true);
@@ -1131,6 +1179,7 @@
         resultUrl.value = pagesUrl;
         cipherOutput.value = cipher;
         openResultBtn.href = pagesUrl;
+        openResultBtn.dataset.fileTitle = selectedFile.name;
         resultCard.style.display = "block";
         setFeedback(uploadFeedback, `تم الرفع إلى ${GH_OWNER}/${GH_REPO}/${fullPath} (${signed.modeLabel})`, "ok");
         showToast("تم الرفع وتوقيع QR");
@@ -1290,6 +1339,7 @@
         openLink.href = item.url;
         openLink.target = "_blank";
         openLink.rel = "noopener noreferrer";
+        openLink.dataset.fileTitle = item.name;
         openLink.textContent = "فتح";
 
         const delBtn = document.createElement("button");
