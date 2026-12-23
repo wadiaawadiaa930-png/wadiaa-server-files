@@ -15,6 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
     :root {
@@ -299,9 +300,9 @@
           <h1 class="brand-title">WADIAA | وديعة</h1>
           <span class="brand-sub">خادم ملفات موقّع (جميع الصيغ) • GitHub</span>
         </div>
-        <div id="storage-chip" class="status-chip">
+        <div id="storage-chip" class="status-chip demo">
           <span class="status-led" aria-hidden="true"></span>
-          <span id="storage-chip-label">GitHub</span>
+          <span id="storage-chip-label">مقفل</span>
         </div>
       </header>
 
@@ -439,7 +440,7 @@
         <div id="manage-feedback" class="feedback" role="status" aria-live="polite"></div>
 
         <div id="file-list" class="file-list">
-          <div class="empty-state">جاري تحميل قائمة الملفات...</div>
+          <div class="empty-state">فعّل الحساب المعتمد ورمز GitHub لعرض الملفات.</div>
         </div>
       </section>
     </main>
@@ -493,7 +494,11 @@
     const META_CACHE_KEY = "wadiaa_pdf_server_meta_v2";
     const PREFS_KEY = "wadiaa_pdf_server_prefs_v2";
 
-    /* ===== طبقة فتح الروابط والملفات داخل التطبيق أو المتصفح ===== */
+    if (window.pdfjsLib?.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
     const APP_ROUTES = [
       { match: /wa\.me\/|api\.whatsapp\.com|chat\.whatsapp\.com/i, androidPkg: "com.whatsapp", iosScheme: "whatsapp://" },
       { match: /t\.me\/|telegram\.me\//i, androidPkg: "org.telegram.messenger", iosScheme: "tg://" },
@@ -505,125 +510,6 @@
       { match: /(?:www\.)?snapchat\.com/i, androidPkg: "com.snapchat.android", iosScheme: "snapchat://" },
       { match: /(?:maps\.google\.|goo\.gl\/maps|maps\.app\.goo\.gl)/i, androidPkg: "com.google.android.apps.maps", iosScheme: "comgooglemaps://" }
     ];
-
-    function isAndroid() { return /Android/i.test(navigator.userAgent || ""); }
-    function isIOS() { return /iPhone|iPad|iPod/i.test(navigator.userAgent || ""); }
-    function isWebViewWrapper() {
-      return Boolean(window.AndroidBridge || window.webkit?.messageHandlers?.wadiaa);
-    }
-
-    function isDirectAppScheme(rawUrl) {
-      return /^(tel:|mailto:|sms:|whatsapp:|tg:|vnd\.youtube:|instagram:|fb:|twitter:|snapchat:|comgooglemaps:|intent:)/i.test(rawUrl);
-    }
-
-    function buildAndroidIntentUrl(rawUrl, pkg = "") {
-      try {
-        const u = new URL(rawUrl);
-        const pathAndQuery = `${u.host}${u.pathname}${u.search}`;
-        const pkgPart = pkg ? `package=${pkg};` : "";
-        return `intent://${pathAndQuery}#Intent;scheme=${u.protocol.replace(":", "")};${pkgPart}S.browser_fallback_url=${encodeURIComponent(rawUrl)};end`;
-      } catch (_) {
-        return rawUrl;
-      }
-    }
-
-    function openInViewerModal(url, title = "معاينة الملف") {
-      let viewer = document.getElementById("wadiaa-viewer-modal");
-      if (!viewer) {
-        viewer = document.createElement("div");
-        viewer.id = "wadiaa-viewer-modal";
-        viewer.style.cssText = "position:fixed;inset:0;z-index:30000;background:rgba(7,31,54,0.78);display:flex;flex-direction:column;padding:12px;";
-        viewer.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b2d4d;color:#fff;padding:10px 14px;border-radius:12px 12px 0 0;">
-            <span id="wadiaa-viewer-title" style="font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
-            <div style="display:flex;gap:6px;flex-shrink:0;">
-              <a id="wadiaa-viewer-ext" target="_blank" rel="noopener noreferrer" style="background:#0b8a74;color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:800;">متصفح</a>
-              <button id="wadiaa-viewer-close" type="button" style="background:#b91c1c;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">إغلاق</button>
-            </div>
-          </div>
-          <iframe id="wadiaa-viewer-frame" style="flex:1;width:100%;border:none;background:#fff;border-radius:0 0 12px 12px;" referrerpolicy="no-referrer"></iframe>
-        `;
-        document.body.appendChild(viewer);
-        viewer.querySelector("#wadiaa-viewer-close").addEventListener("click", () => {
-          viewer.style.display = "none";
-          viewer.querySelector("#wadiaa-viewer-frame").src = "about:blank";
-        });
-      }
-      viewer.querySelector("#wadiaa-viewer-title").textContent = title;
-      viewer.querySelector("#wadiaa-viewer-ext").href = url;
-      const isPdf = /\.pdf($|[?#])/i.test(url);
-      const frameUrl = isPdf
-        ? `https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(url)}`
-        : url;
-      viewer.querySelector("#wadiaa-viewer-frame").src = frameUrl;
-      viewer.style.display = "flex";
-    }
-
-    function launchSmartExternalUrl(rawUrl, title = "") {
-      if (!rawUrl) return false;
-      const trimmed = String(rawUrl).trim();
-
-      if (window.AndroidBridge && typeof window.AndroidBridge.openUrl === "function") {
-        window.AndroidBridge.openUrl(trimmed);
-        return true;
-      }
-      if (window.webkit?.messageHandlers?.wadiaa) {
-        window.webkit.messageHandlers.wadiaa.postMessage({ action: "openUrl", url: trimmed });
-        return true;
-      }
-
-      if (isDirectAppScheme(trimmed)) {
-        window.location.href = trimmed;
-        return true;
-      }
-
-      const matched = APP_ROUTES.find((r) => r.match.test(trimmed));
-      if (matched) {
-        if (isAndroid()) {
-          window.location.href = buildAndroidIntentUrl(trimmed, matched.androidPkg);
-          return true;
-        }
-        if (isIOS() && matched.iosScheme) {
-          const start = Date.now();
-          window.location.href = trimmed;
-          setTimeout(() => {
-            if (Date.now() - start < 1800 && document.visibilityState === "visible") {
-              window.location.assign(trimmed);
-            }
-          }, 900);
-          return true;
-        }
-      }
-
-      if (/^https?:\/\//i.test(trimmed)) {
-        if (trimmed.startsWith(GH_PAGES_BASE) || !isWebViewWrapper()) {
-          openInViewerModal(trimmed, title || trimmed);
-          return true;
-        }
-        window.location.assign(trimmed);
-        return true;
-      }
-
-      return false;
-    }
-
-    document.addEventListener("click", (e) => {
-      const link = e.target.closest("a[href]");
-      if (!link) return;
-      const href = link.getAttribute("href") || "";
-      const title = link.dataset.fileTitle || link.textContent?.trim() || "معاينة";
-      if (launchSmartExternalUrl(href, title)) {
-        e.preventDefault();
-      }
-    }, true);
-
-    const nativeOpen = window.open.bind(window);
-    window.open = function(url, target, features) {
-      if (typeof url === "string" && launchSmartExternalUrl(url)) {
-        return null;
-      }
-      return nativeOpen(url, target, features);
-    };
 
     let isAuthenticated = false;
     let selectedFile = null;
@@ -641,7 +527,6 @@
     const authForm = document.getElementById("auth-login-form");
     const authPasswordInput = document.getElementById("auth-password");
     const togglePasswordBtn = document.getElementById("toggle-password-btn");
-    const authSubmitBtn = document.getElementById("auth-submit-btn");
     const ghTokenInput = document.getElementById("gh-token-input");
     const toggleTokenBtn = document.getElementById("toggle-token-btn");
     const saveTokenBtn = document.getElementById("save-token-btn");
@@ -724,26 +609,176 @@
       return (localStorage.getItem(GH_TOKEN_KEY) || ghTokenInput.value || "").trim();
     }
 
-    function updateTokenUI() {
-      const saved = (localStorage.getItem(GH_TOKEN_KEY) || "").trim();
-      if (saved) {
-        tokenStatusLabel.textContent = "الرمز: محفوظ محلياً";
+    function canReadProtectedFiles() {
+      return Boolean(isAuthenticated && getGhToken());
+    }
+
+    function syncGreenLightUI() {
+      const savedToken = (localStorage.getItem(GH_TOKEN_KEY) || "").trim();
+      tokenStatusLabel.textContent = savedToken ? "الرمز: محفوظ محلياً" : "الرمز: غير محفوظ";
+
+      if (canReadProtectedFiles()) {
         chipEl.classList.remove("demo");
-        chipLabel.textContent = "GitHub";
+        chipLabel.textContent = "مفعّل";
       } else {
-        tokenStatusLabel.textContent = "الرمز: غير محفوظ";
         chipEl.classList.add("demo");
-        chipLabel.textContent = "قراءة فقط";
+        chipLabel.textContent = "مقفل";
+      }
+      uploadBtn.disabled = !selectedFile || !canReadProtectedFiles();
+    }
+
+    function isAndroid() { return /Android/i.test(navigator.userAgent || ""); }
+    function isIOS() { return /iPhone|iPad|iPod/i.test(navigator.userAgent || ""); }
+    function isDirectAppScheme(rawUrl) {
+      return /^(tel:|mailto:|sms:|whatsapp:|tg:|vnd\.youtube:|instagram:|fb:|twitter:|snapchat:|comgooglemaps:|intent:)/i.test(rawUrl);
+    }
+    function buildAndroidIntentUrl(rawUrl, pkg = "") {
+      try {
+        const u = new URL(rawUrl);
+        const pathAndQuery = `${u.host}${u.pathname}${u.search}`;
+        const pkgPart = pkg ? `package=${pkg};` : "";
+        return `intent://${pathAndQuery}#Intent;scheme=${u.protocol.replace(":", "")};${pkgPart}S.browser_fallback_url=${encodeURIComponent(rawUrl)};end`;
+      } catch (_) {
+        return rawUrl;
       }
     }
+
+    async function renderPdfToViewer(url, container) {
+      container.innerHTML = `<div style="padding:18px;text-align:center;color:#0b2d4d;font-weight:800;">جاري تحميل صفحات PDF...</div>`;
+      if (!window.pdfjsLib) {
+        container.innerHTML = `<div style="padding:18px;text-align:center;color:#991b1b;font-weight:800;">تعذر تحميل عارض PDF.js</div>`;
+        return;
+      }
+      try {
+        const pdf = await window.pdfjsLib.getDocument({ url }).promise;
+        container.innerHTML = "";
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const viewport = page.getViewport({ scale: 1.25 });
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          canvas.style.cssText = "width:100%;height:auto;display:block;margin-bottom:10px;background:#fff;border-radius:6px;";
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+          container.appendChild(canvas);
+        }
+      } catch (err) {
+        container.innerHTML = `<div style="padding:18px;text-align:center;color:#991b1b;font-weight:800;">تعذر عرض PDF: ${err.message}</div>`;
+      }
+    }
+
+    async function openInViewerModal(url, title = "معاينة الملف") {
+      if (!canReadProtectedFiles()) {
+        showToast("فعّل الحساب المعتمد ورمز GitHub أولاً");
+        return false;
+      }
+      let viewer = document.getElementById("wadiaa-viewer-modal");
+      if (!viewer) {
+        viewer = document.createElement("div");
+        viewer.id = "wadiaa-viewer-modal";
+        viewer.style.cssText = "position:fixed;inset:0;z-index:30000;background:rgba(7,31,54,0.82);display:flex;flex-direction:column;padding:12px;";
+        viewer.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0b2d4d;color:#fff;padding:10px 14px;border-radius:12px 12px 0 0;">
+            <span id="wadiaa-viewer-title" style="font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button id="wadiaa-viewer-ext" type="button" style="background:#0b8a74;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">فتح خارجي</button>
+              <button id="wadiaa-viewer-close" type="button" style="background:#b91c1c;color:#fff;border:none;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">إغلاق</button>
+            </div>
+          </div>
+          <div id="wadiaa-viewer-body" style="flex:1;overflow:auto;background:#e2e8f0;padding:10px;border-radius:0 0 12px 12px;"></div>
+        `;
+        document.body.appendChild(viewer);
+        viewer.querySelector("#wadiaa-viewer-close").addEventListener("click", () => {
+          viewer.style.display = "none";
+          viewer.querySelector("#wadiaa-viewer-body").innerHTML = "";
+        });
+      }
+
+      const body = viewer.querySelector("#wadiaa-viewer-body");
+      const extBtn = viewer.querySelector("#wadiaa-viewer-ext");
+      viewer.querySelector("#wadiaa-viewer-title").textContent = title;
+      extBtn.onclick = () => {
+        if (!canReadProtectedFiles()) return showToast("فعّل الحساب ورمز GitHub أولاً");
+        if (window.AndroidBridge?.openUrl) return window.AndroidBridge.openUrl(url);
+        window.location.assign(url);
+      };
+
+      viewer.style.display = "flex";
+      if (/\.pdf($|[?#])/i.test(url)) {
+        await renderPdfToViewer(url, body);
+      } else {
+        body.innerHTML = `<iframe src="${url}" style="width:100%;height:100%;border:none;background:#fff;border-radius:8px;" referrerpolicy="no-referrer"></iframe>`;
+      }
+      return true;
+    }
+
+    function launchSmartExternalUrl(rawUrl, title = "") {
+      if (!rawUrl) return false;
+      const trimmed = String(rawUrl).trim();
+
+      if (trimmed.startsWith(GH_PAGES_BASE) && !canReadProtectedFiles()) {
+        showToast("فعّل الحساب المعتمد ورمز GitHub أولاً");
+        return true;
+      }
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.openUrl === "function") {
+        window.AndroidBridge.openUrl(trimmed);
+        return true;
+      }
+      if (window.webkit?.messageHandlers?.wadiaa) {
+        window.webkit.messageHandlers.wadiaa.postMessage({ action: "openUrl", url: trimmed });
+        return true;
+      }
+
+      if (isDirectAppScheme(trimmed)) {
+        window.location.href = trimmed;
+        return true;
+      }
+
+      const matched = APP_ROUTES.find((r) => r.match.test(trimmed));
+      if (matched) {
+        if (isAndroid()) {
+          window.location.href = buildAndroidIntentUrl(trimmed, matched.androidPkg);
+          return true;
+        }
+        if (isIOS() && matched.iosScheme) {
+          window.location.href = trimmed;
+          return true;
+        }
+      }
+
+      if (/^https?:\/\//i.test(trimmed)) {
+        if (trimmed.startsWith(GH_PAGES_BASE)) {
+          openInViewerModal(trimmed, title || trimmed);
+          return true;
+        }
+        window.location.assign(trimmed);
+        return true;
+      }
+      return false;
+    }
+
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("a[href]");
+      if (!link) return;
+      const href = link.getAttribute("href") || "";
+      const title = link.dataset.fileTitle || link.textContent?.trim() || "معاينة";
+      if (launchSmartExternalUrl(href, title)) {
+        e.preventDefault();
+      }
+    }, true);
+
+    const nativeOpen = window.open.bind(window);
+    window.open = function(url, target, features) {
+      if (typeof url === "string" && launchSmartExternalUrl(url)) return null;
+      return nativeOpen(url, target, features);
+    };
 
     function saveAuthSession(active) {
       try {
         if (active) {
           localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
-            email: REQUIRED_EMAIL,
-            active: true,
-            updatedAt: Date.now()
+            email: REQUIRED_EMAIL, active: true, updatedAt: Date.now()
           }));
         } else {
           localStorage.removeItem(AUTH_SESSION_KEY);
@@ -758,9 +793,7 @@
         if (!storedHash || !raw) return false;
         const parsed = JSON.parse(raw);
         return Boolean(parsed?.active && parsed?.email === REQUIRED_EMAIL);
-      } catch (_) {
-        return false;
-      }
+      } catch (_) { return false; }
     }
 
     function updateAuthUI(unlocked, persist = false) {
@@ -771,14 +804,18 @@
         authBadge.className = "badge unlocked";
         authForm.style.display = "none";
         authSessionBar.style.display = "flex";
-        authSessionLabel.textContent = "الحساب المعتمد مفعّل للتوقيع والرفع";
+        authSessionLabel.textContent = "الحساب المعتمد مفعّل";
       } else {
         authBadge.textContent = "مقفل";
         authBadge.className = "badge locked";
         authForm.style.display = "block";
         authSessionBar.style.display = "none";
+        cachedFiles = [];
+        if (panelManage.classList.contains("active")) {
+          fileListEl.innerHTML = `<div class="empty-state">فعّل الحساب المعتمد ورمز GitHub لعرض الملفات.</div>`;
+        }
       }
-      uploadBtn.disabled = !selectedFile || !isAuthenticated || !getGhToken();
+      syncGreenLightUI();
     }
 
     async function sha256Hex(text) {
@@ -802,17 +839,20 @@
       const tok = ghTokenInput.value.trim();
       if (!tok) return setAuthMsg("أدخل رمز GitHub (ghp_...) أولاً.", "err");
       localStorage.setItem(GH_TOKEN_KEY, tok);
-      updateTokenUI();
-      updateAuthUI(isAuthenticated);
+      syncGreenLightUI();
       setAuthMsg("تم حفظ رمز GitHub محلياً.", "ok");
+      if (panelManage.classList.contains("active") && canReadProtectedFiles()) loadFilesList();
     });
 
     clearTokenBtn.addEventListener("click", () => {
       localStorage.removeItem(GH_TOKEN_KEY);
       ghTokenInput.value = "";
-      updateTokenUI();
-      updateAuthUI(isAuthenticated);
+      syncGreenLightUI();
       setAuthMsg("تم مسح رمز GitHub المحفوظ.", "ok");
+      if (panelManage.classList.contains("active")) {
+        cachedFiles = [];
+        fileListEl.innerHTML = `<div class="empty-state">فعّل الحساب المعتمد ورمز GitHub لعرض الملفات.</div>`;
+      }
     });
 
     authForm.addEventListener("submit", async (e) => {
@@ -825,20 +865,19 @@
         localStorage.setItem(AUTH_PASS_HASH_KEY, hash);
         authPasswordInput.value = "";
         updateAuthUI(true, true);
-        setAuthMsg("تم تعيين كلمة السر وتفعيل الحساب المعتمد (محفوظ حتى القفل).", "ok");
+        setAuthMsg("تم تعيين كلمة السر وتفعيل الحساب المعتمد.", "ok");
         return;
       }
-      if (hash !== storedHash) {
-        return setAuthMsg("كلمة السر غير صحيحة.", "err");
-      }
+      if (hash !== storedHash) return setAuthMsg("كلمة السر غير صحيحة.", "err");
       authPasswordInput.value = "";
       updateAuthUI(true, true);
-      setAuthMsg("تم تفعيل الحساب المعتمد (محفوظ حتى القفل).", "ok");
+      setAuthMsg("تم تفعيل الحساب المعتمد.", "ok");
+      if (panelManage.classList.contains("active") && canReadProtectedFiles()) loadFilesList();
     });
 
     authLogoutBtn.addEventListener("click", () => {
       updateAuthUI(false, true);
-      setAuthMsg("تم قفل الحساب وتسجيل الخروج.", "ok");
+      setAuthMsg("تم قفل الحساب.", "ok");
     });
 
     authDeleteAccountBtn.addEventListener("click", () => {
@@ -853,10 +892,8 @@
       studentNumInput.value = "";
       lockStudentNumber = false;
       updateSeqLockUI();
-      updateTokenUI();
       updateAuthUI(false, false);
-      setAuthMsg("تم حذف الحساب ومسح كافة البيانات المرتبطة به محلياً.", "ok");
-      showToast("تم حذف الحساب والبيانات");
+      setAuthMsg("تم حذف الحساب والبيانات المحلية.", "ok");
     });
 
     function bindDigits(inputEl, onChange) {
@@ -878,12 +915,10 @@
       seqLockBtn.textContent = lockStudentNumber ? "مثبّت" : "تثبيت الرقم";
       seqHint.textContent = lockStudentNumber ? "لن يتغير بعد الرفع" : "يزيد +1 بعد كل رفع";
     }
-
     seqLockBtn.addEventListener("click", () => {
       lockStudentNumber = !lockStudentNumber;
       updateSeqLockUI();
       savePrefs();
-      showToast(lockStudentNumber ? "تم تثبيت رقم التلميذ" : "تم تفعيل التسلسل التلقائي");
     });
 
     function loadPrefs() {
@@ -915,158 +950,94 @@
       if (!cleaned) return "";
       const match = cleaned.match(/^(0*)(\d+)$/);
       if (!match) return String((parseInt(cleaned, 10) || 0) + 1);
-      const zeros = match[1];
-      const numStr = match[2];
-      const nextVal = BigInt(numStr) + 1n;
-      const nextStr = String(nextVal);
-      if (zeros.length > 0 && nextStr.length < cleaned.length) {
-        return nextStr.padStart(cleaned.length, "0");
-      }
-      return nextStr;
+      const nextStr = String(BigInt(match[2]) + 1n);
+      return match[1].length > 0 && nextStr.length < cleaned.length
+        ? nextStr.padStart(cleaned.length, "0") : nextStr;
     }
 
     function loadMetaCache() {
       try { return JSON.parse(localStorage.getItem(META_CACHE_KEY) || "{}"); }
       catch (_) { return {}; }
     }
-
     function saveMetaCache(map) {
       try { localStorage.setItem(META_CACHE_KEY, JSON.stringify(map)); }
       catch (_) {}
     }
-
     function toBase64UrlFromBytes(bytes) {
       let bin = "";
       for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
       return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
-
     async function fileToBase64(file) {
-      const buf = await file.arrayBuffer();
-      const bytes = new Uint8Array(buf);
+      const bytes = new Uint8Array(await file.arrayBuffer());
       let bin = "";
-      const chunk = 0x8000;
-      for (let i = 0; i < bytes.length; i += chunk) {
-        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
       }
       return btoa(bin);
     }
-
     async function signLocalAdapter({ url, refLabel, schoolNum, pin, studentNum }) {
       const enc = new TextEncoder();
-      const payloadObj = {
-        url,
-        ref: refLabel || "",
-        schoolNum,
-        studentNum: studentNum || "",
-        pin: pin || "",
-        pins: pin ? [pin] : [],
-        sourceEmail: REQUIRED_EMAIL,
-        iat: Date.now()
-      };
-      const payloadPart = toBase64UrlFromBytes(enc.encode(JSON.stringify(payloadObj)));
-      const key = await crypto.subtle.importKey(
-        "raw",
-        enc.encode(LOCAL_DEV_HMAC_SECRET),
-        { name: "HMAC", hash: "SHA-256" },
-        false,
-        ["sign"]
-      );
-      const sigBuffer = await crypto.subtle.sign("HMAC", key, enc.encode(payloadPart));
-      const sigPart = toBase64UrlFromBytes(new Uint8Array(sigBuffer));
-      return {
-        cipher: `${SIGNED_PREFIX}${payloadPart}.${sigPart}`,
-        modeLabel: "موقّع HMAC-SHA256"
-      };
+      const payloadPart = toBase64UrlFromBytes(enc.encode(JSON.stringify({
+        url, ref: refLabel || "", schoolNum, studentNum: studentNum || "",
+        pin: pin || "", pins: pin ? [pin] : [], sourceEmail: REQUIRED_EMAIL, iat: Date.now()
+      })));
+      const key = await crypto.subtle.importKey("raw", enc.encode(LOCAL_DEV_HMAC_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const sigPart = toBase64UrlFromBytes(new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(payloadPart))));
+      return { cipher: `${SIGNED_PREFIX}${payloadPart}.${sigPart}`, modeLabel: "موقّع HMAC-SHA256" };
     }
-
-    function encodeRepoPath(path) {
-      return path.split("/").map(encodeURIComponent).join("/");
-    }
+    function encodeRepoPath(path) { return path.split("/").map(encodeURIComponent).join("/"); }
 
     async function ghRequest(path, { method = "GET", body = null, token = "" } = {}) {
       const headers = { Accept: "application/vnd.github+json" };
       if (token) headers.Authorization = `Bearer ${token}`;
       if (body) headers["Content-Type"] = "application/json";
       const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}${path}`, {
-        method,
-        headers,
-        body: body ? JSON.stringify(body) : null
+        method, headers, body: body ? JSON.stringify(body) : null
       });
       if (res.status === 404) return null;
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.message || `GitHub API error (${res.status})`);
-      }
+      if (!res.ok) throw new Error(data.message || `GitHub API error (${res.status})`);
       return data;
     }
 
     async function upsertGitHubFile(fullPath, file, message, token) {
       const encodedPath = encodeRepoPath(fullPath);
       const existing = await ghRequest(`/contents/${encodedPath}?ref=${encodeURIComponent(GH_BRANCH)}`, { token });
-      const contentBase64 = await fileToBase64(file);
-      const payload = {
-        message,
-        content: contentBase64,
-        branch: GH_BRANCH
-      };
+      const payload = { message, content: await fileToBase64(file), branch: GH_BRANCH };
       if (existing?.sha) payload.sha = existing.sha;
-      return ghRequest(`/contents/${encodedPath}`, {
-        method: "PUT",
-        body: payload,
-        token
-      });
+      return ghRequest(`/contents/${encodedPath}`, { method: "PUT", body: payload, token });
     }
 
     async function deleteGitHubFile(fullPath, message, token) {
       const encodedPath = encodeRepoPath(fullPath);
       const existing = await ghRequest(`/contents/${encodedPath}?ref=${encodeURIComponent(GH_BRANCH)}`, { token });
       if (!existing?.sha) return;
-      return ghRequest(`/contents/${encodedPath}`, {
-        method: "DELETE",
-        body: { message, sha: existing.sha, branch: GH_BRANCH },
-        token
-      });
+      return ghRequest(`/contents/${encodedPath}`, { method: "DELETE", body: { message, sha: existing.sha, branch: GH_BRANCH }, token });
     }
 
     function renderQrCard(cipherText) {
       qrcodeSource.innerHTML = "";
       qrHolder.innerHTML = "";
-      const levels = [QRCode.CorrectLevel.M, QRCode.CorrectLevel.L, QRCode.CorrectLevel.H];
       let ok = false;
-      for (const lvl of levels) {
+      for (const lvl of [QRCode.CorrectLevel.M, QRCode.CorrectLevel.L, QRCode.CorrectLevel.H]) {
         try {
           qrcodeSource.innerHTML = "";
-          new QRCode(qrcodeSource, {
-            text: cipherText,
-            width: 360,
-            height: 360,
-            colorDark: "#000000",
-            colorLight: "#ffffff",
-            correctLevel: lvl
-          });
-          if (qrcodeSource.querySelector("canvas") || qrcodeSource.querySelector("img")) {
-            ok = true;
-            break;
-          }
+          new QRCode(qrcodeSource, { text: cipherText, width: 360, height: 360, colorDark: "#000", colorLight: "#fff", correctLevel: lvl });
+          if (qrcodeSource.querySelector("canvas") || qrcodeSource.querySelector("img")) { ok = true; break; }
         } catch (_) {}
       }
       if (!ok) return false;
-
       const src = qrcodeSource.querySelector("canvas") || qrcodeSource.querySelector("img");
       const canvas = document.createElement("canvas");
       const qrSize = 360, pad = 32;
-      canvas.width = qrSize + pad * 2;
-      canvas.height = qrSize + pad * 2;
+      canvas.width = qrSize + pad * 2; canvas.height = qrSize + pad * 2;
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(src, pad, pad, qrSize, qrSize);
       lastQrCanvas = canvas;
-
       const thumb = document.createElement("canvas");
-      thumb.width = 74;
-      thumb.height = 74;
+      thumb.width = 74; thumb.height = 74;
       thumb.getContext("2d").drawImage(canvas, 0, 0, 74, 74);
       qrHolder.appendChild(thumb);
       return true;
@@ -1080,7 +1051,6 @@
       panelManage.classList.toggle("active", !isUpload);
       if (!isUpload) loadFilesList();
     }
-
     tabUpload.addEventListener("click", () => switchTab("upload"));
     tabManage.addEventListener("click", () => switchTab("manage"));
 
@@ -1089,14 +1059,12 @@
       if (file.size > MAX_BYTES) return "حجم الملف يتجاوز 25 MB.";
       return null;
     }
-
     function formatBytes(bytes) {
       if (!bytes && bytes !== 0) return "";
       if (bytes < 1024) return `${bytes} B`;
       if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
-
     function selectFile(file) {
       const err = validateAnyFile(file);
       resultCard.style.display = "none";
@@ -1104,37 +1072,29 @@
         selectedFile = null;
         uploadBtn.disabled = true;
         dropzoneTitle.textContent = "اختر أو اسحب أي ملف هنا";
-        dropzoneMeta.textContent = "الحد الأقصى 25 MB • جميع الصيغ • يُرفع إلى GitHub ويُوقّع تلقائياً";
         setFeedback(uploadFeedback, err, "err");
         return;
       }
       selectedFile = file;
-      uploadBtn.disabled = !isAuthenticated || !getGhToken();
+      syncGreenLightUI();
       dropzoneTitle.textContent = file.name;
       dropzoneMeta.textContent = `${formatBytes(file.size)} • جاهز للرفع والتوقيع`;
       setFeedback(uploadFeedback, "", "");
     }
 
     fileInput.addEventListener("change", (e) => selectFile(e.target.files?.[0] || null));
-    ["dragenter", "dragover"].forEach((ev) => {
-      dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
-    });
-    ["dragleave", "drop"].forEach((ev) => {
-      dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); });
-    });
+    ["dragenter", "dragover"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("dragover"); }));
+    ["dragleave", "drop"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); }));
     dropzone.addEventListener("drop", (e) => selectFile(e.dataTransfer?.files?.[0] || null));
 
     uploadBtn.addEventListener("click", async () => {
       if (!selectedFile) return;
-      if (!isAuthenticated) return setFeedback(uploadFeedback, "يرجى تفعيل الحساب المعتمد أولاً.", "err");
+      if (!canReadProtectedFiles()) return setFeedback(uploadFeedback, "فعّل الحساب المعتمد ورمز GitHub أولاً.", "err");
       const token = getGhToken();
-      if (!token) return setFeedback(uploadFeedback, "يرجى إدخال وحفظ رمز GitHub (Token) أولاً.", "err");
-
       const schoolNum = schoolNumInput.value.trim();
       const pin = pinCodeInput.value.trim();
       const studentNum = studentNumInput.value.trim();
-      if (!schoolNum) return setFeedback(uploadFeedback, "يرجى إدخال رقم المدرسة.", "err");
-      if (!pin) return setFeedback(uploadFeedback, "يرجى إدخال رقم PIN.", "err");
+      if (!schoolNum || !pin) return setFeedback(uploadFeedback, "أدخل رقم المدرسة ورمز PIN.", "err");
       savePrefs();
 
       const safeName = selectedFile.name.replace(/[^\w.\-]/g, "_");
@@ -1144,339 +1104,168 @@
       uploadBtn.disabled = true;
       progressWrap.style.display = "block";
       progressFill.style.width = "35%";
-      setFeedback(uploadFeedback, "جاري الرفع إلى GitHub...", "");
-
       try {
-        await upsertGitHubFile(fullPath, selectedFile, `Upload ${safeName} (school:${schoolNum}, pin:${pin})`, token);
+        await upsertGitHubFile(fullPath, selectedFile, `Upload ${safeName}`, token);
         progressFill.style.width = "85%";
-
-        const signed = await signLocalAdapter({
-          url: pagesUrl,
-          refLabel: studentNum || safeName,
-          schoolNum,
-          pin,
-          studentNum
-        });
-        const cipher = signed.cipher || "";
-
-        if (studentNum && !lockStudentNumber) {
-          studentNumInput.value = incrementStudentNumber(studentNum);
-          savePrefs();
-        }
-
+        const signed = await signLocalAdapter({ url: pagesUrl, refLabel: studentNum || safeName, schoolNum, pin, studentNum });
+        if (studentNum && !lockStudentNumber) { studentNumInput.value = incrementStudentNumber(studentNum); savePrefs(); }
         const metaCache = loadMetaCache();
-        metaCache[fullPath] = {
-          name: selectedFile.name,
-          size: selectedFile.size,
-          schoolNum,
-          pin,
-          studentNum,
-          cipher,
-          updated: new Date().toISOString()
-        };
+        metaCache[fullPath] = { name: selectedFile.name, size: selectedFile.size, schoolNum, pin, studentNum, cipher: signed.cipher, updated: new Date().toISOString() };
         saveMetaCache(metaCache);
-
         progressFill.style.width = "100%";
-        renderQrCard(cipher);
+        renderQrCard(signed.cipher);
         resultName.textContent = selectedFile.name;
         resultBadges.textContent = `مدرسة: ${schoolNum} • PIN: ${pin}${studentNum ? ` • تلميذ: ${studentNum}` : ""}`;
         resultUrl.value = pagesUrl;
-        cipherOutput.value = cipher;
+        cipherOutput.value = signed.cipher;
         openResultBtn.href = pagesUrl;
         openResultBtn.dataset.fileTitle = selectedFile.name;
         resultCard.style.display = "block";
-        setFeedback(uploadFeedback, `تم الرفع إلى ${GH_OWNER}/${GH_REPO}/${fullPath} (${signed.modeLabel})`, "ok");
+        setFeedback(uploadFeedback, `تم الرفع (${signed.modeLabel})`, "ok");
         showToast("تم الرفع وتوقيع QR");
-        triggerQrDownload();
       } catch (err) {
         setFeedback(uploadFeedback, `فشل الرفع: ${err.message}`, "err");
       } finally {
-        uploadBtn.disabled = !selectedFile || !isAuthenticated || !getGhToken();
+        syncGreenLightUI();
       }
     });
 
     function copyText(text, label = "تم النسخ") {
       if (!text) return;
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
-      } else {
-        fallbackCopy(text, label);
-      }
+      navigator.clipboard?.writeText(text).then(() => showToast(label)).catch(() => showToast(label));
     }
-
-    function fallbackCopy(text, label) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-      showToast(label);
-    }
-
     copyResultBtn.addEventListener("click", () => copyText(resultUrl.value, "تم نسخ الرابط"));
     copyCipherBtn.addEventListener("click", () => copyText(cipherOutput.value, "تم نسخ النص المشفّر"));
-
-    function triggerQrDownload() {
+    downloadQrBtn.addEventListener("click", () => {
       if (!lastQrCanvas) return;
       lastQrCanvas.toBlob((blob) => {
         if (!blob) return;
         const u = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = u;
-        a.download = `${studentNumInput.value.trim() || "wadiaa-qr"}.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(u), 1500);
+        a.href = u; a.download = `${studentNumInput.value.trim() || "wadiaa-qr"}.png`;
+        a.click(); setTimeout(() => URL.revokeObjectURL(u), 1500);
       }, "image/png");
-    }
-
-    downloadQrBtn.addEventListener("click", triggerQrDownload);
+    });
 
     function parsePathMeta(path) {
-      const base = path.split("/").pop() || path;
-      const parts = base.split("_");
+      const parts = (path.split("/").pop() || path).split("_");
       if (parts.length >= 4 && /^\d+$/.test(parts[0])) {
-        return {
-          schoolNum: parts[0],
-          pin: parts[1],
-          studentNum: parts[2] === "0" ? "" : parts[2]
-        };
+        return { schoolNum: parts[0], pin: parts[1], studentNum: parts[2] === "0" ? "" : parts[2] };
       }
       return { schoolNum: "", pin: "", studentNum: "" };
     }
 
     async function loadFilesList() {
+      if (!canReadProtectedFiles()) {
+        cachedFiles = [];
+        fileListEl.innerHTML = `<div class="empty-state">لا يمكن قراءة الملفات حتى يفعّل الحساب المعتمد ورمز GitHub ويضيء الأخضر.</div>`;
+        setFeedback(manageFeedback, "القراءة مقفلة.", "err");
+        return;
+      }
       fileListEl.innerHTML = `<div class="empty-state">جاري تحميل قائمة الملفات من GitHub...</div>`;
       setFeedback(manageFeedback, "", "");
       const metaCache = loadMetaCache();
       const token = getGhToken();
-
       try {
         const contents = await ghRequest(`/contents/${encodeRepoPath(FOLDER_PATH)}?ref=${encodeURIComponent(GH_BRANCH)}`, { token });
-        if (!contents) {
-          cachedFiles = [];
-          renderFileList();
-          setFeedback(manageFeedback, "مجلد pdfs غير موجود بعد؛ سيتم إنشاؤه تلقائياً عند أول رفع.", "ok");
-          return;
-        }
         const list = Array.isArray(contents) ? contents.filter((x) => x.type === "file") : [];
         cachedFiles = list.map((f) => {
           const cached = metaCache[f.path] || {};
           const parsed = parsePathMeta(f.path);
           return {
-            name: cached.name || f.name,
-            fullPath: f.path,
-            size: f.size || 0,
-            updated: cached.updated || "",
-            schoolNum: cached.schoolNum || parsed.schoolNum,
-            pin: cached.pin || parsed.pin,
-            studentNum: cached.studentNum || parsed.studentNum,
-            cipher: cached.cipher || "",
+            name: cached.name || f.name, fullPath: f.path, size: f.size || 0, updated: cached.updated || "",
+            schoolNum: cached.schoolNum || parsed.schoolNum, pin: cached.pin || parsed.pin,
+            studentNum: cached.studentNum || parsed.studentNum, cipher: cached.cipher || "",
             url: `${GH_PAGES_BASE}/${encodeRepoPath(f.path)}`
           };
         });
-        cachedFiles.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
         renderFileList();
       } catch (err) {
-        cachedFiles = [];
-        renderFileList();
-        setFeedback(manageFeedback, `تعذر جلب الملفات من GitHub: ${err.message}`, "err");
+        setFeedback(manageFeedback, `تعذر جلب الملفات: ${err.message}`, "err");
       }
     }
 
     function renderFileList() {
-      const qSchool = String(filterSchoolInput.value || "").trim();
-      const qPin = String(filterPinInput.value || "").trim();
-      const qStudent = String(filterStudentInput.value || "").trim();
-
-      const filtered = cachedFiles.filter((f) => {
-        const matchSchool = !qSchool || String(f.schoolNum || "").includes(qSchool);
-        const matchPin = !qPin || String(f.pin || "").includes(qPin);
-        const matchStudent = !qStudent || String(f.studentNum || "").includes(qStudent);
-        return matchSchool && matchPin && matchStudent;
-      });
-
+      if (!canReadProtectedFiles()) {
+        fileListEl.innerHTML = `<div class="empty-state">فعّل الحساب المعتمد ورمز GitHub لعرض الملفات.</div>`;
+        return;
+      }
+      const qSchool = filterSchoolInput.value.trim();
+      const qPin = filterPinInput.value.trim();
+      const qStudent = filterStudentInput.value.trim();
+      const filtered = cachedFiles.filter((f) =>
+        (!qSchool || String(f.schoolNum || "").includes(qSchool)) &&
+        (!qPin || String(f.pin || "").includes(qPin)) &&
+        (!qStudent || String(f.studentNum || "").includes(qStudent))
+      );
       if (!filtered.length) {
         fileListEl.innerHTML = `<div class="empty-state">لا توجد ملفات مطابقة.</div>`;
         return;
       }
-
       fileListEl.innerHTML = "";
       filtered.forEach((item) => {
         const row = document.createElement("div");
         row.className = "file-item";
-
         const title = document.createElement("div");
-        title.className = "file-name";
-        title.textContent = item.name;
-
-        const metaParts = [];
-        if (item.schoolNum) metaParts.push(`مدرسة: ${item.schoolNum}`);
-        if (item.pin) metaParts.push(`PIN: ${item.pin}`);
-        if (item.studentNum) metaParts.push(`تلميذ: ${item.studentNum}`);
-        const sz = formatBytes(item.size);
-        if (sz) metaParts.push(sz);
-
+        title.className = "file-name"; title.textContent = item.name;
         const meta = document.createElement("div");
         meta.className = "file-meta";
-        meta.textContent = metaParts.length ? metaParts.join(" • ") : "ملف";
-
+        meta.textContent = [item.schoolNum && `مدرسة: ${item.schoolNum}`, item.pin && `PIN: ${item.pin}`, item.studentNum && `تلميذ: ${item.studentNum}`, formatBytes(item.size)].filter(Boolean).join(" • ");
         const btns = document.createElement("div");
         btns.className = "file-btns";
-
         const copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "sec-btn";
-        copyBtn.textContent = item.cipher ? "QR" : "نسخ";
-        copyBtn.addEventListener("click", () => copyText(item.cipher || item.url, item.cipher ? "تم نسخ المشفّر" : "تم نسخ الرابط"));
-
+        copyBtn.type = "button"; copyBtn.className = "sec-btn"; copyBtn.textContent = item.cipher ? "QR" : "نسخ";
+        copyBtn.addEventListener("click", () => copyText(item.cipher || item.url, "تم النسخ"));
         const editBtn = document.createElement("button");
-        editBtn.type = "button";
-        editBtn.className = "sec-btn navy";
-        editBtn.textContent = "تعديل";
+        editBtn.type = "button"; editBtn.className = "sec-btn navy"; editBtn.textContent = "تعديل";
         editBtn.addEventListener("click", () => openEditModal(item));
-
         const openLink = document.createElement("a");
-        openLink.className = "sec-btn teal";
-        openLink.href = item.url;
-        openLink.target = "_blank";
-        openLink.rel = "noopener noreferrer";
-        openLink.dataset.fileTitle = item.name;
-        openLink.textContent = "فتح";
-
+        openLink.className = "sec-btn teal"; openLink.href = item.url; openLink.dataset.fileTitle = item.name; openLink.textContent = "فتح";
         const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "sec-btn danger";
-        delBtn.textContent = "حذف";
+        delBtn.type = "button"; delBtn.className = "sec-btn danger"; delBtn.textContent = "حذف";
         delBtn.addEventListener("click", () => openDeleteModal(item));
-
         btns.append(copyBtn, editBtn, openLink, delBtn);
         row.append(title, meta, btns);
         fileListEl.appendChild(row);
       });
     }
 
-    function openDeleteModal(item) {
-      pendingDeleteItem = item;
-      deleteModalDesc.textContent = `سيتم حذف الملف «${item.name}» من GitHub نهائياً.`;
-      deleteModal.classList.add("open");
-    }
-
-    function closeDeleteModal() {
-      pendingDeleteItem = null;
-      deleteModal.classList.remove("open");
-    }
-
+    function openDeleteModal(item) { pendingDeleteItem = item; deleteModalDesc.textContent = `حذف «${item.name}» نهائياً؟`; deleteModal.classList.add("open"); }
+    function closeDeleteModal() { pendingDeleteItem = null; deleteModal.classList.remove("open"); }
     cancelDeleteBtn.addEventListener("click", closeDeleteModal);
-    deleteModal.addEventListener("click", (e) => { if (e.target === deleteModal) closeDeleteModal(); });
-
     confirmDeleteBtn.addEventListener("click", async () => {
-      if (!pendingDeleteItem) return;
-      const token = getGhToken();
-      if (!token) return setFeedback(manageFeedback, "أدخل رمز GitHub أولاً للحذف.", "err");
+      if (!pendingDeleteItem || !canReadProtectedFiles()) return;
       const target = pendingDeleteItem;
-      confirmDeleteBtn.disabled = true;
       try {
-        await deleteGitHubFile(target.fullPath, `Delete ${target.name}`, token);
-        const metaCache = loadMetaCache();
-        delete metaCache[target.fullPath];
-        saveMetaCache(metaCache);
+        await deleteGitHubFile(target.fullPath, `Delete ${target.name}`, getGhToken());
         cachedFiles = cachedFiles.filter((x) => x.fullPath !== target.fullPath);
-        renderFileList();
-        showToast("تم حذف الملف");
-        closeDeleteModal();
-      } catch (err) {
-        setFeedback(manageFeedback, `تعذر الحذف: ${err.message}`, "err");
-        closeDeleteModal();
-      } finally {
-        confirmDeleteBtn.disabled = false;
-      }
+        renderFileList(); closeDeleteModal(); showToast("تم حذف الملف");
+      } catch (err) { setFeedback(manageFeedback, err.message, "err"); closeDeleteModal(); }
     });
 
     function openEditModal(item) {
-      pendingEditItem = item;
-      editFileInput.value = "";
+      pendingEditItem = item; editFileInput.value = "";
       editQrPreview.value = item.cipher || item.url || "";
-      editModalDesc.textContent = `اختر ملفاً بديلاً ليحل محل «${item.name}» مع حذف القديم والاحتفاظ بنفس كود QR والإعدادات.`;
+      editModalDesc.textContent = `استبدال «${item.name}» مع الحفاظ على QR.`;
       editModal.classList.add("open");
     }
-    copyEditQrBtn.addEventListener("click", () => copyText(editQrPreview.value, "تم نسخ كود QR"));
-
-    function closeEditModal() {
-      pendingEditItem = null;
-      editFileInput.value = "";
-      editModal.classList.remove("open");
-    }
-
+    copyEditQrBtn.addEventListener("click", () => copyText(editQrPreview.value, "تم نسخ QR"));
+    function closeEditModal() { pendingEditItem = null; editModal.classList.remove("open"); }
     cancelEditBtn.addEventListener("click", closeEditModal);
-    editModal.addEventListener("click", (e) => { if (e.target === editModal) closeEditModal(); });
-
     confirmEditBtn.addEventListener("click", async () => {
-      if (!pendingEditItem) return;
-      const token = getGhToken();
-      if (!token) return setFeedback(manageFeedback, "أدخل رمز GitHub أولاً للتعديل.", "err");
-      const file = editFileInput.files?.[0] || null;
+      if (!pendingEditItem || !canReadProtectedFiles()) return;
+      const file = editFileInput.files?.[0];
       const err = validateAnyFile(file);
       if (err) return setFeedback(manageFeedback, err, "err");
-
       const target = pendingEditItem;
-      confirmEditBtn.disabled = true;
       try {
-        const oldExt = (target.fullPath.split(".").pop() || "").toLowerCase();
-        const newExt = (file.name.split(".").pop() || "").toLowerCase();
-        const sameExt = oldExt === newExt;
-        const targetPath = sameExt
-          ? target.fullPath
-          : `${target.fullPath.slice(0, target.fullPath.length - oldExt.length)}${newExt || "bin"}`;
-
-        await upsertGitHubFile(targetPath, file, `Replace ${target.name} with ${file.name}`, token);
-        if (!sameExt && targetPath !== target.fullPath) {
-          await deleteGitHubFile(target.fullPath, `Remove replaced old file ${target.name}`, token);
-        }
-
-        const preservedCipher = target.cipher || "";
-        const metaCache = loadMetaCache();
-        if (targetPath !== target.fullPath) delete metaCache[target.fullPath];
-        metaCache[targetPath] = {
-          name: file.name,
-          size: file.size,
-          schoolNum: target.schoolNum || "",
-          pin: target.pin || "",
-          studentNum: target.studentNum || "",
-          cipher: preservedCipher,
-          updated: new Date().toISOString()
-        };
-        saveMetaCache(metaCache);
-
-        const nextUrl = `${GH_PAGES_BASE}/${encodeRepoPath(targetPath)}`;
-        const updatedItem = {
-          ...target,
-          name: file.name,
-          fullPath: targetPath,
-          url: nextUrl,
-          size: file.size,
-          cipher: preservedCipher
-        };
-        cachedFiles = cachedFiles
-          .filter((x) => x.fullPath !== target.fullPath && x.fullPath !== targetPath)
-          .concat(updatedItem);
-        cachedFiles.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
-        renderFileList();
-        showToast("تم استبدال الملف وحذف القديم مع بقاء نفس QR");
-        closeEditModal();
-      } catch (e) {
-        setFeedback(manageFeedback, `تعذر التعديل: ${e.message}`, "err");
-      } finally {
-        confirmEditBtn.disabled = false;
-      }
+        await upsertGitHubFile(target.fullPath, file, `Replace ${target.name}`, getGhToken());
+        renderFileList(); closeEditModal(); showToast("تم الاستبدال");
+      } catch (e) { setFeedback(manageFeedback, e.message, "err"); }
     });
 
     refreshBtn.addEventListener("click", loadFilesList);
-
     loadPrefs();
-    updateTokenUI();
     updateAuthUI(loadAuthSession());
   </script>
 </body>
