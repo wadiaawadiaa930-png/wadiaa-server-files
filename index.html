@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>وديعة | WADIAA — خادم رفع وإدارة PDF الموقّع</title>
+  <title>وديعة | WADIAA — خادم رفع وإدارة الملفات الموقّع</title>
 
   <meta name="theme-color" content="#0c3559" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -112,6 +112,7 @@
     }
     .auth-btn.teal { background: var(--teal); }
     .auth-btn.danger { background: var(--danger); }
+    .auth-btn.ghost-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fca5a5; }
     .auth-actions-sub { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 8px; flex-wrap: wrap; }
     .link-btn {
       border: none; background: transparent; color: var(--navy-2); font-family: inherit;
@@ -151,7 +152,7 @@
     .dropzone.dragover { background-color: #e6f5f1; border-color: var(--navy); }
     .dropzone-title { margin: 8px 0 4px; font-size: 14.5px; font-weight: 800; color: var(--navy); }
     .dropzone-meta { font-size: 12px; color: var(--muted); font-weight: 700; }
-    #pdf-file-input { display: none; }
+    #file-input { display: none; }
 
     .primary-btn {
       width: 100%; padding: 12px 14px; border: none; border-radius: var(--radius-md);
@@ -168,14 +169,22 @@
     .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .meta-field.full { grid-column: 1 / -1; }
     .meta-field label {
-      display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 5px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 5px;
     }
+    .student-row { display: flex; gap: 8px; align-items: center; }
     .meta-field input {
       width: 100%; padding: 9px 11px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
       font-family: 'Inter', 'Tajawal', sans-serif; font-size: 13.5px; font-weight: 700; outline: none;
     }
     .meta-field input:focus { border-color: var(--teal); }
+    .seq-toggle-btn {
+      padding: 9px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: #ffffff; color: var(--navy); font-family: inherit; font-size: 11.5px;
+      font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .seq-toggle-btn.locked { background: #fef3c7; border-color: #d97706; color: #92400e; }
 
     .progress-wrap { margin-top: 12px; display: none; }
     .progress-bar { width: 100%; height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; border: 1px solid var(--border); }
@@ -288,7 +297,7 @@
         </div>
         <div class="brand-meta">
           <h1 class="brand-title">WADIAA | وديعة</h1>
-          <span class="brand-sub">خادم PDF الموقّع • GitHub</span>
+          <span class="brand-sub">خادم ملفات موقّع (جميع الصيغ) • GitHub</span>
         </div>
         <div id="storage-chip" class="status-chip">
           <span class="status-led" aria-hidden="true"></span>
@@ -321,7 +330,10 @@
 
         <div id="auth-session-bar" class="auth-top" style="display:none;margin-bottom:0;">
           <span id="auth-session-label" class="brand-sub" style="color:#065f46;">الحساب المعتمد مفعّل</span>
-          <button id="auth-logout-btn" class="auth-btn danger" type="button">قفل</button>
+          <div style="display:flex;gap:6px;">
+            <button id="auth-delete-account-btn" class="auth-btn ghost-danger" type="button">حذف الحساب</button>
+            <button id="auth-logout-btn" class="auth-btn danger" type="button">قفل</button>
+          </div>
         </div>
 
         <div class="auth-actions-sub">
@@ -338,15 +350,15 @@
       </nav>
 
       <section id="panel-upload" class="tab-panel active">
-        <label id="dropzone" for="pdf-file-input" class="dropzone">
+        <label id="dropzone" for="file-input" class="dropzone">
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0b8a74" stroke-width="2">
             <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke-linecap="round" stroke-linejoin="round" />
             <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" />
           </svg>
-          <p id="dropzone-title" class="dropzone-title">اختر أو اسحب ملف PDF هنا</p>
-          <span id="dropzone-meta" class="dropzone-meta">الحد الأقصى 25 MB • يُرفع إلى GitHub ويُوقّع تلقائياً</span>
+          <p id="dropzone-title" class="dropzone-title">اختر أو اسحب أي ملف هنا</p>
+          <span id="dropzone-meta" class="dropzone-meta">الحد الأقصى 25 MB • جميع الصيغ • يُرفع إلى GitHub ويُوقّع تلقائياً</span>
         </label>
-        <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" />
+        <input id="file-input" type="file" accept="*/*" />
 
         <button id="upload-btn" class="primary-btn" type="button" disabled>رفع وتشفير QR</button>
 
@@ -361,8 +373,14 @@
               <input id="pin-code-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" maxlength="8" placeholder="01" />
             </div>
             <div class="meta-field full">
-              <label for="student-num-input">رقم التلميذ</label>
-              <input id="student-num-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" placeholder="2026001" />
+              <label for="student-num-input">
+                <span>رقم التلميذ (عداد تصاعدي)</span>
+                <span id="seq-hint" style="color:var(--teal);">يزيد +1 بعد كل رفع</span>
+              </label>
+              <div class="student-row">
+                <input id="student-num-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" placeholder="مثال: 1 أو 3 أو 10" />
+                <button id="seq-lock-btn" class="seq-toggle-btn" type="button">تثبيت الرقم</button>
+              </div>
             </div>
           </div>
         </div>
@@ -393,7 +411,7 @@
           <div class="action-row">
             <button id="copy-result-btn" class="sec-btn" type="button">نسخ الرابط</button>
             <button id="download-qr-btn" class="sec-btn navy" type="button">تحميل QR</button>
-            <a id="open-result-btn" class="sec-btn teal" target="_blank" rel="noopener noreferrer">فتح PDF</a>
+            <a id="open-result-btn" class="sec-btn teal" target="_blank" rel="noopener noreferrer">فتح الملف</a>
           </div>
         </section>
       </section>
@@ -429,16 +447,17 @@
 
   <div id="edit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
     <div class="modal-card">
-      <h2 id="edit-modal-title" class="modal-title">استبدال الملف (نفس كود QR)</h2>
+      <h2 id="edit-modal-title" class="modal-title">تغيير الملف (نفس كود QR والإعدادات)</h2>
       <p id="edit-modal-desc" class="modal-desc"></p>
-      <input id="edit-pdf-input" type="file" accept="application/pdf,.pdf" style="width:100%;margin-bottom:10px;font-size:12.5px;" />
+      <label for="edit-file-input" style="display:block;font-size:12px;font-weight:800;color:var(--navy);margin-bottom:5px;">اختر الملف البديل (جميع الصيغ)</label>
+      <input id="edit-file-input" type="file" accept="*/*" style="width:100%;margin-bottom:10px;font-size:12.5px;" />
       <div style="display:flex;gap:6px;margin-bottom:12px;">
         <input id="edit-qr-preview" class="cipher-box" type="text" readonly placeholder="كود QR محفوظ..." />
         <button id="copy-edit-qr-btn" class="sec-btn" type="button">نسخ QR</button>
       </div>
       <div class="modal-actions">
         <button id="cancel-edit-btn" class="sec-btn" type="button">إلغاء</button>
-        <button id="confirm-edit-btn" class="sec-btn teal" type="button">حفظ واستبدال</button>
+        <button id="confirm-edit-btn" class="sec-btn teal" type="button">استبدال وحذف القديم</button>
       </div>
     </div>
   </div>
@@ -465,6 +484,7 @@
 
     const REQUIRED_EMAIL = "wadiaawadiaa930@gmail.com";
     const AUTH_PASS_HASH_KEY = "wadiaa_auth_hash_v1";
+    const AUTH_SESSION_KEY = "wadiaa_auth_session_v1";
     const GH_TOKEN_KEY = "wadiaa_gh_token_v1";
     const SIGNED_PREFIX = "WADIAA_SIGNED:";
     const LOCAL_DEV_HMAC_SECRET = "WADIAA_DEV_SECRET_2026";
@@ -472,7 +492,6 @@
     const MAX_BYTES = 25 * 1024 * 1024;
     const META_CACHE_KEY = "wadiaa_pdf_server_meta_v2";
     const PREFS_KEY = "wadiaa_pdf_server_prefs_v2";
-    const SEQ_KEY = "wadiaa_pdf_server_seq_v1";
 
     let isAuthenticated = false;
     let selectedFile = null;
@@ -480,6 +499,7 @@
     let pendingDeleteItem = null;
     let pendingEditItem = null;
     let lastQrCanvas = null;
+    let lockStudentNumber = false;
 
     const toastEl = document.getElementById("toast");
     const chipEl = document.getElementById("storage-chip");
@@ -497,6 +517,7 @@
     const tokenStatusLabel = document.getElementById("token-status-label");
     const authSessionBar = document.getElementById("auth-session-bar");
     const authSessionLabel = document.getElementById("auth-session-label");
+    const authDeleteAccountBtn = document.getElementById("auth-delete-account-btn");
     const authLogoutBtn = document.getElementById("auth-logout-btn");
     const authMsg = document.getElementById("auth-msg");
 
@@ -508,11 +529,13 @@
     const dropzone = document.getElementById("dropzone");
     const dropzoneTitle = document.getElementById("dropzone-title");
     const dropzoneMeta = document.getElementById("dropzone-meta");
-    const fileInput = document.getElementById("pdf-file-input");
+    const fileInput = document.getElementById("file-input");
     const uploadBtn = document.getElementById("upload-btn");
     const schoolNumInput = document.getElementById("school-num-input");
     const pinCodeInput = document.getElementById("pin-code-input");
     const studentNumInput = document.getElementById("student-num-input");
+    const seqLockBtn = document.getElementById("seq-lock-btn");
+    const seqHint = document.getElementById("seq-hint");
     const progressWrap = document.getElementById("progress-wrap");
     const progressFill = document.getElementById("progress-fill");
     const uploadFeedback = document.getElementById("upload-feedback");
@@ -542,7 +565,7 @@
     const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
     const editModal = document.getElementById("edit-modal");
     const editModalDesc = document.getElementById("edit-modal-desc");
-    const editPdfInput = document.getElementById("edit-pdf-input");
+    const editFileInput = document.getElementById("edit-file-input");
     const cancelEditBtn = document.getElementById("cancel-edit-btn");
     const confirmEditBtn = document.getElementById("confirm-edit-btn");
     const editQrPreview = document.getElementById("edit-qr-preview");
@@ -582,8 +605,35 @@
       }
     }
 
-    function updateAuthUI(unlocked) {
+    function saveAuthSession(active) {
+      try {
+        if (active) {
+          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+            email: REQUIRED_EMAIL,
+            active: true,
+            updatedAt: Date.now()
+          }));
+        } else {
+          localStorage.removeItem(AUTH_SESSION_KEY);
+        }
+      } catch (_) {}
+    }
+
+    function loadAuthSession() {
+      try {
+        const storedHash = localStorage.getItem(AUTH_PASS_HASH_KEY);
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
+        if (!storedHash || !raw) return false;
+        const parsed = JSON.parse(raw);
+        return Boolean(parsed?.active && parsed?.email === REQUIRED_EMAIL);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function updateAuthUI(unlocked, persist = false) {
       isAuthenticated = Boolean(unlocked);
+      if (persist) saveAuthSession(isAuthenticated);
       if (isAuthenticated) {
         authBadge.textContent = "مفعّل";
         authBadge.className = "badge unlocked";
@@ -642,21 +692,39 @@
       if (!storedHash) {
         localStorage.setItem(AUTH_PASS_HASH_KEY, hash);
         authPasswordInput.value = "";
-        updateAuthUI(true);
-        setAuthMsg("تم تعيين كلمة السر وتفعيل الحساب المعتمد.", "ok");
+        updateAuthUI(true, true);
+        setAuthMsg("تم تعيين كلمة السر وتفعيل الحساب المعتمد (محفوظ حتى القفل).", "ok");
         return;
       }
       if (hash !== storedHash) {
         return setAuthMsg("كلمة السر غير صحيحة.", "err");
       }
       authPasswordInput.value = "";
-      updateAuthUI(true);
-      setAuthMsg("تم تفعيل الحساب المعتمد.", "ok");
+      updateAuthUI(true, true);
+      setAuthMsg("تم تفعيل الحساب المعتمد (محفوظ حتى القفل).", "ok");
     });
 
     authLogoutBtn.addEventListener("click", () => {
-      updateAuthUI(false);
-      setAuthMsg("تم قفل الحساب.", "ok");
+      updateAuthUI(false, true);
+      setAuthMsg("تم قفل الحساب وتسجيل الخروج.", "ok");
+    });
+
+    authDeleteAccountBtn.addEventListener("click", () => {
+      localStorage.removeItem(AUTH_PASS_HASH_KEY);
+      localStorage.removeItem(AUTH_SESSION_KEY);
+      localStorage.removeItem(GH_TOKEN_KEY);
+      localStorage.removeItem(PREFS_KEY);
+      authPasswordInput.value = "";
+      ghTokenInput.value = "";
+      schoolNumInput.value = "";
+      pinCodeInput.value = "";
+      studentNumInput.value = "";
+      lockStudentNumber = false;
+      updateSeqLockUI();
+      updateTokenUI();
+      updateAuthUI(false, false);
+      setAuthMsg("تم حذف الحساب ومسح كافة البيانات المرتبطة به محلياً.", "ok");
+      showToast("تم حذف الحساب والبيانات");
     });
 
     function bindDigits(inputEl, onChange) {
@@ -666,12 +734,25 @@
         if (onChange) onChange();
       });
     }
-    bindDigits(schoolNumInput, () => { savePrefs(); syncStudentSequenceFromInputs(true); });
-    bindDigits(pinCodeInput, () => { savePrefs(); syncStudentSequenceFromInputs(true); });
+    bindDigits(schoolNumInput, savePrefs);
+    bindDigits(pinCodeInput, savePrefs);
     bindDigits(studentNumInput, savePrefs);
     bindDigits(filterSchoolInput, renderFileList);
     bindDigits(filterPinInput, renderFileList);
     bindDigits(filterStudentInput, renderFileList);
+
+    function updateSeqLockUI() {
+      seqLockBtn.classList.toggle("locked", lockStudentNumber);
+      seqLockBtn.textContent = lockStudentNumber ? "مثبّت" : "تثبيت الرقم";
+      seqHint.textContent = lockStudentNumber ? "لن يتغير بعد الرفع" : "يزيد +1 بعد كل رفع";
+    }
+
+    seqLockBtn.addEventListener("click", () => {
+      lockStudentNumber = !lockStudentNumber;
+      updateSeqLockUI();
+      savePrefs();
+      showToast(lockStudentNumber ? "تم تثبيت رقم التلميذ" : "تم تفعيل التسلسل التلقائي");
+    });
 
     function loadPrefs() {
       try {
@@ -679,9 +760,11 @@
         if (p.schoolNum) schoolNumInput.value = String(p.schoolNum).replace(/[^0-9]/g, "");
         if (p.pin) pinCodeInput.value = String(p.pin).replace(/[^0-9]/g, "");
         if (p.studentNum) studentNumInput.value = String(p.studentNum).replace(/[^0-9]/g, "");
+        lockStudentNumber = Boolean(p.lockStudentNumber);
         const savedToken = localStorage.getItem(GH_TOKEN_KEY) || "";
         if (savedToken) ghTokenInput.value = savedToken;
       } catch (_) {}
+      updateSeqLockUI();
     }
 
     function savePrefs() {
@@ -689,51 +772,25 @@
         localStorage.setItem(PREFS_KEY, JSON.stringify({
           schoolNum: schoolNumInput.value.trim(),
           pin: pinCodeInput.value.trim(),
-          studentNum: studentNumInput.value.trim()
+          studentNum: studentNumInput.value.trim(),
+          lockStudentNumber
         }));
       } catch (_) {}
     }
 
-    function loadSeqMap() {
-      try { return JSON.parse(localStorage.getItem(SEQ_KEY) || "{}"); }
-      catch (_) { return {}; }
-    }
-
-    function saveSeqMap(map) {
-      try { localStorage.setItem(SEQ_KEY, JSON.stringify(map)); }
-      catch (_) {}
-    }
-
-    function getSeqKey(schoolNum, pin) {
-      return `${String(schoolNum || "").trim()}__${String(pin || "").trim()}`;
-    }
-
-    function syncStudentSequenceFromInputs(forceResetIfEmpty = false) {
-      const schoolNum = schoolNumInput.value.trim();
-      const pin = pinCodeInput.value.trim();
-      if (!schoolNum || !pin) {
-        if (forceResetIfEmpty) studentNumInput.value = "";
-        return;
+    function incrementStudentNumber(rawValue) {
+      const cleaned = String(rawValue || "").replace(/[^0-9]/g, "");
+      if (!cleaned) return "";
+      const match = cleaned.match(/^(0*)(\d+)$/);
+      if (!match) return String((parseInt(cleaned, 10) || 0) + 1);
+      const zeros = match[1];
+      const numStr = match[2];
+      const nextVal = BigInt(numStr) + 1n;
+      const nextStr = String(nextVal);
+      if (zeros.length > 0 && nextStr.length < cleaned.length) {
+        return nextStr.padStart(cleaned.length, "0");
       }
-      const seqMap = loadSeqMap();
-      const key = getSeqKey(schoolNum, pin);
-      const lastNum = parseInt(seqMap[key] || "0", 10) || 0;
-      if (forceResetIfEmpty || !studentNumInput.value.trim()) {
-        studentNumInput.value = String(lastNum + 1);
-        savePrefs();
-      }
-    }
-
-    function commitStudentSequence(schoolNum, pin, usedStudentNum) {
-      if (!schoolNum || !pin) return;
-      const seqMap = loadSeqMap();
-      const key = getSeqKey(schoolNum, pin);
-      const currentLast = parseInt(seqMap[key] || "0", 10) || 0;
-      const parsedUsed = parseInt(String(usedStudentNum || "").replace(/[^0-9]/g, ""), 10) || 0;
-      const nextLast = Math.max(currentLast, parsedUsed, currentLast + 1);
-      seqMap[key] = nextLast;
-      saveSeqMap(seqMap);
-      return nextLast;
+      return nextStr;
     }
 
     function loadMetaCache() {
@@ -840,7 +897,7 @@
       });
     }
 
-    function renderQrCard(cipherText, refText) {
+    function renderQrCard(cipherText) {
       qrcodeSource.innerHTML = "";
       qrHolder.innerHTML = "";
       const levels = [QRCode.CorrectLevel.M, QRCode.CorrectLevel.L, QRCode.CorrectLevel.H];
@@ -866,20 +923,13 @@
 
       const src = qrcodeSource.querySelector("canvas") || qrcodeSource.querySelector("img");
       const canvas = document.createElement("canvas");
-      const qrSize = 360, pad = 32, labelSpace = refText ? 54 : 12;
+      const qrSize = 360, pad = 32;
       canvas.width = qrSize + pad * 2;
-      canvas.height = qrSize + pad * 2 + labelSpace;
+      canvas.height = qrSize + pad * 2;
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(src, pad, pad, qrSize, qrSize);
-      if (refText) {
-        ctx.fillStyle = "#0b2d4d";
-        ctx.font = "bold 24px 'Inter', 'Tajawal', sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(refText, canvas.width / 2, pad + qrSize + 26);
-      }
       lastQrCanvas = canvas;
 
       const thumb = document.createElement("canvas");
@@ -902,10 +952,8 @@
     tabUpload.addEventListener("click", () => switchTab("upload"));
     tabManage.addEventListener("click", () => switchTab("manage"));
 
-    function validatePdf(file) {
+    function validateAnyFile(file) {
       if (!file) return "لم يتم اختيار ملف.";
-      const okType = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-      if (!okType) return "يُسمح بملفات PDF فقط.";
       if (file.size > MAX_BYTES) return "حجم الملف يتجاوز 25 MB.";
       return null;
     }
@@ -917,14 +965,14 @@
       return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
-    function selectPdf(file) {
-      const err = validatePdf(file);
+    function selectFile(file) {
+      const err = validateAnyFile(file);
       resultCard.style.display = "none";
       if (err) {
         selectedFile = null;
         uploadBtn.disabled = true;
-        dropzoneTitle.textContent = "اختر أو اسحب ملف PDF هنا";
-        dropzoneMeta.textContent = "الحد الأقصى 25 MB • يُرفع إلى GitHub ويُوقّع تلقائياً";
+        dropzoneTitle.textContent = "اختر أو اسحب أي ملف هنا";
+        dropzoneMeta.textContent = "الحد الأقصى 25 MB • جميع الصيغ • يُرفع إلى GitHub ويُوقّع تلقائياً";
         setFeedback(uploadFeedback, err, "err");
         return;
       }
@@ -935,14 +983,14 @@
       setFeedback(uploadFeedback, "", "");
     }
 
-    fileInput.addEventListener("change", (e) => selectPdf(e.target.files?.[0] || null));
+    fileInput.addEventListener("change", (e) => selectFile(e.target.files?.[0] || null));
     ["dragenter", "dragover"].forEach((ev) => {
       dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
     });
     ["dragleave", "drop"].forEach((ev) => {
       dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); });
     });
-    dropzone.addEventListener("drop", (e) => selectPdf(e.dataTransfer?.files?.[0] || null));
+    dropzone.addEventListener("drop", (e) => selectFile(e.dataTransfer?.files?.[0] || null));
 
     uploadBtn.addEventListener("click", async () => {
       if (!selectedFile) return;
@@ -979,9 +1027,8 @@
         });
         const cipher = signed.cipher || "";
 
-        const committedSeq = commitStudentSequence(schoolNum, pin, studentNum);
-        if (committedSeq) {
-          studentNumInput.value = String(committedSeq + 1);
+        if (studentNum && !lockStudentNumber) {
+          studentNumInput.value = incrementStudentNumber(studentNum);
           savePrefs();
         }
 
@@ -998,7 +1045,7 @@
         saveMetaCache(metaCache);
 
         progressFill.style.width = "100%";
-        renderQrCard(cipher, studentNum || pin);
+        renderQrCard(cipher);
         resultName.textContent = selectedFile.name;
         resultBadges.textContent = `مدرسة: ${schoolNum} • PIN: ${pin}${studentNum ? ` • تلميذ: ${studentNum}` : ""}`;
         resultUrl.value = pagesUrl;
@@ -1141,7 +1188,7 @@
 
         const meta = document.createElement("div");
         meta.className = "file-meta";
-        meta.textContent = metaParts.length ? metaParts.join(" • ") : "PDF";
+        meta.textContent = metaParts.length ? metaParts.join(" • ") : "ملف";
 
         const btns = document.createElement("div");
         btns.className = "file-btns";
@@ -1216,16 +1263,16 @@
 
     function openEditModal(item) {
       pendingEditItem = item;
-      editPdfInput.value = "";
+      editFileInput.value = "";
       editQrPreview.value = item.cipher || item.url || "";
-      editModalDesc.textContent = `استبدال ملف «${item.name}» في نفس المسار مع بقاء نفس كود QR.`;
+      editModalDesc.textContent = `اختر ملفاً بديلاً ليحل محل «${item.name}» مع حذف القديم والاحتفاظ بنفس كود QR والإعدادات.`;
       editModal.classList.add("open");
     }
     copyEditQrBtn.addEventListener("click", () => copyText(editQrPreview.value, "تم نسخ كود QR"));
 
     function closeEditModal() {
       pendingEditItem = null;
-      editPdfInput.value = "";
+      editFileInput.value = "";
       editModal.classList.remove("open");
     }
 
@@ -1236,17 +1283,29 @@
       if (!pendingEditItem) return;
       const token = getGhToken();
       if (!token) return setFeedback(manageFeedback, "أدخل رمز GitHub أولاً للتعديل.", "err");
-      const file = editPdfInput.files?.[0] || null;
-      const err = validatePdf(file);
+      const file = editFileInput.files?.[0] || null;
+      const err = validateAnyFile(file);
       if (err) return setFeedback(manageFeedback, err, "err");
 
       const target = pendingEditItem;
       confirmEditBtn.disabled = true;
       try {
-        await upsertGitHubFile(target.fullPath, file, `Replace ${target.name}`, token);
+        const oldExt = (target.fullPath.split(".").pop() || "").toLowerCase();
+        const newExt = (file.name.split(".").pop() || "").toLowerCase();
+        const sameExt = oldExt === newExt;
+        const targetPath = sameExt
+          ? target.fullPath
+          : `${target.fullPath.slice(0, target.fullPath.length - oldExt.length)}${newExt || "bin"}`;
+
+        await upsertGitHubFile(targetPath, file, `Replace ${target.name} with ${file.name}`, token);
+        if (!sameExt && targetPath !== target.fullPath) {
+          await deleteGitHubFile(target.fullPath, `Remove replaced old file ${target.name}`, token);
+        }
+
         const preservedCipher = target.cipher || "";
         const metaCache = loadMetaCache();
-        metaCache[target.fullPath] = {
+        if (targetPath !== target.fullPath) delete metaCache[target.fullPath];
+        metaCache[targetPath] = {
           name: file.name,
           size: file.size,
           schoolNum: target.schoolNum || "",
@@ -1256,13 +1315,22 @@
           updated: new Date().toISOString()
         };
         saveMetaCache(metaCache);
-        cachedFiles = cachedFiles.map((x) =>
-          x.fullPath === target.fullPath
-            ? { ...x, name: file.name, size: file.size, cipher: preservedCipher }
-            : x
-        );
+
+        const nextUrl = `${GH_PAGES_BASE}/${encodeRepoPath(targetPath)}`;
+        const updatedItem = {
+          ...target,
+          name: file.name,
+          fullPath: targetPath,
+          url: nextUrl,
+          size: file.size,
+          cipher: preservedCipher
+        };
+        cachedFiles = cachedFiles
+          .filter((x) => x.fullPath !== target.fullPath && x.fullPath !== targetPath)
+          .concat(updatedItem);
+        cachedFiles.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
         renderFileList();
-        showToast("تم تعديل الملف مع الإبقاء على نفس كود QR");
+        showToast("تم استبدال الملف وحذف القديم مع بقاء نفس QR");
         closeEditModal();
       } catch (e) {
         setFeedback(manageFeedback, `تعذر التعديل: ${e.message}`, "err");
@@ -1274,9 +1342,8 @@
     refreshBtn.addEventListener("click", loadFilesList);
 
     loadPrefs();
-    syncStudentSequenceFromInputs();
     updateTokenUI();
-    updateAuthUI(false);
+    updateAuthUI(loadAuthSession());
   </script>
 </body>
 </html>
