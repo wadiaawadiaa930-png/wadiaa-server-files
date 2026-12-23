@@ -493,6 +493,86 @@
     const META_CACHE_KEY = "wadiaa_pdf_server_meta_v2";
     const PREFS_KEY = "wadiaa_pdf_server_prefs_v2";
 
+    /* ===== طبقة التوجيه الذكي للروابط خارج المتصفح ===== */
+    const APP_ROUTES = [
+      { match: /wa\.me\/|api\.whatsapp\.com|chat\.whatsapp\.com/i, androidPkg: "com.whatsapp", iosScheme: "whatsapp://" },
+      { match: /t\.me\/|telegram\.me\//i, androidPkg: "org.telegram.messenger", iosScheme: "tg://" },
+      { match: /(?:www\.)?(?:youtube\.com|youtu\.be)/i, androidPkg: "com.google.android.youtube", iosScheme: "vnd.youtube://" },
+      { match: /(?:www\.)?instagram\.com/i, androidPkg: "com.instagram.android", iosScheme: "instagram://" },
+      { match: /(?:www\.)?(?:vm\.tiktok\.com|tiktok\.com)/i, androidPkg: "com.zhiliaoapp.musically", iosScheme: "snssdk1233://" },
+      { match: /(?:www\.)?(?:facebook\.com|fb\.watch)/i, androidPkg: "com.facebook.katana", iosScheme: "fb://" },
+      { match: /(?:www\.)?(?:x\.com|twitter\.com)/i, androidPkg: "com.twitter.android", iosScheme: "twitter://" },
+      { match: /(?:www\.)?snapchat\.com/i, androidPkg: "com.snapchat.android", iosScheme: "snapchat://" },
+      { match: /(?:maps\.google\.|goo\.gl\/maps|maps\.app\.goo\.gl)/i, androidPkg: "com.google.android.apps.maps", iosScheme: "comgooglemaps://" }
+    ];
+
+    function isAndroid() { return /Android/i.test(navigator.userAgent || ""); }
+    function isIOS() { return /iPhone|iPad|iPod/i.test(navigator.userAgent || ""); }
+
+    function isDirectAppScheme(rawUrl) {
+      return /^(tel:|mailto:|sms:|whatsapp:|tg:|vnd\.youtube:|instagram:|fb:|twitter:|snapchat:|comgooglemaps:|intent:)/i.test(rawUrl);
+    }
+
+    function buildAndroidIntentUrl(rawUrl, pkg = "") {
+      try {
+        const u = new URL(rawUrl);
+        const pathAndQuery = `${u.host}${u.pathname}${u.search}`;
+        const pkgPart = pkg ? `package=${pkg};` : "";
+        return `intent://${pathAndQuery}#Intent;scheme=${u.protocol.replace(":", "")};${pkgPart}S.browser_fallback_url=${encodeURIComponent(rawUrl)};end`;
+      } catch (_) {
+        return rawUrl;
+      }
+    }
+
+    function launchSmartExternalUrl(rawUrl) {
+      if (!rawUrl) return false;
+      const trimmed = String(rawUrl).trim();
+
+      if (isDirectAppScheme(trimmed)) {
+        window.location.href = trimmed;
+        return true;
+      }
+
+      const matched = APP_ROUTES.find((r) => r.match.test(trimmed));
+      if (!matched) return false;
+
+      if (isAndroid()) {
+        window.location.href = buildAndroidIntentUrl(trimmed, matched.androidPkg);
+        return true;
+      }
+
+      if (isIOS() && matched.iosScheme) {
+        const start = Date.now();
+        window.location.href = trimmed;
+        setTimeout(() => {
+          if (Date.now() - start < 1800 && document.visibilityState === "visible") {
+            window.open(trimmed, "_blank", "noopener,noreferrer");
+          }
+        }, 900);
+        return true;
+      }
+
+      return false;
+    }
+
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("a[href]");
+      if (!link) return;
+      const href = link.getAttribute("href") || "";
+      if (href.startsWith(GH_PAGES_BASE) && !APP_ROUTES.some((r) => r.match.test(href))) return;
+      if (launchSmartExternalUrl(href)) {
+        e.preventDefault();
+      }
+    }, true);
+
+    const nativeOpen = window.open.bind(window);
+    window.open = function(url, target, features) {
+      if (typeof url === "string" && launchSmartExternalUrl(url)) {
+        return null;
+      }
+      return nativeOpen(url, target, features);
+    };
+
     let isAuthenticated = false;
     let selectedFile = null;
     let cachedFiles = [];
