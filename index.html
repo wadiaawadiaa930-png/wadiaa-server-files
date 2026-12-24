@@ -957,6 +957,7 @@
     const GH_REPO = "wadiaa-server-files";
     const GH_BRANCH = "main";
     const GH_FOLDER_PATH = "pdfs";
+    const GH_DISPATCH_TOKEN = ""; // ضع Fine-grained token بصلاحية Actions: Read and write فقط إذا قبلت كشفه في الواجهة
     const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
 
     const existingApp = getApps().find((a) => a.name === "wadiaa-parent-app");
@@ -974,7 +975,6 @@
 
     const authFormsWrapper = el("parent-auth-forms-wrapper");
     const authGateSlot = el("auth-gate-slot");
-    const modalMsgEl = el("parent-modal-msg");
 
     function autoGrowTextarea(ta) {
       if (!ta) return;
@@ -1095,8 +1095,11 @@
     function buildCardRepoPath(payload) {
       const safeSchool = encodeURIComponent(cleanExactCode(payload.schoolNum || "0") || "0");
       const safePin = encodeURIComponent(cleanExactCode(payload.teacherPin || "0") || "0");
-      const safeStudent = encodeURIComponent(cleanExactCode(payload.studentNum || "0") || "0");
-      return `${GH_FOLDER_PATH}/card_${safeSchool}_${safePin}_${safeStudent}_${payload.parentUid}.json`;
+      const safeStudent = cleanExactCode(payload.studentNum || "");
+      if (safeStudent) {
+        return `${GH_FOLDER_PATH}/card_${safeSchool}_${safePin}_${encodeURIComponent(safeStudent)}.json`;
+      }
+      return `${GH_FOLDER_PATH}/card_${safeSchool}_${safePin}_pending_${payload.parentUid}.json`;
     }
 
     async function fetchGitHubPairMaxStudentNum(schoolNum, teacherPin) {
@@ -1123,6 +1126,45 @@
       return maxNum;
     }
 
+    async function triggerGitHubSaveCardWorkflow(payload, token = GH_DISPATCH_TOKEN) {
+      const schoolNum = cleanExactCode(payload.schoolNum || "0") || "0";
+      const teacherPin = cleanExactCode(payload.teacherPin || "0") || "0";
+      const studentNum = cleanExactCode(payload.studentNum || "") || "";
+      const fileName = studentNum
+        ? `card_${schoolNum}_${teacherPin}_${studentNum}.json`
+        : `card_${schoolNum}_${teacherPin}_pending_${payload.parentUid}.json`;
+
+      if (!token) {
+        return { triggered: false, reason: "missing_token", fileName };
+      }
+
+      const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/dispatches`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          event_type: "save_parent_card",
+          client_payload: {
+            schoolNum,
+            teacherPin,
+            studentNum,
+            file_name: fileName,
+            payload_json: JSON.stringify(payload)
+          }
+        })
+      });
+
+      if (res.status !== 204 && !res.ok) {
+        const err = await res.json().catch(() => ({}));
+        return { triggered: false, reason: err.message || `HTTP ${res.status}`, fileName };
+      }
+      return { triggered: true, fileName };
+    }
+
     async function uploadUnencryptedJsonToGitHub(payload) {
       const fullPath = buildCardRepoPath(payload);
       const encodedPath = encodeRepoPath(fullPath);
@@ -1139,6 +1181,12 @@
         }
       } catch (_) {}
 
+      const headers = {
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+      if (GH_DISPATCH_TOKEN) headers.Authorization = `Bearer ${GH_DISPATCH_TOKEN}`;
+
       const body = {
         message: `Sync parent card ${fullPath.split("/").pop()}`,
         content: textToBase64Utf8(JSON.stringify(payload, null, 2)),
@@ -1148,10 +1196,7 @@
 
       const putRes = await fetch(apiUrl, {
         method: "PUT",
-        headers: {
-          Accept: "application/vnd.github+json",
-          "Content-Type": "application/json"
-        },
+        headers,
         body: JSON.stringify(body)
       });
 
@@ -1162,12 +1207,16 @@
       return fullPath;
     }
 
-    // الدالة الجديدة: رفع مباشر مع حفظ نسخة احتياطية في localStorage إذا رفض GitHub المصادقة
+    // إرسال عبر GitHub Actions (repository_dispatch) أولاً، ثم حفظ نسخة احتياطية محلياً إذا تعذّر
     async function syncCardToGitHubWithFallback(payload) {
       const path = buildCardRepoPath(payload);
       try {
+        const dispatch = await triggerGitHubSaveCardWorkflow(payload);
+        if (dispatch.triggered) {
+          return { uploaded: true, mode: "dispatch", path, queued: false };
+        }
         await uploadUnencryptedJsonToGitHub(payload);
-        return { uploaded: true, path, queued: false };
+        return { uploaded: true, mode: "contents", path, queued: false };
       } catch (err) {
         try {
           const queue = JSON.parse(localStorage.getItem(PENDING_GH_QUEUE_KEY) || "{}");
@@ -1179,7 +1228,7 @@
           };
           localStorage.setItem(PENDING_GH_QUEUE_KEY, JSON.stringify(queue));
         } catch (_) {}
-        return { uploaded: false, path, queued: true, error: err?.message || "auth_required" };
+        return { uploaded: false, mode: "queued", path, queued: true, error: err?.message || "auth_required" };
       }
     }
 
@@ -1199,12 +1248,15 @@
       const sha = getData?.sha || "";
       if (!sha) return { deleted: false, reason: "missing_sha" };
 
+      const headers = {
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+      if (GH_DISPATCH_TOKEN) headers.Authorization = `Bearer ${GH_DISPATCH_TOKEN}`;
+
       const delRes = await fetch(apiUrl, {
         method: "DELETE",
-        headers: {
-          Accept: "application/vnd.github+json",
-          "Content-Type": "application/json"
-        },
+        headers,
         body: JSON.stringify({
           message: `Delete parent card ${fullPath.split("/").pop()}`,
           sha,
@@ -1426,7 +1478,6 @@
     }
 
     const modal = el("parent-auth-modal");
-    const openModalBtn = el("open-parent-auth-modal-btn");
     const closeModalBtn = el("close-parent-auth-modal-btn");
     const topGearBtn = el("top-gear-settings-btn");
     const modalGearBtn = el("btn-parent-gear");
@@ -1445,7 +1496,7 @@
       target.className = isErr ? "error" : "success";
     }
 
-    openModalBtn?.addEventListener("click", () => { openSettingsOnlyModal(); });
+    el("open-parent-auth-modal-btn")?.addEventListener("click", () => { openSettingsOnlyModal(); });
     closeModalBtn?.addEventListener("click", () => exitSettingsToMainView());
     modal?.addEventListener("click", (e) => { if (e.target === modal) exitSettingsToMainView(); });
     topGearBtn?.addEventListener("click", () => { openSettingsOnlyModal(); });
@@ -1680,7 +1731,7 @@
       });
       syncContactLinks();
       setGearVerificationState(verified);
-      return { ok: true, verified, studentNum, ghUploaded: ghSync.uploaded, ghQueued: ghSync.queued };
+      return { ok: true, verified, studentNum, ghUploaded: ghSync.uploaded, ghMode: ghSync.mode, ghQueued: ghSync.queued };
     }
 
     signupForm?.addEventListener("submit", async (e) => {
@@ -1776,8 +1827,8 @@
         showOneTimeWelcomeIfNeeded(cred.user.uid);
         setMsg(
           ghSync.uploaded
-            ? "تم إنشاء الحساب وحفظ البيانات ورفع الملف إلى GitHub."
-            : "تم إنشاء الحساب وحفظ البيانات. (GitHub يتطلب صلاحية/توكن للرفع المباشر).",
+            ? "تم إنشاء الحساب وحفظ البيانات وإرسال الطلب إلى GitHub Actions."
+            : "تم إنشاء الحساب وحفظ البيانات محلياً وفي Firestore (أضف GH_DISPATCH_TOKEN للإرسال التلقائي).",
           false
         );
       } catch (err) {
@@ -1898,7 +1949,7 @@
         el("storage-chip")?.classList.remove("demo");
         setMsg(
           res.ghUploaded
-            ? "تم تفعيل الحساب وحفظ المعلومات ورفعها إلى GitHub."
+            ? "تم تفعيل الحساب وحفظ المعلومات وإرسال الطلب إلى GitHub."
             : "تم تفعيل الحساب وحفظ المعلومات في Firebase.",
           false
         );
@@ -1923,7 +1974,7 @@
       el("save-password-box")?.classList.remove("open");
       setMsg(
         res.ghUploaded
-          ? "تم تأكيد الإعدادات وحفظها ورفع الملف إلى GitHub."
+          ? "تم تأكيد الإعدادات وحفظها وإرسال الطلب إلى GitHub."
           : "تم تأكيد الإعدادات وحفظها في Firebase.",
         false
       );
