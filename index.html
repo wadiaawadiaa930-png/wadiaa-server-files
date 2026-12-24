@@ -234,6 +234,13 @@
     .toggle-pass-btn { position: absolute; left: 8px; border: 1px solid var(--border); background: #f4f7fa; color: var(--navy); border-radius: 7px; padding: 4px 8px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
     .auth-submit-btn { width: 100%; padding: 11px; border: none; border-radius: 10px; background: var(--navy); color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
     .auth-submit-btn.green { background: var(--green); box-shadow: 0 6px 14px rgba(21, 128, 61, 0.22); }
+    .auth-delete-btn {
+      margin-top: 8px; width: 100%; padding: 10px; border: 1px solid #991b1b;
+      border-radius: 9px; background: #dc2626; color: #ffffff;
+      font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 14px rgba(220, 38, 38, 0.22);
+    }
+    .auth-delete-btn:hover { background: #b91c1c; }
     .auth-session-box { padding: 14px; border-radius: 14px; background: #e8f5f2; border: 1.5px solid var(--teal); margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--navy); }
     .profile-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     @media (max-width: 520px) { .profile-grid { grid-template-columns: 1fr; } }
@@ -288,7 +295,7 @@
     }
     @media (max-width: 520px) { .settings-row-inline { grid-template-columns: 1fr; } }
 
-    .auth-logout-btn { margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 9px; background: #b91c1c; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+    .auth-logout-btn { margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 9px; background: #475569; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
     #parent-modal-msg, #gate-modal-msg { margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-align: center; display: none; word-break: break-word; }
     #parent-modal-msg.error, #gate-modal-msg.error { display: block; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
     #parent-modal-msg.success, #gate-modal-msg.success { display: block; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
@@ -612,16 +619,16 @@
             </div>
           </div>
 
-          <div class="settings-repo-group" id="gear-extra-contacts-box">
+          <div class="settings-repo-group">
             <div class="settings-repo-head">
-              <span>4. التواصل والموقع</span>
-              <span class="settings-repo-tag">contacts / geo</span>
+              <span>4. بيانات التواصل والموقع</span>
+              <span class="settings-repo-tag">contacts</span>
             </div>
             <div class="four-contacts-grid">
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label"><span>📞 الهاتف</span></span>
-                  <select id="gear-phone-owner" class="contact-slot-owner-sel">
+                  <span class="contact-slot-label">📞 الهاتف</span>
+                  <select id="gear-phone-owner" class="contact-slot-owner-sel" aria-label="مالك الهاتف">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
@@ -630,8 +637,8 @@
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label"><span>💬 الواتساب</span></span>
-                  <select id="gear-whatsapp-owner" class="contact-slot-owner-sel">
+                  <span class="contact-slot-label">💬 الواتساب</span>
+                  <select id="gear-whatsapp-owner" class="contact-slot-owner-sel" aria-label="مالك الواتساب">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
@@ -640,8 +647,8 @@
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label"><span>✉️ الإيميل</span></span>
-                  <select id="gear-email-owner" class="contact-slot-owner-sel">
+                  <span class="contact-slot-label">✉️ الإيميل</span>
+                  <select id="gear-email-owner" class="contact-slot-owner-sel" aria-label="مالك الإيميل">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
@@ -650,7 +657,7 @@
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label"><span>📍 الخريطة</span></span>
+                  <span class="contact-slot-label">📍 الخريطة</span>
                 </div>
                 <input id="gear-home-maps" type="url" dir="ltr" placeholder="https://maps.google.com/?q=..." />
               </div>
@@ -659,16 +666,18 @@
 
           <div class="settings-repo-group danger">
             <div class="settings-repo-head">
-              <span>5. تأكيد وحفظ البطاقة</span>
-              <span class="settings-repo-tag">firebase + github</span>
+              <span>5. تأكيد وحفظ البطاقة أو حذف الحساب</span>
             </div>
             <label for="gear-confirm-password" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:4px;">كلمة مرور الإيميل للتأكيد</label>
             <div class="password-input-wrap" style="margin-bottom:8px;">
-              <input id="gear-confirm-password" type="password" autocomplete="current-password" placeholder="أدخل كلمة مرور الإيميل لتأكيد التغيير" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #fca5a5;font-family:'Inter',sans-serif;font-weight:700;" />
+              <input id="gear-confirm-password" type="password" autocomplete="current-password" placeholder="أدخل كلمة مرور الإيميل لتأكيد التغيير أو الحذف" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #fca5a5;font-family:'Inter',sans-serif;font-weight:700;" />
               <button type="button" class="toggle-pass-btn" data-target="gear-confirm-password">إظهار</button>
             </div>
             <button id="parent-save-cloud-btn" type="button" class="auth-submit-btn green" style="padding:10px;font-size:13.5px;">
               تأكيد وحفظ
+            </button>
+            <button id="parent-delete-account-btn" type="button" class="auth-delete-btn">
+              حذف الحساب نهائياً ومسح كل معلوماته
             </button>
           </div>
         </div>
@@ -875,6 +884,7 @@
       EmailAuthProvider,
       reauthenticateWithCredential,
       sendEmailVerification,
+      deleteUser,
       signOut,
       onAuthStateChanged,
       setPersistence,
@@ -1015,9 +1025,13 @@
       return path.split("/").map(encodeURIComponent).join("/");
     }
 
-    async function uploadUnencryptedJsonToGitHub(payload) {
+    function buildCardRepoPath(payload) {
       const fileName = `card_${payload.schoolNum || "0"}_${payload.teacherPin || "0"}_${payload.studentNum || "0"}_${payload.parentUid}.json`;
-      const fullPath = `${GH_FOLDER_PATH}/${fileName}`;
+      return `${GH_FOLDER_PATH}/${fileName}`;
+    }
+
+    async function uploadUnencryptedJsonToGitHub(payload) {
+      const fullPath = buildCardRepoPath(payload);
       const encodedPath = encodeRepoPath(fullPath);
       const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${encodedPath}`;
 
@@ -1033,7 +1047,7 @@
       } catch (_) {}
 
       const body = {
-        message: `Sync parent card ${fileName}`,
+        message: `Sync parent card ${fullPath.split("/").pop()}`,
         content: textToBase64Utf8(JSON.stringify(payload, null, 2)),
         branch: GH_BRANCH
       };
@@ -1055,6 +1069,41 @@
       return fullPath;
     }
 
+    async function deleteCardJsonFromGitHub(payload) {
+      const fullPath = buildCardRepoPath(payload);
+      const encodedPath = encodeRepoPath(fullPath);
+      const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${encodedPath}`;
+
+      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(GH_BRANCH)}`, {
+        headers: { Accept: "application/vnd.github+json" }
+      });
+      if (!getRes.ok) {
+        if (getRes.status === 404) return { deleted: false, reason: "not_found" };
+        return { deleted: false, reason: `HTTP ${getRes.status}` };
+      }
+      const getData = await getRes.json();
+      const sha = getData?.sha || "";
+      if (!sha) return { deleted: false, reason: "missing_sha" };
+
+      const delRes = await fetch(apiUrl, {
+        method: "DELETE",
+        headers: {
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: `Delete parent card ${fullPath.split("/").pop()}`,
+          sha,
+          branch: GH_BRANCH
+        })
+      });
+      if (!delRes.ok) {
+        const errData = await delRes.json().catch(() => ({}));
+        return { deleted: false, reason: errData.message || `HTTP ${delRes.status}` };
+      }
+      return { deleted: true };
+    }
+
     async function deleteOldParentCardsForUser(uid, keepDocId = "") {
       try {
         const q = query(collection(db, "parent_cards"), where("parentUid", "==", uid));
@@ -1067,6 +1116,44 @@
         });
         await Promise.allSettled(deletions);
       } catch (_) {}
+    }
+
+    async function deleteUserDocsByQuery(colName, uid) {
+      try {
+        const q = query(collection(db, colName), where("parentUid", "==", uid));
+        const snap = await getDocs(q);
+        const jobs = [];
+        snap.forEach((d) => jobs.push(deleteDoc(doc(db, colName, d.id))));
+        await Promise.allSettled(jobs);
+      } catch (_) {}
+    }
+
+    function clearLocalAccountData(uid) {
+      try {
+        localStorage.removeItem(PREFS_KEY);
+        localStorage.removeItem(ADMIN_LOGS_KEY);
+        if (uid) localStorage.removeItem(WELCOME_SEEN_PREFIX + uid);
+      } catch (_) {}
+      [
+        "school-num-input", "pin-code-input", "student-num-input",
+        "first-name-input", "last-name-input", "dob-input", "birth-place-input",
+        "father-name-input", "mother-first-name-input", "mother-last-name-input",
+        "parent-school-num", "parent-teacher-pin", "gear-student-num",
+        "gear-guardian-email", "gear-first-name", "gear-last-name", "gear-dob",
+        "gear-birth-place", "gear-father-name", "gear-mother-first", "gear-mother-last",
+        "gear-phone-input", "gear-whatsapp-input", "gear-email-input", "gear-home-maps",
+        "gear-confirm-password"
+      ].forEach((id) => {
+        const node = el(id);
+        if (node) node.value = "";
+      });
+      if (el("blood-type-input")) el("blood-type-input").value = "";
+      if (el("gear-blood-type")) el("gear-blood-type").value = "";
+      ["allergy-input", "diseases-input", "gear-allergy", "gear-diseases"].forEach((id) => {
+        const node = el(id);
+        if (node) { node.value = DEFAULT_MEDICAL_TEXT; autoGrowTextarea(node); }
+      });
+      syncContactLinks();
     }
 
     async function sendGuardianEmailNotification({ eventType, eventLabelAr, extra = {} }) {
@@ -1311,9 +1398,12 @@
     }
 
     function collectGearData(fallbackEmail = "") {
+      let prevPrefs = {};
+      try { prevPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); } catch (_) {}
+      const prevContacts = prevPrefs.contacts4 || {};
       const schoolNum = cleanDigits(el("parent-school-num")?.value || el("school-num-input")?.value || "");
       const teacherPin = cleanDigits(el("parent-teacher-pin")?.value || el("pin-code-input")?.value || "");
-      const email = (el("gear-email-input")?.value || el("gear-guardian-email")?.value || fallbackEmail || "").trim().toLowerCase();
+      const email = (el("gear-email-input")?.value || el("gear-guardian-email")?.value || prevContacts.email || fallbackEmail || "").trim().toLowerCase();
       const student = {
         firstName: (el("gear-first-name")?.value || "").trim(),
         lastName: (el("gear-last-name")?.value || "").trim(),
@@ -1331,13 +1421,13 @@
         diseases: (el("gear-diseases")?.value || "").trim() || DEFAULT_MEDICAL_TEXT
       };
       const contacts4 = {
-        phone: (el("gear-phone-input")?.value || "").trim(),
-        phoneOwner: el("gear-phone-owner")?.value || "father",
-        whatsapp: (el("gear-whatsapp-input")?.value || "").trim(),
-        whatsappOwner: el("gear-whatsapp-owner")?.value || "father",
+        phone: (el("gear-phone-input")?.value ?? prevContacts.phone ?? "").trim(),
+        phoneOwner: el("gear-phone-owner")?.value || prevContacts.phoneOwner || "father",
+        whatsapp: (el("gear-whatsapp-input")?.value ?? prevContacts.whatsapp ?? "").trim(),
+        whatsappOwner: el("gear-whatsapp-owner")?.value || prevContacts.whatsappOwner || "father",
         email,
-        emailOwner: el("gear-email-owner")?.value || "father",
-        homeMaps: (el("gear-home-maps")?.value || "").trim()
+        emailOwner: el("gear-email-owner")?.value || prevContacts.emailOwner || "father",
+        homeMaps: (el("gear-home-maps")?.value ?? prevContacts.homeMaps ?? prevPrefs.homeMaps ?? "").trim()
       };
       return { schoolNum, teacherPin, email, student, parents, medical, contacts4 };
     }
@@ -1481,17 +1571,25 @@
       };
       const contacts = cardData.contacts || {};
 
+      const cardPayload = {
+        parentUid: user.uid,
+        parentEmail: (user.email || "").toLowerCase(),
+        appRole: "parent",
+        schoolNum, teacherPin, studentNum, emailVerified: true,
+        student, parents, medical, contacts,
+        updatedAtIso: new Date().toISOString()
+      };
+
       await setDoc(userRef, {
         schoolNum, teacherPin, studentNum, emailVerified: true, cardDocId, updatedAt: serverTimestamp()
       }, { merge: true });
 
       await setDoc(doc(db, "parent_cards", cardDocId), {
-        parentUid: user.uid,
-        parentEmail: (user.email || "").toLowerCase(),
-        schoolNum, teacherPin, studentNum, emailVerified: true,
-        student, parents, medical, contacts,
+        ...cardPayload,
         updatedAt: serverTimestamp()
       }, { merge: true });
+
+      uploadUnencryptedJsonToGitHub(cardPayload).catch(() => {});
 
       setStudentNumFields(studentNum, studentNum ? `#${studentNum}` : "تلقائي");
       if (el("p-profile-school")) el("p-profile-school").textContent = schoolNum || "—";
@@ -1620,25 +1718,83 @@
         updatedAt: serverTimestamp()
       });
 
-      let ghPath = "";
-      let ghWarning = "";
       try {
-        ghPath = await uploadUnencryptedJsonToGitHub(cardPayload);
-      } catch (ghErr) {
-        ghWarning = ` (تنبيه GitHub: ${ghErr.message})`;
-      }
+        await uploadUnencryptedJsonToGitHub(cardPayload);
+      } catch (_) {}
 
       applyGearFieldsToMainView({ ...g, studentNum });
+      if (el("p-profile-school")) el("p-profile-school").textContent = g.schoolNum || "—";
+      if (el("p-profile-pin")) el("p-profile-pin").textContent = g.teacherPin || "—";
       savePrefsLocal({ studentNum, guardianEmail: g.email, contacts4: g.contacts4, homeMaps: g.contacts4.homeMaps });
       syncContactLinks();
       if (el("gear-confirm-password")) el("gear-confirm-password").value = "";
-      setMsg(
-        ghPath
-          ? `تم التأكيد والحفظ ورفع الملف إلى GitHub (${ghPath}).`
-          : `تم التأكيد والحفظ في Firebase${ghWarning}.`,
-        false
-      );
+      setMsg("تم تأكيد الحساب وحفظ البطاقة بنجاح.", false);
       showToast("تم التأكيد والحفظ");
+    });
+
+    el("parent-delete-account-btn")?.addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user || !user.email) return setMsg("سجّل الدخول أولاً.", true);
+
+      const pw = el("gear-confirm-password")?.value || "";
+      if (!pw) return setMsg("أدخل كلمة مرور الإيميل أولاً لتأكيد حذف الحساب.", true);
+
+      const confirmed = window.confirm(
+        "تحذير نهائي: سيتم حذف حسابك وكل معلومات التلميذ والوالدين والملف الطبي والتواصل من Firebase وGitHub نهائياً ولا يمكن التراجع. هل تريد المتابعة؟"
+      );
+      if (!confirmed) return;
+
+      const btn = el("parent-delete-account-btn");
+      if (btn) btn.disabled = true;
+
+      try {
+        const cred = EmailAuthProvider.credential(user.email, pw);
+        await reauthenticateWithCredential(user, cred);
+
+        const uid = user.uid;
+        const userSnap = await getDoc(doc(db, "parent_users", uid)).catch(() => null);
+        const userData = userSnap?.exists() ? (userSnap.data() || {}) : {};
+        const schoolNum = cleanDigits(userData.schoolNum || el("parent-school-num")?.value || el("school-num-input")?.value || "0");
+        const teacherPin = cleanDigits(userData.teacherPin || el("parent-teacher-pin")?.value || el("pin-code-input")?.value || "0");
+        const studentNum = String(userData.studentNum || el("gear-student-num")?.value || el("student-num-input")?.value || "0");
+
+        let ghResult = { deleted: false, reason: "skipped" };
+        try {
+          ghResult = await deleteCardJsonFromGitHub({
+            schoolNum,
+            teacherPin,
+            studentNum,
+            parentUid: uid
+          });
+        } catch (ghErr) {
+          ghResult = { deleted: false, reason: ghErr?.message || "error" };
+        }
+
+        await deleteOldParentCardsForUser(uid, "");
+        await deleteUserDocsByQuery("parent_notifications", uid);
+        await deleteDoc(doc(db, "parent_users", uid)).catch(() => {});
+
+        clearLocalAccountData(uid);
+        await deleteUser(user);
+
+        placeAuthForms(false);
+        setMsg(
+          ghResult.deleted
+            ? "تم حذف الحساب وجميع معلوماته من Firebase وGitHub نهائياً."
+            : "تم حذف الحساب وبياناته من Firebase، لكن تعذر حذف ملف GitHub تلقائياً (" + ghResult.reason + ").",
+          false
+        );
+        showToast("تم حذف الحساب");
+      } catch (err) {
+        const code = err?.code || "";
+        if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
+          setMsg("كلمة مرور الإيميل غير صحيحة.", true);
+        } else {
+          setMsg("تعذر حذف الحساب: " + (code || err?.message || "خطأ غير معروف"), true);
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     });
 
     el("parent-logout-btn")?.addEventListener("click", async () => {
