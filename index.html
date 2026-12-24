@@ -149,13 +149,13 @@
     .section-divider { height: 1px; background: #cbd5e1; margin: 0 0 12px; border: 0; }
 
     .identity-strip {
-      display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 8px;
+      display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 8px;
       padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
       background: #f8fbfe; border: 1px solid var(--border);
     }
     .id-field { min-width: 0; }
     .id-field label {
-      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px;
       font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px;
     }
     .id-field input {
@@ -164,8 +164,9 @@
       font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
     }
     .age-pill {
-      padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
-      background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; white-space: nowrap;
+      padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7;
+      white-space: normal; text-align: center; line-height: 1.35; max-width: 100%;
     }
 
     .medical-strip {
@@ -460,7 +461,7 @@
         <div class="id-field">
           <label for="dob-input">
             <span>تاريخ الميلاد</span>
-            <span id="auto-age-badge" class="age-pill">—</span>
+            <span id="auto-age-badge" class="age-pill" title="العمر بالسنوات والأشهر والأيام">—</span>
           </label>
           <input id="dob-input" type="date" dir="ltr" readonly tabindex="-1" />
           <label for="birth-place-input" style="margin-top:6px;">مكان الازدياد</label>
@@ -590,6 +591,7 @@
               <div>
                 <label for="gear-dob" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label>
                 <input id="gear-dob" type="date" dir="ltr" />
+                <div id="gear-age-preview" class="age-pill" style="margin-top:5px;">—</div>
               </div>
             </div>
             <div class="profile-grid">
@@ -795,6 +797,7 @@
               <div>
                 <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label>
                 <input id="signup-dob" type="date" dir="ltr" />
+                <div id="signup-age-preview" class="age-pill" style="margin-top:5px;">—</div>
               </div>
             </div>
             <div class="profile-grid" style="margin-top:6px;">
@@ -955,6 +958,7 @@
     const authGateSlot = el("auth-gate-slot");
     let gearUnlockedForSession = false;
     let verifyPollTimer = null;
+    let lastDayKey = "";
 
     function autoGrowTextarea(ta) {
       if (!ta) return;
@@ -1013,25 +1017,119 @@
       badge.classList.add(normalized);
     }
 
-    function calcAgeFromDob(dobStr) {
-      if (!dobStr) return null;
-      const [y, m, d] = dobStr.split("-").map(Number);
-      if (!y || !m || !d) return null;
-      const now = new Date();
-      let age = now.getFullYear() - y;
-      const md = (now.getMonth() + 1) - m;
-      if (md < 0 || (md === 0 && now.getDate() < d)) age--;
-      return age >= 0 && age <= 130 ? age : null;
+    function getLocalDayKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
 
-    function formatAgeLabel(age) {
-      if (age === null || age === undefined) return "—";
-      if (age === 0) return "أقل من سنة";
-      if (age === 1) return "سنة واحدة";
-      if (age === 2) return "سنتان";
-      if (age >= 3 && age <= 10) return `${age} سنوات`;
-      return `${age} سنة`;
+    function calcAgeYMD(dobStr, refDate = new Date()) {
+      if (!dobStr) return null;
+      const parts = dobStr.split("-").map(Number);
+      if (parts.length !== 3) return null;
+      const [y, m, d] = parts;
+      if (!y || !m || !d) return null;
+
+      const birth = new Date(y, m - 1, d);
+      if (
+        birth.getFullYear() !== y ||
+        birth.getMonth() !== m - 1 ||
+        birth.getDate() !== d
+      ) return null;
+
+      const today = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+      if (birth > today) return null;
+
+      let years = today.getFullYear() - y;
+      let months = today.getMonth() - (m - 1);
+      let days = today.getDate() - d;
+
+      if (days < 0) {
+        months -= 1;
+        const daysInPrevMonth = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+        days += daysInPrevMonth;
+      }
+
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      return { years, months, days };
     }
+
+    function pluralYearAr(n) {
+      if (n === 0) return "";
+      if (n === 1) return "سنة واحدة";
+      if (n === 2) return "سنتان";
+      if (n >= 3 && n <= 10) return `${n} سنوات`;
+      return `${n} سنة`;
+    }
+
+    function pluralMonthAr(n) {
+      if (n === 0) return "";
+      if (n === 1) return "شهر واحد";
+      if (n === 2) return "شهران";
+      if (n >= 3 && n <= 10) return `${n} أشهر`;
+      return `${n} شهراً`;
+    }
+
+    function pluralDayAr(n) {
+      if (n === 0) return "";
+      if (n === 1) return "يوم واحد";
+      if (n === 2) return "يومان";
+      if (n >= 3 && n <= 10) return `${n} أيام`;
+      return `${n} يوماً`;
+    }
+
+    function formatAgeYMDLabel(ymd) {
+      if (!ymd) return "—";
+      const parts = [
+        pluralYearAr(ymd.years),
+        pluralMonthAr(ymd.months),
+        pluralDayAr(ymd.days)
+      ].filter(Boolean);
+      return parts.length ? parts.join(" و ") : "يوم الميلاد";
+    }
+
+    function refreshAgeDisplays() {
+      const mainDob = el("dob-input")?.value || "";
+      const mainYmd = calcAgeYMD(mainDob);
+      if (el("auto-age-badge")) el("auto-age-badge").textContent = formatAgeYMDLabel(mainYmd);
+
+      const gearDob = el("gear-dob")?.value || "";
+      const gearYmd = calcAgeYMD(gearDob);
+      if (el("gear-age-preview")) el("gear-age-preview").textContent = formatAgeYMDLabel(gearYmd);
+
+      const signupDob = el("signup-dob")?.value || "";
+      const signupYmd = calcAgeYMD(signupDob);
+      if (el("signup-age-preview")) el("signup-age-preview").textContent = formatAgeYMDLabel(signupYmd);
+    }
+
+    el("gear-dob")?.addEventListener("input", refreshAgeDisplays);
+    el("gear-dob")?.addEventListener("change", refreshAgeDisplays);
+    el("signup-dob")?.addEventListener("input", refreshAgeDisplays);
+    el("signup-dob")?.addEventListener("change", refreshAgeDisplays);
+
+    function startLiveDayTicker() {
+      lastDayKey = getLocalDayKey();
+      refreshAgeDisplays();
+      setInterval(() => {
+        const currentKey = getLocalDayKey();
+        if (currentKey !== lastDayKey) {
+          lastDayKey = currentKey;
+          refreshAgeDisplays();
+        }
+      }, 30000);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          lastDayKey = getLocalDayKey();
+          refreshAgeDisplays();
+        }
+      });
+    }
+    startLiveDayTicker();
 
     function syncReadonlyCardAndLinks(data) {
       const c = data.contacts || {};
@@ -1066,8 +1164,8 @@
       applyOwnerBadge("email-owner-badge", c.emailOwner);
       applyOwnerBadge("maps-owner-badge", c.mapsOwner);
 
-      const age = calcAgeFromDob(data.student?.dob || "");
-      if (el("auto-age-badge")) el("auto-age-badge").textContent = formatAgeLabel(age);
+      const ymd = calcAgeYMD(data.student?.dob || "");
+      if (el("auto-age-badge")) el("auto-age-badge").textContent = formatAgeYMDLabel(ymd);
     }
 
     function applyCardToMainView(data) {
@@ -1157,6 +1255,7 @@
         settingsPanel.classList.add("hidden-view");
         el("gear-unlock-password").value = "";
       }
+      refreshAgeDisplays();
       document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea);
     }
 
@@ -1180,6 +1279,7 @@
       el("tab-parent-login").classList.remove("active");
       el("parent-signup-form").classList.remove("hidden-view");
       el("parent-login-form").classList.add("hidden-view");
+      refreshAgeDisplays();
       document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea);
     });
 
@@ -1323,6 +1423,7 @@
         unlockBox.classList.add("hidden-view");
         settingsPanel.classList.remove("hidden-view");
         el("gear-unlock-password").value = "";
+        refreshAgeDisplays();
         document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea);
       } catch (_) {
         setMsg("كلمة السر غير صحيحة.", true);
@@ -1505,6 +1606,7 @@
       el("gear-email-owner").value = normalizeOwner(data.contacts.emailOwner);
       el("gear-home-maps").value = data.contacts.homeMaps || "";
       el("gear-maps-owner").value = normalizeOwner(data.contacts.mapsOwner);
+      refreshAgeDisplays();
       document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea);
     }
 
