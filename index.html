@@ -13,7 +13,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 
   <style>
     :root {
@@ -200,7 +199,7 @@
     }
 
     .social-contact-strip {
-      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      padding: 10px 12px; border-radius: var(--radius-md);
       background: #f8fbfe; border: 1px solid var(--border);
     }
     .social-contact-title { font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 8px; display: block; }
@@ -240,27 +239,6 @@
       background: #fce7f3;
       color: #be185d;
       border-color: #f9a8d4;
-    }
-
-    .qr-card-strip {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      padding: 12px; border-radius: var(--radius-md);
-      background: #f0fdf9; border: 1px solid #99f6e4;
-    }
-    .qr-meta { flex: 1; min-width: 190px; }
-    .qr-meta strong { display: block; font-size: 13px; color: var(--navy); margin-bottom: 4px; }
-    .qr-link-preview {
-      font-family: 'Inter', monospace; font-size: 11px; color: #0f766e;
-      word-break: break-all; margin-bottom: 8px;
-    }
-    .qr-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .qr-mini-btn {
-      border: 1px solid var(--border); background: #ffffff; color: var(--navy);
-      border-radius: 8px; padding: 6px 10px; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
-    }
-    .qr-canvas-box {
-      background: #ffffff; padding: 8px; border-radius: 12px; border: 1px solid #cbd5e1;
-      display: flex; align-items: center; justify-content: center;
     }
 
     .fixed-home-badge {
@@ -436,7 +414,7 @@
     </div>
   </div>
 
-  <!-- الواجهة الرئيسية: قراءة فقط وروابط مباشرة + QR -->
+  <!-- الواجهة الرئيسية: قراءة فقط وروابط تواصل مباشرة -->
   <div id="app-main-screen" class="app-screen hidden-view">
     <main class="app-card">
       <header class="top-banner">
@@ -555,20 +533,6 @@
             <span>خرائط جوجل</span>
             <span id="maps-owner-badge" class="owner-tag father">منزل</span>
           </a>
-        </div>
-      </section>
-
-      <section class="qr-card-strip" aria-label="رمز QR للتلميذ">
-        <div class="qr-meta">
-          <strong>رمز QR الخاص بالتلميذ (للمعلم / المدير)</strong>
-          <div id="student-qr-link-text" class="qr-link-preview">يتم التوليد تلقائياً بعد تأكيد الحساب...</div>
-          <div class="qr-actions">
-            <button id="copy-student-qr-link-btn" type="button" class="qr-mini-btn">نسخ الرابط</button>
-            <a id="open-student-qr-link-btn" href="#" target="_blank" rel="noopener noreferrer" class="qr-mini-btn" style="text-decoration:none;">فتح صفحة التلميذ</a>
-          </div>
-        </div>
-        <div class="qr-canvas-box">
-          <canvas id="student-qr-canvas" width="112" height="112"></canvas>
         </div>
       </section>
     </main>
@@ -979,7 +943,6 @@
     const GH_REPO = "wadiaa-server-files";
     const GH_FOLDER_PATH = "pdfs";
     const GH_SYNC_PROXY_URL = "";
-    const DIRECTOR_APP_BASE_URL = new URL("./director.html", window.location.href).href;
     const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
 
     const existingApp = getApps().find((a) => a.name === "wadiaa-parent-app");
@@ -997,7 +960,6 @@
     let gearUnlockedForSession = false;
     let verifyPollTimer = null;
     let lastDayKey = "";
-    let currentStudentQrUrl = "";
 
     function autoGrowTextarea(ta) {
       if (!ta) return;
@@ -1049,7 +1011,7 @@
     }
 
     function formatStudentNumber(n) {
-      return String(Math.max(1, Number(n) || 1)).padStart(4, "0");
+      return String(Math.max(1, Number(n) || 1));
     }
 
     function normalizeOwner(owner) {
@@ -1165,11 +1127,6 @@
     }
     startLiveDayTicker();
 
-    /**
-     * يخصّص رقم تلميذ مستقل لكل (schoolNum, teacherPin).
-     * الأولوية لأصغر رقم محجوز في reserved_student_numbers لنفس المدرسة والـ PIN،
-     * وإلا يرفع العدّاد counters/student_seq_<school>_<pin> بمقدار 1.
-     */
     async function allocateSequentialStudentNum(schoolNum, teacherPin) {
       const cleanSchool = cleanExactCode(schoolNum) || "0";
       const cleanPin = cleanExactCode(teacherPin) || "0";
@@ -1243,47 +1200,6 @@
       }).catch(() => {});
     }
 
-    function buildStudentLookupUrl(data) {
-      const url = new URL(DIRECTOR_APP_BASE_URL);
-      url.searchParams.set("school", cleanExactCode(data.schoolNum || ""));
-      url.searchParams.set("pin", cleanExactCode(data.teacherPin || ""));
-      url.searchParams.set("student", cleanExactCode(data.studentNum || ""));
-      return url.toString();
-    }
-
-    function renderStudentQr(data) {
-      const canvas = el("student-qr-canvas");
-      const textEl = el("student-qr-link-text");
-      const openBtn = el("open-student-qr-link-btn");
-      if (canvas) {
-        const ctx = canvas.getContext("2d");
-        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-      if (!data.studentNum) {
-        currentStudentQrUrl = "";
-        if (textEl) textEl.textContent = "بانتظار توليد رقم التلميذ بعد التفعيل...";
-        if (openBtn) openBtn.href = "#";
-        return;
-      }
-      const lookupUrl = buildStudentLookupUrl(data);
-      currentStudentQrUrl = lookupUrl;
-      if (textEl) textEl.textContent = lookupUrl;
-      if (openBtn) openBtn.href = lookupUrl;
-      if (canvas && window.QRCode) {
-        window.QRCode.toCanvas(canvas, lookupUrl, { width: 112, margin: 1 }, () => {});
-      }
-    }
-
-    el("copy-student-qr-link-btn")?.addEventListener("click", async () => {
-      if (!currentStudentQrUrl) return showToast("الرابط غير جاهز بعد");
-      try {
-        await navigator.clipboard.writeText(currentStudentQrUrl);
-        showToast("تم نسخ رابط التلميذ");
-      } catch (_) {
-        showToast("تعذر النسخ التلقائي");
-      }
-    });
-
     function syncReadonlyCardAndLinks(data) {
       const c = data.contacts || {};
       const phoneRaw = (c.phone || "").trim();
@@ -1318,8 +1234,6 @@
 
       const ymd = calcAgeYMD(data.student?.dob || "");
       if (el("auto-age-badge")) el("auto-age-badge").textContent = formatAgeYMDLabel(ymd);
-
-      renderStudentQr(data);
     }
 
     function applyCardToMainView(data) {
@@ -1610,6 +1524,7 @@
         }
 
         const studentNumberInt = parseStudentNumberInt(studentNum) || 1;
+        studentNum = formatStudentNumber(studentNumberInt);
         el("gear-student-num").value = studentNum;
 
         const cardPayload = {
@@ -1668,8 +1583,8 @@
 
         applyCardToMainView(cardPayload);
         await syncGitHubJson(cardPayload).catch(() => false);
-        setMsg("تم حفظ الإعدادات وتحديث رمز QR.", false);
-        showToast("تم حفظ الإعدادات");
+        setMsg("تم حفظ جميع المعلومات بنجاح.", false);
+        showToast("تم حفظ جميع المعلومات");
       } catch (err) {
         setMsg("تعذر حفظ الإعدادات: " + (err.code || err.message), true);
       }
@@ -1754,6 +1669,7 @@
         studentNum = await allocateSequentialStudentNum(schoolNum, teacherPin).catch(() => "");
       }
       const studentNumberInt = parseStudentNumberInt(studentNum);
+      if (studentNumberInt >= 1) studentNum = formatStudentNumber(studentNumberInt);
 
       const cardDocId = studentNumberInt >= 1
         ? `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${studentNumberInt}_${user.uid}`
