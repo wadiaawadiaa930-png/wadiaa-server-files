@@ -376,7 +376,7 @@
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- بوابة الدخول: لا تظهر البطاقة إلا بعد إنشاء حساب وتأكيد البريد -->
+  <!-- بوابة الدخول: لا تظهر البطاقة إلا بعد إنشاء حساب وتأكيد البريد (أو فتح رابط موقّع صالح) -->
   <div id="auth-gate-screen" class="auth-gate-screen">
     <div class="auth-gate-card">
       <div class="auth-gate-brand">
@@ -569,7 +569,7 @@
               </div>
               <div>
                 <label for="parent-teacher-pin" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم PIN</label>
-                <input id="parent-teacher-pin" type="text" dir="ltr" />
+                <input id="parent-teacher-pin" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" />
               </div>
               <div>
                 <label for="gear-student-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ</label>
@@ -732,7 +732,7 @@
                 </div>
                 <div>
                   <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم PIN</label>
-                  <input id="rec-pin-code" type="text" dir="ltr" />
+                  <input id="rec-pin-code" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" />
                 </div>
                 <div>
                   <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ</label>
@@ -757,7 +757,7 @@
               </div>
               <div>
                 <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم PIN</label>
-                <input id="parent-signup-pin" type="text" dir="ltr" required />
+                <input id="parent-signup-pin" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" required />
               </div>
               <div>
                 <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ</label>
@@ -945,6 +945,9 @@
     const GH_SYNC_PROXY_URL = "";
     const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
 
+    // يجب أن يطابق مفتاح المولّد حرفياً
+    const WADIAA_SECRET = "wadiaa-qr-secret-2026";
+
     const existingApp = getApps().find((a) => a.name === "wadiaa-parent-app");
     const app = existingApp || initializeApp(firebaseConfig, "wadiaa-parent-app");
     const auth = getAuth(app);
@@ -958,6 +961,7 @@
     const authFormsWrapper = el("parent-auth-forms-wrapper");
     const authGateSlot = el("auth-gate-slot");
     let gearUnlockedForSession = false;
+    let isPublicCardMode = false;
     let verifyPollTimer = null;
     let lastDayKey = "";
 
@@ -999,6 +1003,14 @@
 
     function cleanExactCode(v) {
       return String(v || "").trim().replace(/\s+/g, "");
+    }
+
+    // يبدأ الـ PIN من 1 بدون أصفار بادئة (0001 أو 0000 أو 0 لا تُقبل كرقم صحيح)
+    function normalizePinNumber(v) {
+      const digits = String(v || "").trim().replace(/\D/g, "");
+      if (!digits) return "";
+      const n = parseInt(digits, 10);
+      return Number.isFinite(n) && n >= 1 ? String(n) : "";
     }
 
     function sanitizeCounterPart(v) {
@@ -1108,6 +1120,15 @@
     el("signup-dob")?.addEventListener("input", refreshAgeDisplays);
     el("signup-dob")?.addEventListener("change", refreshAgeDisplays);
 
+    ["parent-teacher-pin", "parent-signup-pin", "rec-pin-code"].forEach((id) => {
+      const node = el(id);
+      if (!node) return;
+      node.addEventListener("blur", () => {
+        const normalized = normalizePinNumber(node.value);
+        if (normalized) node.value = normalized;
+      });
+    });
+
     function startLiveDayTicker() {
       lastDayKey = getLocalDayKey();
       refreshAgeDisplays();
@@ -1127,9 +1148,88 @@
     }
     startLiveDayTicker();
 
+    async function verifyCardSignature(params) {
+      const { role, school, pin, student, id, sig } = params;
+      if (!sig || !school || !role) return false;
+      const payload = `${role}|${school}|${pin || ""}|${student || ""}|${id || ""}`;
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(WADIAA_SECRET),
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["sign"]
+      );
+      const sigBuf = await crypto.subtle.sign("HMAC", key, enc.encode(payload));
+      const expectedHex = Array.from(new Uint8Array(sigBuf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("")
+        .slice(0, 16);
+      return expectedHex === String(sig).toLowerCase();
+    }
+
+    async function tryLoadPublicSignedCard() {
+      const sp = new URLSearchParams(window.location.search);
+      const params = {
+        school: cleanExactCode(sp.get("school")),
+        pin: normalizePinNumber(sp.get("pin")),
+        student: formatStudentNumber(parseStudentNumberInt(sp.get("student")) || 0),
+        role: (sp.get("role") || "student").trim(),
+        id: (sp.get("id") || "").trim(),
+        sig: (sp.get("sig") || "").trim()
+      };
+      if (params.student === "0") params.student = "";
+
+      if (!params.sig && !params.id && !params.school) return false;
+
+      const valid = await verifyCardSignature(params);
+      if (!valid) {
+        setMsg("تعذّر التحقق من توقيع الرابط (sig). تأكد من أن الرابط صادر من المولّد.", true);
+        return false;
+      }
+
+      let cardData = null;
+
+      if (params.id) {
+        const snap = await getDoc(doc(db, "parent_cards", params.id)).catch(() => null);
+        if (snap && snap.exists()) cardData = snap.data();
+      }
+
+      if (!cardData && params.school) {
+        const constraints = [where("schoolNum", "==", params.school)];
+        if (params.pin) constraints.push(where("teacherPin", "==", params.pin));
+        const qSnap = await getDocs(query(collection(db, "parent_cards"), ...constraints)).catch(() => null);
+        qSnap?.forEach((d) => {
+          if (cardData) return;
+          const row = d.data() || {};
+          const rowStudent = String(parseStudentNumberInt(row.studentNumber ?? row.studentNum ?? "") || "");
+          if (!params.student || rowStudent === params.student) {
+            cardData = row;
+          }
+        });
+      }
+
+      if (!cardData) {
+        setMsg("لم يتم العثور على بيانات البطاقة في قاعدة البيانات.", true);
+        return false;
+      }
+
+      isPublicCardMode = true;
+      setLedState("verified");
+      el("auth-gate-screen").classList.add("hidden-view");
+      el("app-main-screen").classList.remove("hidden-view");
+      applyCardToMainView({
+        ...cardData,
+        schoolNum: params.school || cardData.schoolNum,
+        teacherPin: params.pin || normalizePinNumber(cardData.teacherPin),
+        studentNum: params.student || cardData.studentNum
+      });
+      return true;
+    }
+
     async function allocateSequentialStudentNum(schoolNum, teacherPin) {
       const cleanSchool = cleanExactCode(schoolNum) || "0";
-      const cleanPin = cleanExactCode(teacherPin) || "0";
+      const cleanPin = normalizePinNumber(teacherPin) || "1";
       const sKey = sanitizeCounterPart(cleanSchool);
       const pKey = sanitizeCounterPart(cleanPin);
 
@@ -1186,7 +1286,7 @@
 
     async function reserveStudentNumberOnDelete({ uid, schoolNum, teacherPin, studentNum }) {
       const cleanSchool = cleanExactCode(schoolNum) || "0";
-      const cleanPin = cleanExactCode(teacherPin) || "0";
+      const cleanPin = normalizePinNumber(teacherPin) || "1";
       const numInt = parseStudentNumberInt(studentNum);
       if (numInt < 1) return;
 
@@ -1202,10 +1302,10 @@
 
     function syncReadonlyCardAndLinks(data) {
       const c = data.contacts || {};
-      const phoneRaw = (c.phone || "").trim();
-      const waRaw = (c.whatsapp || "").trim();
-      const mailRaw = (c.email || data.parentEmail || "").trim();
-      const mapRaw = (c.homeMaps || "").trim();
+      const phoneRaw = (c.phone || data.fatherPhone || data.phone || "").trim();
+      const waRaw = (c.whatsapp || data.fatherWhatsapp || data.whatsapp || "").trim();
+      const mailRaw = (c.email || data.fatherEmail || data.parentEmail || data.email || "").trim();
+      const mapRaw = (c.homeMaps || data.mapsUrl || data.address || "").trim();
 
       const cleanPhone = phoneRaw.replace(/[^\d+]/g, "");
       const waDigits = waRaw.replace(/\D/g, "");
@@ -1232,7 +1332,7 @@
       applyOwnerBadge("whatsapp-owner-badge", c.whatsappOwner);
       applyOwnerBadge("email-owner-badge", c.emailOwner);
 
-      const ymd = calcAgeYMD(data.student?.dob || "");
+      const ymd = calcAgeYMD(data.student?.dob || data.birthDate || "");
       if (el("auto-age-badge")) el("auto-age-badge").textContent = formatAgeYMDLabel(ymd);
     }
 
@@ -1247,21 +1347,21 @@
       };
 
       freezeInput("school-num-input", data.schoolNum);
-      freezeInput("pin-code-input", data.teacherPin);
-      freezeInput("student-num-input", data.studentNum);
+      freezeInput("pin-code-input", normalizePinNumber(data.teacherPin) || data.teacherPin);
+      freezeInput("student-num-input", data.studentNum ?? data.studentNumber);
 
       freezeInput("first-name-input", data.student?.firstName);
       freezeInput("last-name-input", data.student?.lastName);
-      freezeInput("dob-input", data.student?.dob);
-      freezeInput("birth-place-input", data.student?.birthPlace);
+      freezeInput("dob-input", data.student?.dob || data.birthDate);
+      freezeInput("birth-place-input", data.student?.birthPlace || data.birthPlace);
 
-      freezeInput("father-name-input", data.parents?.fatherName);
-      freezeInput("mother-first-name-input", data.parents?.motherFirstName);
-      freezeInput("mother-last-name-input", data.parents?.motherLastName);
+      freezeInput("father-name-input", data.parents?.fatherName || data.fatherName);
+      freezeInput("mother-first-name-input", data.parents?.motherFirstName || data.motherName);
+      freezeInput("mother-last-name-input", data.parents?.motherLastName || data.motherLastName);
 
-      freezeInput("blood-type-input", data.medical?.bloodType);
-      freezeInput("allergy-input", data.medical?.allergy || DEFAULT_MEDICAL_TEXT);
-      freezeInput("diseases-input", data.medical?.diseases || DEFAULT_MEDICAL_TEXT);
+      freezeInput("blood-type-input", data.medical?.bloodType || data.bloodType);
+      freezeInput("allergy-input", data.medical?.allergy || data.allergies || DEFAULT_MEDICAL_TEXT);
+      freezeInput("diseases-input", data.medical?.diseases || data.diseases || DEFAULT_MEDICAL_TEXT);
       autoGrowTextarea(el("allergy-input"));
       autoGrowTextarea(el("diseases-input"));
 
@@ -1273,7 +1373,7 @@
       const user = auth.currentUser;
       const idToken = user ? await user.getIdToken().catch(() => "") : "";
       const school = cleanExactCode(payload.schoolNum || "0") || "0";
-      const pin = cleanExactCode(payload.teacherPin || "0") || "0";
+      const pin = normalizePinNumber(payload.teacherPin) || "1";
       const st = cleanExactCode(payload.studentNum || "");
       const fileName = st
         ? `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_${encodeURIComponent(st)}.json`
@@ -1311,6 +1411,10 @@
     }
 
     function openSettingsModal() {
+      if (isPublicCardMode && !auth.currentUser) {
+        showToast("وضع القراءة العامة: سجّل دخول صاحب الحساب للتعديل");
+        return;
+      }
       if (!auth.currentUser) return;
       modal.classList.add("open");
       el("parent-session-box").classList.remove("hidden-view");
@@ -1367,9 +1471,9 @@
 
     el("lookup-email-btn")?.addEventListener("click", async () => {
       const s = cleanExactCode(el("rec-school-num").value);
-      const p = cleanExactCode(el("rec-pin-code").value);
+      const p = normalizePinNumber(el("rec-pin-code").value);
       const st = cleanExactCode(el("rec-student-num").value);
-      if (!s || !p || !st) return setMsg("أدخل رقم المدرسة ورقم PIN ورقم التلميذ.", true);
+      if (!s || !p || !st) return setMsg("أدخل رقم المدرسة ورقم PIN (يبدأ من 1) ورقم التلميذ.", true);
       try {
         const q = query(
           collection(db, "parent_cards"),
@@ -1402,7 +1506,10 @@
     el("parent-signup-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const schoolNum = cleanExactCode(el("parent-signup-school").value) || "0";
-      const teacherPin = cleanExactCode(el("parent-signup-pin").value) || "0";
+      const teacherPin = normalizePinNumber(el("parent-signup-pin").value);
+      if (!teacherPin) return setMsg("رقم PIN يجب أن يبدأ من 1 (بدون أصفار بادئة).", true);
+      el("parent-signup-pin").value = teacherPin;
+
       const email = (el("parent-signup-email").value || "").trim().toLowerCase();
       const pw = el("parent-signup-password").value || "";
       const cpw = el("parent-signup-password-confirm").value || "";
@@ -1501,14 +1608,17 @@
       const user = auth.currentUser;
       if (!user) return;
       const schoolNum = cleanExactCode(el("parent-school-num").value) || "0";
-      const teacherPin = cleanExactCode(el("parent-teacher-pin").value) || "0";
+      const teacherPin = normalizePinNumber(el("parent-teacher-pin").value);
+      if (!teacherPin) return setMsg("رقم PIN يجب أن يبدأ من 1 (بدون أصفار بادئة).", true);
+      el("parent-teacher-pin").value = teacherPin;
+
       const email = (el("gear-guardian-email").value || user.email || "").trim().toLowerCase();
 
       try {
         const userSnap = await getDoc(doc(db, "parent_users", user.uid)).catch(() => null);
         const prevUserData = userSnap?.exists() ? (userSnap.data() || {}) : {};
         const prevSchool = cleanExactCode(prevUserData.schoolNum || "0") || "0";
-        const prevPin = cleanExactCode(prevUserData.teacherPin || "0") || "0";
+        const prevPin = normalizePinNumber(prevUserData.teacherPin) || "1";
         let studentNum = cleanExactCode(el("gear-student-num").value);
 
         if (studentNum && (prevSchool !== schoolNum || prevPin !== teacherPin)) {
@@ -1597,7 +1707,7 @@
 
       const uid = user.uid;
       const schoolNum = cleanExactCode(el("parent-school-num").value || el("school-num-input").value || "0");
-      const teacherPin = cleanExactCode(el("parent-teacher-pin").value || el("pin-code-input").value || "0");
+      const teacherPin = normalizePinNumber(el("parent-teacher-pin").value || el("pin-code-input").value) || "1";
       const studentNum = cleanExactCode(el("gear-student-num").value || el("student-num-input").value || "");
 
       try {
@@ -1650,6 +1760,7 @@
       }
 
       clearInterval(verifyPollTimer);
+      isPublicCardMode = false;
       setLedState("verified");
       el("auth-gate-screen").classList.add("hidden-view");
       el("app-main-screen").classList.remove("hidden-view");
@@ -1662,7 +1773,7 @@
       const card = cardDoc ? (cardDoc.data() || {}) : {};
 
       const schoolNum = cleanExactCode(pd.schoolNum || card.schoolNum || "0") || "0";
-      const teacherPin = cleanExactCode(pd.teacherPin || card.teacherPin || "0") || "0";
+      const teacherPin = normalizePinNumber(pd.teacherPin || card.teacherPin) || "1";
       let studentNum = cleanExactCode(pd.studentNum || card.studentNum || "");
 
       if (!studentNum) {
@@ -1736,7 +1847,11 @@
     onAuthStateChanged(auth, async (user) => {
       clearInterval(verifyPollTimer);
       if (!user) {
+        const loadedPublic = await tryLoadPublicSignedCard().catch(() => false);
+        if (loadedPublic) return;
+
         gearUnlockedForSession = false;
+        isPublicCardMode = false;
         setLedState("unverified");
         el("auth-gate-screen").classList.remove("hidden-view");
         el("app-main-screen").classList.add("hidden-view");
