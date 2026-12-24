@@ -119,6 +119,17 @@
     }
     .gear-btn.active { background: var(--navy); color: #ffffff; }
 
+    /* تجميد كامل لخانات العرض في البطاقة الرئيسية */
+    .app-card input[readonly],
+    .app-card textarea[readonly] {
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: default;
+      background-color: #f8fafc;
+      color: var(--text);
+    }
+
     .school-pin-strip {
       display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
       padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
@@ -194,13 +205,41 @@
     .social-contact-title { font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 8px; display: block; }
     .social-icons-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .social-icon-btn {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
       padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border);
       background: #ffffff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800;
       text-decoration: none; cursor: pointer; min-width: 0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .social-icon-btn.disabled { opacity: 0.45; pointer-events: none; }
+    .social-icon-btn:not(.disabled):hover {
+      transform: translateY(-1px);
+      border-color: var(--teal);
+      box-shadow: 0 6px 14px rgba(11, 45, 77, 0.08);
+    }
+    .social-icon-btn.disabled { opacity: 0.45; pointer-events: none; cursor: default; }
     .social-icon-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+    .owner-tag {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.4;
+      background: #e2e8f0;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    .owner-tag.father {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+    .owner-tag.mother {
+      background: #fce7f3;
+      color: #be185d;
+      border-color: #f9a8d4;
+    }
 
     .auth-modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 10000;
@@ -383,7 +422,7 @@
           <button id="top-gear-settings-btn" class="gear-btn" type="button" title="الإعدادات" aria-label="الإعدادات">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
           </button>
           <a class="support-wa-pill" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer" title="واتساب الدعم" aria-label="واتساب الدعم">
@@ -468,21 +507,25 @@
       <section class="social-contact-strip">
         <span class="social-contact-title">تواصل</span>
         <div class="social-icons-grid">
-          <a id="phone-tel-link" class="social-icon-btn disabled" href="tel:" rel="nofollow">
+          <a id="phone-tel-link" class="social-icon-btn disabled" href="tel:" rel="nofollow" tabindex="-1" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>
             <span>الهاتف</span>
+            <span id="phone-owner-badge" class="owner-tag father">الأب</span>
           </a>
-          <a id="social-wa-btn" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer">
+          <a id="social-wa-btn" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="#16a34a"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>
             <span>الواتساب</span>
+            <span id="whatsapp-owner-badge" class="owner-tag father">الأب</span>
           </a>
-          <a id="guardian-mail-link" class="social-icon-btn disabled" href="mailto:" rel="nofollow">
+          <a id="guardian-mail-link" class="social-icon-btn disabled" href="mailto:" rel="nofollow" tabindex="-1" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="#0f2235"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>
             <span>الإيميل</span>
+            <span id="email-owner-badge" class="owner-tag father">الأب</span>
           </a>
-          <a id="home-maps-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer">
+          <a id="home-maps-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
             <span>خرائط جوجل</span>
+            <span id="maps-owner-badge" class="owner-tag father">الأب</span>
           </a>
         </div>
       </section>
@@ -953,6 +996,23 @@
       return String(v || "").trim().replace(/\s+/g, "");
     }
 
+    function normalizeOwner(owner) {
+      return owner === "mother" ? "mother" : "father";
+    }
+
+    function ownerLabel(owner) {
+      return normalizeOwner(owner) === "mother" ? "الأم" : "الأب";
+    }
+
+    function applyOwnerBadge(badgeId, owner) {
+      const badge = el(badgeId);
+      if (!badge) return;
+      const normalized = normalizeOwner(owner);
+      badge.textContent = ownerLabel(normalized);
+      badge.classList.remove("father", "mother");
+      badge.classList.add(normalized);
+    }
+
     function calcAgeFromDob(dobStr) {
       if (!dobStr) return null;
       const [y, m, d] = dobStr.split("-").map(Number);
@@ -988,8 +1048,12 @@
       const setLink = (id, href, ok) => {
         const a = el(id);
         if (!a) return;
-        a.href = ok && href ? href : "#";
-        a.classList.toggle("disabled", !ok || !href);
+        const enabled = Boolean(ok && href);
+        a.href = enabled ? href : "#";
+        a.classList.toggle("disabled", !enabled);
+        a.setAttribute("aria-disabled", String(!enabled));
+        if (enabled) a.removeAttribute("tabindex");
+        else a.setAttribute("tabindex", "-1");
       };
 
       setLink("phone-tel-link", `tel:${cleanPhone}`, Boolean(cleanPhone));
@@ -997,27 +1061,41 @@
       setLink("guardian-mail-link", `mailto:${mailRaw}`, Boolean(mailRaw));
       setLink("home-maps-link", mapHref, Boolean(mapHref));
 
+      applyOwnerBadge("phone-owner-badge", c.phoneOwner);
+      applyOwnerBadge("whatsapp-owner-badge", c.whatsappOwner);
+      applyOwnerBadge("email-owner-badge", c.emailOwner);
+      applyOwnerBadge("maps-owner-badge", c.mapsOwner);
+
       const age = calcAgeFromDob(data.student?.dob || "");
       if (el("auto-age-badge")) el("auto-age-badge").textContent = formatAgeLabel(age);
     }
 
     function applyCardToMainView(data) {
-      el("school-num-input").value = data.schoolNum || "";
-      el("pin-code-input").value = data.teacherPin || "";
-      el("student-num-input").value = data.studentNum || "";
+      const freezeInput = (id, val) => {
+        const node = el(id);
+        if (!node) return;
+        node.value = val || "";
+        node.readOnly = true;
+        node.setAttribute("readonly", "");
+        node.setAttribute("tabindex", "-1");
+      };
 
-      el("first-name-input").value = data.student?.firstName || "";
-      el("last-name-input").value = data.student?.lastName || "";
-      el("dob-input").value = data.student?.dob || "";
-      el("birth-place-input").value = data.student?.birthPlace || "";
+      freezeInput("school-num-input", data.schoolNum);
+      freezeInput("pin-code-input", data.teacherPin);
+      freezeInput("student-num-input", data.studentNum);
 
-      el("father-name-input").value = data.parents?.fatherName || "";
-      el("mother-first-name-input").value = data.parents?.motherFirstName || "";
-      el("mother-last-name-input").value = data.parents?.motherLastName || "";
+      freezeInput("first-name-input", data.student?.firstName);
+      freezeInput("last-name-input", data.student?.lastName);
+      freezeInput("dob-input", data.student?.dob);
+      freezeInput("birth-place-input", data.student?.birthPlace);
 
-      el("blood-type-input").value = data.medical?.bloodType || "";
-      el("allergy-input").value = data.medical?.allergy || DEFAULT_MEDICAL_TEXT;
-      el("diseases-input").value = data.medical?.diseases || DEFAULT_MEDICAL_TEXT;
+      freezeInput("father-name-input", data.parents?.fatherName);
+      freezeInput("mother-first-name-input", data.parents?.motherFirstName);
+      freezeInput("mother-last-name-input", data.parents?.motherLastName);
+
+      freezeInput("blood-type-input", data.medical?.bloodType);
+      freezeInput("allergy-input", data.medical?.allergy || DEFAULT_MEDICAL_TEXT);
+      freezeInput("diseases-input", data.medical?.diseases || DEFAULT_MEDICAL_TEXT);
       autoGrowTextarea(el("allergy-input"));
       autoGrowTextarea(el("diseases-input"));
 
@@ -1193,13 +1271,13 @@
           },
           contacts: {
             phone: el("signup-phone-input").value.trim(),
-            phoneOwner: el("signup-phone-owner").value,
+            phoneOwner: normalizeOwner(el("signup-phone-owner").value),
             whatsapp: el("signup-whatsapp-input").value.trim(),
-            whatsappOwner: el("signup-whatsapp-owner").value,
+            whatsappOwner: normalizeOwner(el("signup-whatsapp-owner").value),
             email: el("signup-email-input").value.trim() || email,
-            emailOwner: el("signup-email-owner").value,
+            emailOwner: normalizeOwner(el("signup-email-owner").value),
             homeMaps: el("signup-home-maps").value.trim(),
-            mapsOwner: el("signup-maps-owner").value
+            mapsOwner: normalizeOwner(el("signup-maps-owner").value)
           },
           updatedAtIso: new Date().toISOString()
         };
@@ -1285,13 +1363,13 @@
         },
         contacts: {
           phone: el("gear-phone-input").value.trim(),
-          phoneOwner: el("gear-phone-owner").value,
+          phoneOwner: normalizeOwner(el("gear-phone-owner").value),
           whatsapp: el("gear-whatsapp-input").value.trim(),
-          whatsappOwner: el("gear-whatsapp-owner").value,
+          whatsappOwner: normalizeOwner(el("gear-whatsapp-owner").value),
           email: el("gear-email-input").value.trim(),
-          emailOwner: el("gear-email-owner").value,
+          emailOwner: normalizeOwner(el("gear-email-owner").value),
           homeMaps: el("gear-home-maps").value.trim(),
-          mapsOwner: el("gear-maps-owner").value
+          mapsOwner: normalizeOwner(el("gear-maps-owner").value)
         },
         updatedAtIso: new Date().toISOString()
       };
@@ -1420,13 +1498,13 @@
       el("gear-allergy").value = data.medical.allergy || DEFAULT_MEDICAL_TEXT;
       el("gear-diseases").value = data.medical.diseases || DEFAULT_MEDICAL_TEXT;
       el("gear-phone-input").value = data.contacts.phone || "";
-      el("gear-phone-owner").value = data.contacts.phoneOwner || "father";
+      el("gear-phone-owner").value = normalizeOwner(data.contacts.phoneOwner);
       el("gear-whatsapp-input").value = data.contacts.whatsapp || "";
-      el("gear-whatsapp-owner").value = data.contacts.whatsappOwner || "father";
+      el("gear-whatsapp-owner").value = normalizeOwner(data.contacts.whatsappOwner);
       el("gear-email-input").value = data.contacts.email || data.parentEmail;
-      el("gear-email-owner").value = data.contacts.emailOwner || "father";
+      el("gear-email-owner").value = normalizeOwner(data.contacts.emailOwner);
       el("gear-home-maps").value = data.contacts.homeMaps || "";
-      el("gear-maps-owner").value = data.contacts.mapsOwner || "father";
+      el("gear-maps-owner").value = normalizeOwner(data.contacts.mapsOwner);
       document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea);
     }
 
