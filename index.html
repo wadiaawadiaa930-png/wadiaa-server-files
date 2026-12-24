@@ -243,10 +243,47 @@
       border-color: #f9a8d4;
     }
 
-    .fixed-home-badge {
-      display: inline-block; padding: 6px 10px; border-radius: 8px;
-      background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc;
-      font-size: 12px; font-weight: 800; width: 100%; text-align: center;
+    .extra-contacts-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .extra-contact-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .extra-contact-chip.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .extra-contact-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .extra-contact-left svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+    .extra-contact-val {
+      direction: ltr;
+      unicode-bidi: isolate;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .auth-modal-backdrop {
@@ -326,10 +363,31 @@
       padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
     }
     .contact-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .contact-slot-label-wrap { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
     .contact-slot-label { font-size: 11.5px; font-weight: 800; color: var(--navy); }
     .contact-slot-owner-sel {
       padding: 3px 6px; border-radius: 7px; border: 1px solid var(--border);
       background: #f4f8fc; color: var(--navy); font-family: inherit; font-size: 11px; font-weight: 800;
+    }
+    .add-contact-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 7px; border: 1px solid #99f6e4;
+      background: #f0fdf9; color: #0f766e; font-family: inherit;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .extra-slots-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .extra-slot-row {
+      display: grid; grid-template-columns: auto 1fr auto auto; gap: 4px; align-items: center;
+    }
+    .extra-slot-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; }
+    .extra-slot-icon svg { width: 16px; height: 16px; }
+    .extra-slot-row input {
+      width: 100%; min-width: 0; padding: 6px 8px; border-radius: 8px;
+      border: 1px solid var(--border); background: #f8fbfe; font-family: 'Inter', 'Tajawal', sans-serif; font-size: 11.5px; font-weight: 700;
+    }
+    .remove-slot-btn {
+      border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626;
+      border-radius: 7px; width: 26px; height: 28px; font-size: 13px; font-weight: 800; cursor: pointer; line-height: 1;
     }
     .contact-slot-card input {
       width: 100%; min-width: 0; padding: 7px 9px; border-radius: 8px;
@@ -378,7 +436,6 @@
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- بوابة الدخول: لا تظهر البطاقة إلا بعد إنشاء حساب وتأكيد البريد (أو فتح رابط موقّع صالح) -->
   <div id="auth-gate-screen" class="auth-gate-screen">
     <div class="auth-gate-card">
       <div class="auth-gate-brand">
@@ -416,7 +473,6 @@
     </div>
   </div>
 
-  <!-- الواجهة الرئيسية: قراءة فقط وروابط تواصل مباشرة -->
   <div id="app-main-screen" class="app-screen hidden-view">
     <main class="app-card">
       <header class="top-banner">
@@ -538,11 +594,11 @@
             <span id="maps-owner-badge" class="owner-tag father">منزل</span>
           </a>
         </div>
+        <div id="extra-contacts-list" class="extra-contacts-list"></div>
       </section>
     </main>
   </div>
 
-  <!-- نافذة الإعدادات والنماذج -->
   <div id="parent-auth-modal" class="auth-modal-backdrop" role="dialog" aria-modal="true">
     <div class="auth-modal-card">
       <div class="auth-modal-head">
@@ -667,40 +723,51 @@
             <div class="four-contacts-grid">
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">رقم هاتف</span>
+                  <div class="contact-slot-label-wrap">
+                    <span class="contact-slot-label">رقم هاتف</span>
+                    <button type="button" class="add-contact-btn" data-add-contact="phone" data-target="gear-phone-extras" title="إضافة رقم هاتف">+</button>
+                  </div>
                   <select id="gear-phone-owner" class="contact-slot-owner-sel">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
                 </div>
                 <input id="gear-phone-input" type="tel" dir="ltr" placeholder="رقم هاتف" />
+                <div id="gear-phone-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">رقم واتساب</span>
+                  <div class="contact-slot-label-wrap">
+                    <span class="contact-slot-label">رقم واتساب</span>
+                    <button type="button" class="add-contact-btn" data-add-contact="whatsapp" data-target="gear-whatsapp-extras" title="إضافة رقم واتساب">+</button>
+                  </div>
                   <select id="gear-whatsapp-owner" class="contact-slot-owner-sel">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
                 </div>
                 <input id="gear-whatsapp-input" type="text" dir="ltr" placeholder="رقم واتساب" />
+                <div id="gear-whatsapp-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">إيميل</span>
+                  <div class="contact-slot-label-wrap">
+                    <span class="contact-slot-label">إيميل</span>
+                    <button type="button" class="add-contact-btn" data-add-contact="email" data-target="gear-email-extras" title="إضافة إيميل">+</button>
+                  </div>
                   <select id="gear-email-owner" class="contact-slot-owner-sel">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
                 </div>
                 <input id="gear-email-input" type="email" dir="ltr" placeholder="إيميل" />
+                <div id="gear-email-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <span class="contact-slot-label">خرائط جوجل</span>
                   <span class="owner-tag father">منزل</span>
                 </div>
-                <div class="fixed-home-badge">منزل (ثابت — الأب)</div>
                 <input id="gear-home-maps" type="url" dir="ltr" placeholder="رابط أو إحداثيات المنزل" />
               </div>
             </div>
@@ -742,30 +809,9 @@
           <button id="parent-login-submit" class="auth-submit-btn" type="submit">دخول</button>
 
           <div class="recovery-box">
-            <button id="toggle-recovery-btn" class="recovery-toggle-btn" type="button">نسيت كلمة المرور / استرجاع حساب الإيميل</button>
+            <button id="toggle-recovery-btn" class="recovery-toggle-btn" type="button">نسيت كلمة المرور؟ استرجاع الحساب</button>
             <div id="recovery-fields" class="recovery-fields">
-              <div class="profile-grid" style="margin-top:6px;">
-                <div>
-                  <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم المدرسة</label>
-                  <input id="rec-school-num" type="text" dir="ltr" />
-                </div>
-                <div>
-                  <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم PIN</label>
-                  <input id="rec-pin-code" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" />
-                </div>
-                <div>
-                  <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ</label>
-                  <input id="rec-student-num" type="text" dir="ltr" />
-                </div>
-              </div>
-              <div style="margin-top:6px;">
-                <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم القسم</label>
-                <input id="rec-class-num" type="text" dir="ltr" placeholder="—" style="width:100%;padding:8px 9px;border-radius:10px;border:1px solid var(--border);" />
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
-                <button id="lookup-email-btn" type="button" class="auth-close-btn">استرجاع الإيميل</button>
-                <button id="send-reset-btn" type="button" class="auth-submit-btn" style="flex:1; padding:8px; font-size:12.5px;">إرسال رابط تغيير كلمة المرور</button>
-              </div>
+              <button id="send-reset-btn" type="button" class="auth-submit-btn" style="padding:9px; font-size:12.5px;">إرسال رابط تغيير كلمة المرور</button>
             </div>
           </div>
         </form>
@@ -890,40 +936,51 @@
             <div class="four-contacts-grid">
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">رقم هاتف</span>
+                  <div class="contact-slot-label-wrap">
+                    <span class="contact-slot-label">رقم هاتف</span>
+                    <button type="button" class="add-contact-btn" data-add-contact="phone" data-target="signup-phone-extras" title="إضافة رقم هاتف">+</button>
+                  </div>
                   <select id="signup-phone-owner" class="contact-slot-owner-sel">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
                 </div>
                 <input id="signup-phone-input" type="tel" dir="ltr" placeholder="رقم هاتف" />
+                <div id="signup-phone-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">رقم واتساب</span>
+                  <div class="contact-slot-label-wrap">
+                    <span class="contact-slot-label">رقم واتساب</span>
+                    <button type="button" class="add-contact-btn" data-add-contact="whatsapp" data-target="signup-whatsapp-extras" title="إضافة رقم واتساب">+</button>
+                  </div>
                   <select id="signup-whatsapp-owner" class="contact-slot-owner-sel">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
                 </div>
                 <input id="signup-whatsapp-input" type="text" dir="ltr" placeholder="رقم واتساب" />
+                <div id="signup-whatsapp-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">إيميل</span>
+                  <div class="contact-slot-label-wrap">
+                    <span class="contact-slot-label">إيميل</span>
+                    <button type="button" class="add-contact-btn" data-add-contact="email" data-target="signup-email-extras" title="إضافة إيميل">+</button>
+                  </div>
                   <select id="signup-email-owner" class="contact-slot-owner-sel">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
                 </div>
                 <input id="signup-email-input" type="email" dir="ltr" placeholder="إيميل" />
+                <div id="signup-email-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <span class="contact-slot-label">خرائط جوجل</span>
                   <span class="owner-tag father">منزل</span>
                 </div>
-                <div class="fixed-home-badge">منزل (ثابت — الأب)</div>
                 <input id="signup-home-maps" type="url" dir="ltr" placeholder="رابط أو إحداثيات المنزل" />
               </div>
             </div>
@@ -996,10 +1053,103 @@
     const unlockBox = el("gear-unlock-box");
     const authFormsWrapper = el("parent-auth-forms-wrapper");
     const authGateSlot = el("auth-gate-slot");
+    const modalDefaultParent = authFormsWrapper?.parentElement || null;
     let gearUnlockedForSession = false;
     let isPublicCardMode = false;
     let verifyPollTimer = null;
     let lastDayKey = "";
+
+    const CONTACT_ICONS = {
+      phone: `<svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>`,
+      whatsapp: `<svg viewBox="0 0 24 24" fill="#16a34a"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>`,
+      email: `<svg viewBox="0 0 24 24" fill="#0f2235"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>`
+    };
+
+    function createExtraContactRow(type, value = "", owner = "father") {
+      const row = document.createElement("div");
+      row.className = "extra-slot-row";
+      row.dataset.type = type;
+
+      const iconWrap = document.createElement("span");
+      iconWrap.className = "extra-slot-icon";
+      iconWrap.innerHTML = CONTACT_ICONS[type] || CONTACT_ICONS.phone;
+
+      const inp = document.createElement("input");
+      inp.type = type === "email" ? "email" : (type === "phone" ? "tel" : "text");
+      inp.dir = "ltr";
+      inp.value = value;
+      inp.placeholder = type === "email" ? "إيميل إضافي" : (type === "whatsapp" ? "واتساب إضافي" : "هاتف إضافي");
+
+      const sel = document.createElement("select");
+      sel.className = "contact-slot-owner-sel";
+      sel.innerHTML = `<option value="father">الأب</option><option value="mother">الأم</option>`;
+      sel.value = normalizeOwner(owner);
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "remove-slot-btn";
+      delBtn.textContent = "×";
+      delBtn.title = "حذف";
+      delBtn.addEventListener("click", () => row.remove());
+
+      row.append(iconWrap, inp, sel, delBtn);
+      return row;
+    }
+
+    function renderExtraContactInputs(containerId, type, items = []) {
+      const container = el(containerId);
+      if (!container) return;
+      container.innerHTML = "";
+      const seen = new Set();
+      (items || []).forEach((item) => {
+        if (!item) return;
+        const val = typeof item === "string" ? item.trim() : String(item.value || "").trim();
+        const key = type === "email" ? val.toLowerCase() : val.replace(/\s+/g, "");
+        if (!val || seen.has(key)) return;
+        seen.add(key);
+        const owner = typeof item === "string" ? "father" : item.owner;
+        container.appendChild(createExtraContactRow(type, val, owner));
+      });
+    }
+
+    function collectExtraContactInputs(containerId, primaryValue = "") {
+      const container = el(containerId);
+      if (!container) return [];
+      const seen = new Set();
+      const primaryKey = primaryValue.trim().toLowerCase().replace(/\s+/g, "");
+      if (primaryKey) seen.add(primaryKey);
+
+      return Array.from(container.querySelectorAll(".extra-slot-row"))
+        .map((row) => ({
+          value: (row.querySelector("input")?.value || "").trim(),
+          owner: normalizeOwner(row.querySelector("select")?.value)
+        }))
+        .filter((x) => {
+          if (!x.value) return false;
+          const key = x.value.toLowerCase().replace(/\s+/g, "");
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+    }
+
+    document.querySelectorAll("[data-add-contact]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const type = btn.getAttribute("data-add-contact");
+        const targetId = btn.getAttribute("data-target");
+        const container = el(targetId);
+        if (!container) return;
+        const row = createExtraContactRow(type, "", "father");
+        container.appendChild(row);
+        row.querySelector("input")?.focus();
+      });
+    });
+
+    function restoreAuthFormsToModal() {
+      if (authFormsWrapper && modalDefaultParent && authFormsWrapper.parentElement !== modalDefaultParent) {
+        modalDefaultParent.insertBefore(authFormsWrapper, el("parent-modal-msg"));
+      }
+    }
 
     function autoGrowTextarea(ta) {
       if (!ta) return;
@@ -1179,7 +1329,7 @@
     el("gear-gender")?.addEventListener("change", (e) => applyCardRoleTitle(e.target.value));
     el("signup-gender")?.addEventListener("change", (e) => applyCardRoleTitle(e.target.value));
 
-    ["parent-teacher-pin", "parent-signup-pin", "rec-pin-code"].forEach((id) => {
+    ["parent-teacher-pin", "parent-signup-pin"].forEach((id) => {
       const node = el(id);
       if (!node) return;
       node.addEventListener("blur", () => {
@@ -1365,11 +1515,63 @@
       }).catch(() => {});
     }
 
+    function renderExtraContactsList(c) {
+      const box = el("extra-contacts-list");
+      if (!box) return;
+      box.innerHTML = "";
+
+      const entries = [];
+      (c.extraPhones || []).forEach((item) => {
+        const val = typeof item === "string" ? item : item?.value;
+        const owner = typeof item === "string" ? "father" : item?.owner;
+        const clean = String(val || "").replace(/[^\d+]/g, "");
+        if (clean) entries.push({ type: "phone", value: val, href: `tel:${clean}`, owner });
+      });
+      (c.extraWhatsapps || []).forEach((item) => {
+        const val = typeof item === "string" ? item : item?.value;
+        const owner = typeof item === "string" ? "father" : item?.owner;
+        const digits = String(val || "").replace(/\D/g, "");
+        const href = digits ? `https://wa.me/${digits}` : (/^https?:\/\//i.test(val || "") ? val : "");
+        if (href) entries.push({ type: "whatsapp", value: val, href, owner });
+      });
+      (c.extraEmails || []).forEach((item) => {
+        const val = typeof item === "string" ? item : item?.value;
+        const owner = typeof item === "string" ? "father" : item?.owner;
+        const clean = String(val || "").trim().replace(/\s+/g, "");
+        if (clean) entries.push({ type: "email", value: clean, href: `mailto:${clean}`, owner });
+      });
+
+      entries.forEach((entry) => {
+        const a = document.createElement("a");
+        a.className = "extra-contact-chip";
+        a.href = entry.href;
+        if (entry.type === "whatsapp") {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        const left = document.createElement("div");
+        left.className = "extra-contact-left";
+        left.innerHTML = CONTACT_ICONS[entry.type] || CONTACT_ICONS.phone;
+        const span = document.createElement("span");
+        span.className = "extra-contact-val";
+        span.textContent = entry.value;
+        left.appendChild(span);
+
+        const tag = document.createElement("span");
+        const normOwner = normalizeOwner(entry.owner);
+        tag.className = `owner-tag ${normOwner}`;
+        tag.textContent = ownerLabel(normOwner);
+
+        a.append(left, tag);
+        box.appendChild(a);
+      });
+    }
+
     function syncReadonlyCardAndLinks(data) {
       const c = data.contacts || {};
       const phoneRaw = (c.phone || data.fatherPhone || data.phone || "").trim();
       const waRaw = (c.whatsapp || data.fatherWhatsapp || data.whatsapp || "").trim();
-      const mailRaw = (c.email || data.fatherEmail || data.parentEmail || data.email || "").trim();
+      const mailRaw = (c.email || data.fatherEmail || data.parentEmail || data.email || "").trim().replace(/\s+/g, "");
       const mapRaw = (c.homeMaps || data.mapsUrl || data.address || "").trim();
 
       const cleanPhone = phoneRaw.replace(/[^\d+]/g, "");
@@ -1396,6 +1598,7 @@
       applyOwnerBadge("phone-owner-badge", c.phoneOwner);
       applyOwnerBadge("whatsapp-owner-badge", c.whatsappOwner);
       applyOwnerBadge("email-owner-badge", c.emailOwner);
+      renderExtraContactsList(c);
 
       const ymd = calcAgeYMD(data.student?.dob || data.birthDate || "");
       if (el("auto-age-badge")) el("auto-age-badge").textContent = formatAgeYMDLabel(ymd);
@@ -1487,6 +1690,7 @@
         return;
       }
       if (!auth.currentUser) return;
+      restoreAuthFormsToModal();
       modal.classList.add("open");
       el("parent-session-box").classList.remove("hidden-view");
       authFormsWrapper.classList.add("hidden-view");
@@ -1540,31 +1744,6 @@
       });
     });
 
-    el("lookup-email-btn")?.addEventListener("click", async () => {
-      const s = cleanExactCode(el("rec-school-num").value);
-      const p = normalizePinNumber(el("rec-pin-code").value);
-      const st = cleanExactCode(el("rec-student-num").value);
-      const cls = normalizeClassNum(el("rec-class-num")?.value);
-      if (!s || !p || !st) return setMsg("أدخل رقم المدرسة ورقم PIN (يبدأ من 1) ورقم التلميذ.", true);
-      try {
-        const constraints = [
-          where("schoolNum", "==", s),
-          where("teacherPin", "==", p),
-          where("studentNum", "==", st)
-        ];
-        if (cls) constraints.push(where("classNum", "==", cls));
-        const q = query(collection(db, "parent_cards"), ...constraints);
-        const snap = await getDocs(q);
-        if (snap.empty) return setMsg("لم يتم العثور على حساب مطابق.", true);
-        const mail = snap.docs[0].data()?.parentEmail || "";
-        if (!mail) return setMsg("الحساب لا يملك بريداً مسجلاً.", true);
-        el("parent-login-email").value = mail;
-        setMsg(`تم استرجاع الإيميل: ${mail}`, false);
-      } catch (err) {
-        setMsg("تعذر الاسترجاع: " + (err.code || err.message), true);
-      }
-    });
-
     el("send-reset-btn")?.addEventListener("click", async () => {
       const mail = (el("parent-login-email").value || "").trim().toLowerCase();
       if (!mail) return setMsg("أدخل البريد الإلكتروني أولاً.", true);
@@ -1590,6 +1769,9 @@
       if (pw !== cpw) return setMsg("كلمتا المرور غير متطابقتين.", true);
 
       const gender = normalizeGender(el("signup-gender")?.value);
+      const phonePrimary = el("signup-phone-input").value.trim();
+      const waPrimary = el("signup-whatsapp-input").value.trim();
+      const mailPrimary = el("signup-email-input").value.trim() || email;
 
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, pw);
@@ -1624,12 +1806,15 @@
             diseases: el("signup-diseases").value.trim() || DEFAULT_MEDICAL_TEXT
           },
           contacts: {
-            phone: el("signup-phone-input").value.trim(),
+            phone: phonePrimary,
             phoneOwner: normalizeOwner(el("signup-phone-owner").value),
-            whatsapp: el("signup-whatsapp-input").value.trim(),
+            extraPhones: collectExtraContactInputs("signup-phone-extras", phonePrimary),
+            whatsapp: waPrimary,
             whatsappOwner: normalizeOwner(el("signup-whatsapp-owner").value),
-            email: el("signup-email-input").value.trim() || email,
+            extraWhatsapps: collectExtraContactInputs("signup-whatsapp-extras", waPrimary),
+            email: mailPrimary,
             emailOwner: normalizeOwner(el("signup-email-owner").value),
+            extraEmails: collectExtraContactInputs("signup-email-extras", mailPrimary),
             homeMaps: el("signup-home-maps").value.trim(),
             mapsOwner: "father"
           },
@@ -1643,6 +1828,9 @@
         }, { merge: true });
         await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
 
+        renderExtraContactInputs("signup-phone-extras", "phone", []);
+        renderExtraContactInputs("signup-whatsapp-extras", "whatsapp", []);
+        renderExtraContactInputs("signup-email-extras", "email", []);
         setMsg("تم إنشاء الحساب. فعّله عبر الرابط المرسل إلى بريدك ليتم توليد رقم التلميذ تلقائياً.", false);
       } catch (err) {
         setMsg("تعذر إنشاء الحساب: " + (err.code || err.message), true);
@@ -1694,6 +1882,9 @@
       const classNum = normalizeClassNum(el("gear-class-num")?.value);
       const email = (el("gear-guardian-email").value || user.email || "").trim().toLowerCase();
       const gender = normalizeGender(el("gear-gender")?.value);
+      const phonePrimary = el("gear-phone-input").value.trim();
+      const waPrimary = el("gear-whatsapp-input").value.trim();
+      const mailPrimary = el("gear-email-input").value.trim();
 
       try {
         const userSnap = await getDoc(doc(db, "parent_users", user.uid)).catch(() => null);
@@ -1720,6 +1911,10 @@
         const studentNumberInt = parseStudentNumberInt(studentNum) || 1;
         studentNum = formatStudentNumber(studentNumberInt);
         el("gear-student-num").value = studentNum;
+
+        const extraPhones = collectExtraContactInputs("gear-phone-extras", phonePrimary);
+        const extraWhatsapps = collectExtraContactInputs("gear-whatsapp-extras", waPrimary);
+        const extraEmails = collectExtraContactInputs("gear-email-extras", mailPrimary);
 
         const cardPayload = {
           parentUid: user.uid,
@@ -1750,12 +1945,15 @@
             diseases: el("gear-diseases").value.trim() || DEFAULT_MEDICAL_TEXT
           },
           contacts: {
-            phone: el("gear-phone-input").value.trim(),
+            phone: phonePrimary,
             phoneOwner: normalizeOwner(el("gear-phone-owner").value),
-            whatsapp: el("gear-whatsapp-input").value.trim(),
+            extraPhones,
+            whatsapp: waPrimary,
             whatsappOwner: normalizeOwner(el("gear-whatsapp-owner").value),
-            email: el("gear-email-input").value.trim(),
+            extraWhatsapps,
+            email: mailPrimary,
             emailOwner: normalizeOwner(el("gear-email-owner").value),
+            extraEmails,
             homeMaps: el("gear-home-maps").value.trim(),
             mapsOwner: "father"
           },
@@ -1763,6 +1961,13 @@
         };
 
         const cardDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(nextClassKey)}_${studentNumberInt}_${user.uid}`;
+
+        await setDoc(doc(db, "parent_users", user.uid), {
+          uid: user.uid, email, appRole: "parent", schoolNum, teacherPin, classNum, studentNum, studentNumber: studentNumberInt,
+          emailVerified: true, cardDocId, updatedAt: serverTimestamp()
+        }, { merge: true });
+        await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
+
         const oldCardsSnap = await getDocs(query(collection(db, "parent_cards"), where("parentUid", "==", user.uid))).catch(() => null);
         if (oldCardsSnap) {
           await Promise.allSettled(
@@ -1772,12 +1977,9 @@
           );
         }
 
-        await setDoc(doc(db, "parent_users", user.uid), {
-          uid: user.uid, email, appRole: "parent", schoolNum, teacherPin, classNum, studentNum, studentNumber: studentNumberInt,
-          emailVerified: true, cardDocId, updatedAt: serverTimestamp()
-        }, { merge: true });
-        await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
-
+        renderExtraContactInputs("gear-phone-extras", "phone", extraPhones);
+        renderExtraContactInputs("gear-whatsapp-extras", "whatsapp", extraWhatsapps);
+        renderExtraContactInputs("gear-email-extras", "email", extraEmails);
         applyCardToMainView(cardPayload);
         await syncGitHubJson(cardPayload).catch(() => false);
         setMsg("تم حفظ جميع المعلومات بنجاح.", false);
@@ -1849,6 +2051,7 @@
 
       clearInterval(verifyPollTimer);
       isPublicCardMode = false;
+      restoreAuthFormsToModal();
       setLedState("verified");
       el("auth-gate-screen").classList.add("hidden-view");
       el("app-main-screen").classList.remove("hidden-view");
@@ -1891,9 +2094,25 @@
         student: { ...(card.student || {}), gender, classNum },
         parents: card.parents || {},
         medical: card.medical || { allergy: DEFAULT_MEDICAL_TEXT, diseases: DEFAULT_MEDICAL_TEXT },
-        contacts: { ...(card.contacts || { email: user.email || "" }), mapsOwner: "father" },
+        contacts: {
+          extraPhones: [],
+          extraWhatsapps: [],
+          extraEmails: [],
+          ...(card.contacts || { email: user.email || "" }),
+          mapsOwner: "father"
+        },
         updatedAtIso: new Date().toISOString()
       };
+
+      try {
+        await setDoc(doc(db, "parent_users", user.uid), {
+          uid: user.uid, email: user.email || "", appRole: "parent", schoolNum, teacherPin, classNum, studentNum, studentNumber: studentNumberInt,
+          emailVerified: true, cardDocId, updatedAt: serverTimestamp()
+        }, { merge: true });
+        await setDoc(doc(db, "parent_cards", cardDocId), { ...mergedCard, updatedAt: serverTimestamp() }, { merge: true });
+      } catch (err) {
+        setMsg("تعذر حفظ البطاقة في Firestore: " + (err.code || err.message), true);
+      }
 
       if (cardsSnap) {
         await Promise.allSettled(
@@ -1902,12 +2121,6 @@
             .map((d) => deleteDoc(doc(db, "parent_cards", d.id)))
         );
       }
-
-      await setDoc(doc(db, "parent_users", user.uid), {
-        uid: user.uid, email: user.email || "", appRole: "parent", schoolNum, teacherPin, classNum, studentNum, studentNumber: studentNumberInt,
-        emailVerified: true, cardDocId, updatedAt: serverTimestamp()
-      }, { merge: true }).catch(() => {});
-      await setDoc(doc(db, "parent_cards", cardDocId), { ...mergedCard, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
 
       applyCardToMainView(mergedCard);
 
@@ -1929,10 +2142,13 @@
       el("gear-diseases").value = mergedCard.medical.diseases || DEFAULT_MEDICAL_TEXT;
       el("gear-phone-input").value = mergedCard.contacts.phone || "";
       el("gear-phone-owner").value = normalizeOwner(mergedCard.contacts.phoneOwner);
+      renderExtraContactInputs("gear-phone-extras", "phone", mergedCard.contacts.extraPhones || []);
       el("gear-whatsapp-input").value = mergedCard.contacts.whatsapp || "";
       el("gear-whatsapp-owner").value = normalizeOwner(mergedCard.contacts.whatsappOwner);
+      renderExtraContactInputs("gear-whatsapp-extras", "whatsapp", mergedCard.contacts.extraWhatsapps || []);
       el("gear-email-input").value = mergedCard.contacts.email || user.email || "";
       el("gear-email-owner").value = normalizeOwner(mergedCard.contacts.emailOwner);
+      renderExtraContactInputs("gear-email-extras", "email", mergedCard.contacts.extraEmails || []);
       el("gear-home-maps").value = mergedCard.contacts.homeMaps || "";
       refreshAgeDisplays();
       document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea);
