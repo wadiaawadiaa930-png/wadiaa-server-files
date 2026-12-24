@@ -57,7 +57,6 @@
     .auth-gate-brand strong { font-size: 18px; color: var(--navy); display: block; }
     .auth-gate-brand span { font-size: 12px; color: var(--muted); font-weight: 700; }
 
-    /* خانة الدعم الصغيرة في الإعدادات (متاحة قبل وبعد تسجيل الدخول) */
     .support-gear-box {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
@@ -106,18 +105,18 @@
     .banner-sub { font-size: 12px; font-weight: 700; color: #475569; }
     .banner-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
-    .status-chip {
-      padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: #ffffff; color: var(--navy); font-family: inherit;
-      font-size: 11.5px; font-weight: 800; white-space: nowrap;
-      display: inline-flex; align-items: center; gap: 6px;
+    .status-dot-only {
+      width: 18px; height: 18px; border-radius: 999px;
+      background: #f4f7fa; border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .status-led {
-      width: 8px; height: 8px; border-radius: 999px;
-      background-color: var(--teal); box-shadow: 0 0 0 3px rgba(11, 138, 116, 0.20);
+      width: 10px; height: 10px; border-radius: 999px;
+      background-color: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
     }
-    .status-chip.demo { background: #fef3c7; border-color: #d97706; color: #92400e; }
-    .status-chip.demo .status-led { background-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22); }
+    .status-dot-only.demo .status-led {
+      background-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22);
+    }
 
     .school-pin-strip {
       display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
@@ -213,15 +212,14 @@
     .social-icon-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
 
     .account-chip-btn {
-      padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border);
-      background: #f4f7fa; color: var(--navy); font-family: inherit;
-      font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
-      flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px;
+      width: 36px; height: 36px; padding: 0; border-radius: 10px; border: 1px solid var(--border);
+      background: #f4f7fa; color: var(--navy); cursor: pointer;
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
     }
-    .account-led { width: 9px; height: 9px; border-radius: 999px; background-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.20); flex-shrink: 0; }
-    .account-chip-btn.verified { background: #e8f5f2; border-color: #16a34a; color: #15803d; }
-    .account-chip-btn.verified .account-led { background-color: #16a34a; }
-    .account-chip-btn.unverified { background: #fef3c7; border-color: #d97706; color: #92400e; }
+    .account-led { width: 10px; height: 10px; border-radius: 999px; background-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.20); flex-shrink: 0; }
+    .account-chip-btn.verified { background: #e8f5f2; border-color: #16a34a; }
+    .account-chip-btn.verified .account-led { background-color: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22); }
+    .account-chip-btn.unverified { background: #fef3c7; border-color: #d97706; }
     .account-chip-btn.unverified .account-led { background-color: #d97706; }
 
     .gear-btn {
@@ -288,14 +286,6 @@
       margin-bottom: 8px;
       border-bottom: 1px dashed var(--border);
     }
-    .settings-repo-tag {
-      font-family: 'Inter', monospace;
-      font-size: 10.5px;
-      color: var(--muted);
-      background: #f1f5f9;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
     .settings-repo-group.danger {
       background: #fff8f8;
       border-color: #fecaca;
@@ -312,7 +302,17 @@
     }
     @media (max-width: 520px) { .settings-row-inline { grid-template-columns: 1fr; } }
 
-    .auth-logout-btn { margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 9px; background: #475569; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+    .confirm-password-box {
+      display: none;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    .confirm-password-box.open { display: block; }
+
+    .auth-logout-btn { margin-top: 10px; width: 100%; padding: 10px; border: none; border-radius: 9px; background: #475569; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
     #parent-modal-msg, #gate-modal-msg { margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-align: center; display: none; word-break: break-word; }
     #parent-modal-msg.error, #gate-modal-msg.error { display: block; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
     #parent-modal-msg.success, #gate-modal-msg.success { display: block; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
@@ -361,15 +361,14 @@
       <div class="auth-gate-brand">
         <div>
           <strong>وديعة | WADIAA</strong>
-          <span>بوابة ولي الأمر — تسجيل الدخول أو إنشاء حساب</span>
+          <span>بوابة ولي الأمر</span>
         </div>
-        <span class="auto-pill">مقفل</span>
+        <span class="status-dot-only demo" aria-hidden="true"><span class="status-led"></span></span>
       </div>
 
-      <!-- خانة الدعم الصغيرة داخل الإعدادات: متاحة حتى قبل تسجيل الدخول -->
       <div class="support-gear-box" aria-label="الدعم الفني عبر واتساب">
         <div class="support-gear-copy">
-          <span class="support-gear-title">إعدادات الدعم</span>
+          <span class="support-gear-title">المساعدة والدعم</span>
           <span class="support-gear-text">لحَلِّ أي مشكلة أو استفسار، تواصل معنا عبر واتساب.</span>
         </div>
         <a class="support-wa-pill" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer">
@@ -386,29 +385,30 @@
     <main class="app-card">
       <div id="one-time-welcome-banner" class="welcome-banner-once hidden-view" role="status">
         <strong>مرحباً بك في وديعة، نحن دائما في خدمتك.</strong>
-        هذه هي بطاقتك الرقمية الموثقة. نسعى دائماً لتوفير الأمان والسهولة لمتابعة رحلة طفلك المدرسية خطوة بخطوة، وفريقنا هنا لدعمك دائماً في كل ما تحتاج.
+        هذه هي بطاقتك الرقمية الموثقة.
       </div>
 
       <header class="top-banner">
         <div class="banner-text">
           <span class="banner-en">WADIAA</span>
           <span class="banner-ar">وديعة</span>
-          <span class="banner-sub">وديعة — تطبيق أهالي</span>
+          <span class="banner-sub">وديعة</span>
         </div>
         <div class="banner-right">
-          <button id="open-parent-auth-modal-btn" class="account-chip-btn" type="button">
-            <span id="parent-account-led" class="account-led" aria-hidden="true"></span>
-            <span id="parent-account-chip-label">الحساب</span>
-          </button>
-          <button id="top-gear-settings-btn" class="gear-btn" type="button" title="إعدادات الحساب والربط" aria-label="إعدادات الحساب والربط" style="display:none;">
+          <a class="support-wa-pill" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer">
+            واتساب
+          </a>
+          <button id="top-gear-settings-btn" class="gear-btn" type="button" title="إعدادات الحساب" aria-label="إعدادات الحساب" style="display:none;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
           </button>
-          <div id="storage-chip" class="status-chip demo">
-            <span class="status-led" aria-hidden="true"></span>
-            <span id="storage-chip-label">مقفل</span>
+          <button id="open-parent-auth-modal-btn" class="account-chip-btn" type="button" aria-label="حالة الحساب">
+            <span id="parent-account-led" class="account-led" aria-hidden="true"></span>
+          </button>
+          <div id="storage-chip" class="status-dot-only demo" aria-hidden="true">
+            <span class="status-led"></span>
           </div>
         </div>
       </header>
@@ -416,24 +416,24 @@
       <section class="school-pin-strip" aria-label="رقم المدرسة ورقم PIN ورقم التلميذ">
         <div class="school-pin-field">
           <label for="school-num-input">رقم المدرسة</label>
-          <input id="school-num-input" type="text" inputmode="numeric" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="123456" />
+          <input id="school-num-input" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" />
         </div>
         <div class="school-pin-field">
-          <label for="pin-code-input">رقم PIN المعلم</label>
-          <input id="pin-code-input" type="text" inputmode="numeric" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="01" />
+          <label for="pin-code-input">رقم PIN</label>
+          <input id="pin-code-input" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" />
         </div>
         <div class="school-pin-field">
           <label for="student-num-input">
             <span>رقم التلميذ</span>
-            <span id="student-seq-badge" class="auto-pill">تلقائي</span>
+            <span id="student-seq-badge" class="auto-pill">0</span>
           </label>
-          <input id="student-num-input" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="يُحسب بعد التأكيد" />
+          <input id="student-num-input" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" />
         </div>
       </section>
 
       <hr class="section-divider" />
 
-      <section class="identity-strip" aria-label="بيانات الهوية والعمر">
+      <section class="identity-strip" aria-label="هوية التلميذ">
         <div class="id-field">
           <label for="first-name-input">الاسم</label>
           <input id="first-name-input" type="text" readonly tabindex="-1" aria-readonly="true" placeholder="الاسم" />
@@ -472,9 +472,9 @@
 
       <hr class="section-divider" />
 
-      <section class="medical-strip" aria-label="المعلومات الطبية للتلميذ">
+      <section class="medical-strip" aria-label="البيانات الطبية">
         <div class="med-field">
-          <label for="blood-type-input">فصيلة دم</label>
+          <label for="blood-type-input">فصيلة الدم</label>
           <select id="blood-type-input" dir="ltr" disabled aria-disabled="true">
             <option value="">—</option>
             <option value="O+">O+</option><option value="O-">O-</option>
@@ -484,29 +484,29 @@
           </select>
         </div>
         <div class="med-field">
-          <label for="allergy-input">حساسية</label>
+          <label for="allergy-input">الحساسية</label>
           <textarea id="allergy-input" class="auto-grow-textarea" rows="1" readonly tabindex="-1" aria-readonly="true">لا شيء، الحمد لله</textarea>
         </div>
         <div class="med-field">
-          <label for="diseases-input">أمراض</label>
+          <label for="diseases-input">الأمراض</label>
           <textarea id="diseases-input" class="auto-grow-textarea" rows="1" readonly tabindex="-1" aria-readonly="true">لا شيء، الحمد لله</textarea>
         </div>
       </section>
 
       <hr class="section-divider" />
 
-      <section class="social-contact-strip" aria-label="خانة تواصل">
+      <section class="social-contact-strip" aria-label="بيانات التواصل والموقع">
         <div class="social-contact-head">
-          <span class="social-contact-title">خانة تواصل</span>
+          <span class="social-contact-title">بيانات التواصل والموقع</span>
         </div>
         <div class="social-icons-grid">
           <a id="phone-tel-link" class="social-icon-btn disabled" href="tel:" rel="nofollow">
             <svg viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>
-            <span>هاتف</span>
+            <span>الهاتف</span>
           </a>
           <a id="social-wa-btn" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>
-            <span>واتساب</span>
+            <span>الواتساب</span>
           </a>
           <a id="guardian-mail-link" class="social-icon-btn disabled" href="mailto:" rel="nofollow">
             <svg viewBox="0 0 24 24" fill="#0f2235" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>
@@ -526,9 +526,9 @@
   <div id="parent-auth-modal" class="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="parent-auth-modal-title">
     <div class="auth-modal-card">
       <div class="auth-modal-head">
-        <h2 id="parent-auth-modal-title" class="auth-modal-title">حساب ولي الأمر — وديعة</h2>
+        <h2 id="parent-auth-modal-title" class="auth-modal-title">الإعدادات</h2>
         <div style="display:flex;align-items:center;gap:6px;">
-          <button id="btn-parent-gear" class="gear-btn" type="button" title="إعدادات الحساب" aria-label="إعدادات الحساب" style="display:none;">
+          <button id="btn-parent-gear" class="gear-btn" type="button" title="الإعدادات" aria-label="الإعدادات" style="display:none;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -541,24 +541,21 @@
       <div id="parent-session-box" class="auth-session-box hidden-view">
         <div class="profile-grid">
           <div class="profile-item"><span class="profile-label">رقم المدرسة</span><strong id="p-profile-school" class="profile-value" dir="ltr">—</strong></div>
-          <div class="profile-item"><span class="profile-label">PIN المعلم</span><strong id="p-profile-pin" class="profile-value" dir="ltr">—</strong></div>
+          <div class="profile-item"><span class="profile-label">رقم PIN</span><strong id="p-profile-pin" class="profile-value" dir="ltr">—</strong></div>
           <div class="profile-item"><span class="profile-label">رقم التلميذ</span><strong id="p-profile-student" class="profile-value" dir="ltr">—</strong></div>
-          <div class="profile-item full-width"><span class="profile-label">حساب الإيميل</span><strong id="p-profile-email" class="profile-value" dir="ltr">—</strong></div>
+          <div class="profile-item full-width"><span class="profile-label">الإيميل</span><strong id="p-profile-email" class="profile-value" dir="ltr">—</strong></div>
         </div>
 
         <div id="parent-verify-alert" style="display:none; margin-top:8px; padding:10px; background:#fff3cd; border:1px solid #ffeeba; border-radius:8px; color:#856404; font-size:12px;">
-          لم يتم تأكيد بريدك الإلكتروني بعد. لن يُولَّد رقم التلميذ النهائي ولن تُفتح التعديلات حتى يتم التأكيد عبر الإيميل.
+          لم يتم تأكيد البريد الإلكتروني بعد.
           <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
             <button id="parent-resend-verify-btn" type="button" style="padding:5px 9px; font-size:11px; background:#fff; border:1px solid #ccc; border-radius:6px; cursor:pointer; font-weight:800;">إعادة إرسال الرابط</button>
-            <button id="parent-check-verify-btn" type="button" style="padding:5px 9px; font-size:11px; background:#fff; border:1px solid #ccc; border-radius:6px; cursor:pointer; font-weight:800;">تم التأكيد؟ تحقّق وتوليد الرقم</button>
+            <button id="parent-check-verify-btn" type="button" style="padding:5px 9px; font-size:11px; background:#fff; border:1px solid #ccc; border-radius:6px; cursor:pointer; font-weight:800;">تحقق وتوليد الرقم</button>
           </div>
         </div>
 
         <div id="parent-gear-settings-panel" class="gear-settings-panel open">
-          <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:8px;">إعدادات الحساب والربط</div>
-
-          <!-- خانة الدعم الصغيرة داخل لوحة الإعدادات -->
-          <div class="support-gear-box" aria-label="الدعم الفني عبر واتساب">
+          <div class="support-gear-box" aria-label="المساعدة والدعم عبر واتساب">
             <div class="support-gear-copy">
               <span class="support-gear-title">المساعدة والدعم</span>
               <span class="support-gear-text">لحَلِّ أي مشكلة أو استفسار، تواصل معنا عبر واتساب.</span>
@@ -570,42 +567,40 @@
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">
-              <span>1. الربط والحساب</span>
-              <span class="settings-repo-tag">link / auth</span>
+              <span>الربط والحساب</span>
             </div>
             <div class="profile-grid" style="margin-bottom:8px;">
               <div>
                 <label for="parent-school-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم المدرسة</label>
-                <input id="parent-school-num" type="text" inputmode="numeric" dir="ltr" placeholder="123456" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+                <input id="parent-school-num" type="text" dir="ltr" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
               </div>
               <div>
-                <label for="parent-teacher-pin" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">PIN المعلم</label>
-                <input id="parent-teacher-pin" type="text" inputmode="numeric" dir="ltr" placeholder="01" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+                <label for="parent-teacher-pin" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم PIN</label>
+                <input id="parent-teacher-pin" type="text" dir="ltr" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
               </div>
               <div>
                 <label for="gear-student-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ</label>
-                <input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="تلقائي" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #6ee7b7;background:#e8f5f2;color:#065f46;font-family:'Inter',monospace;font-weight:800;" />
+                <input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #6ee7b7;background:#e8f5f2;color:#065f46;font-family:'Inter',monospace;font-weight:800;" />
               </div>
             </div>
             <div>
-              <label for="gear-guardian-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">إيميل ولي الأمر</label>
-              <input id="gear-guardian-email" type="email" dir="ltr" placeholder="parent@example.com" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+              <label for="gear-guardian-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الإيميل</label>
+              <input id="gear-guardian-email" type="email" dir="ltr" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
             </div>
           </div>
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">
-              <span>2. هوية التلميذ والوالدين</span>
-              <span class="settings-repo-tag">identity / parents</span>
+              <span>هوية التلميذ</span>
             </div>
             <div class="profile-grid" style="margin-bottom:8px;">
               <div>
                 <label for="gear-first-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الاسم</label>
-                <input id="gear-first-name" type="text" placeholder="الاسم" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+                <input id="gear-first-name" type="text" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
               </div>
               <div>
                 <label for="gear-last-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اللقب</label>
-                <input id="gear-last-name" type="text" placeholder="اللقب" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+                <input id="gear-last-name" type="text" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
               </div>
               <div>
                 <label for="gear-dob" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label>
@@ -615,27 +610,26 @@
             <div class="profile-grid" style="margin-bottom:8px;">
               <div>
                 <label for="gear-birth-place" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">مكان الازدياد</label>
-                <input id="gear-birth-place" type="text" placeholder="مكان الازدياد" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+                <input id="gear-birth-place" type="text" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
               </div>
               <div>
                 <label for="gear-father-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اسم الأب</label>
-                <input id="gear-father-name" type="text" placeholder="اسم الأب" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+                <input id="gear-father-name" type="text" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
               </div>
               <div>
                 <label for="gear-mother-first" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اسم الأم</label>
-                <input id="gear-mother-first" type="text" placeholder="اسم الأم" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+                <input id="gear-mother-first" type="text" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
               </div>
             </div>
             <div>
               <label for="gear-mother-last" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">لقب الأم</label>
-              <input id="gear-mother-last" type="text" placeholder="لقب الأم" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              <input id="gear-mother-last" type="text" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
             </div>
           </div>
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">
-              <span>3. الملف الطبي</span>
-              <span class="settings-repo-tag">medical</span>
+              <span>البيانات الطبية</span>
             </div>
             <div class="settings-row-inline">
               <div>
@@ -649,11 +643,11 @@
                 </select>
               </div>
               <div>
-                <label for="gear-allergy" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">حساسية</label>
+                <label for="gear-allergy" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الحساسية</label>
                 <textarea id="gear-allergy" class="auto-grow-textarea" rows="1" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;">لا شيء، الحمد لله</textarea>
               </div>
               <div>
-                <label for="gear-diseases" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">أمراض</label>
+                <label for="gear-diseases" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الأمراض</label>
                 <textarea id="gear-diseases" class="auto-grow-textarea" rows="1" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;">لا شيء، الحمد لله</textarea>
               </div>
             </div>
@@ -661,13 +655,12 @@
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">
-              <span>4. بيانات التواصل والموقع</span>
-              <span class="settings-repo-tag">contacts</span>
+              <span>بيانات التواصل والموقع</span>
             </div>
             <div class="four-contacts-grid">
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">📞 الهاتف</span>
+                  <span class="contact-slot-label">الهاتف</span>
                   <select id="gear-phone-owner" class="contact-slot-owner-sel" aria-label="مالك الهاتف">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
@@ -677,17 +670,17 @@
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">💬 الواتساب</span>
+                  <span class="contact-slot-label">الواتساب</span>
                   <select id="gear-whatsapp-owner" class="contact-slot-owner-sel" aria-label="مالك الواتساب">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
                 </div>
-                <input id="gear-whatsapp-input" type="text" dir="ltr" placeholder="+213... أو wa.me" />
+                <input id="gear-whatsapp-input" type="text" dir="ltr" placeholder="+213..." />
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">✉️ الإيميل</span>
+                  <span class="contact-slot-label">الإيميل</span>
                   <select id="gear-email-owner" class="contact-slot-owner-sel" aria-label="مالك الإيميل">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
@@ -697,7 +690,7 @@
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">📍 الخريطة</span>
+                  <span class="contact-slot-label">مكان المنزل</span>
                 </div>
                 <input id="gear-home-maps" type="url" dir="ltr" placeholder="https://maps.google.com/?q=..." />
               </div>
@@ -706,19 +699,32 @@
 
           <div class="settings-repo-group danger">
             <div class="settings-repo-head">
-              <span>5. تأكيد وحفظ البطاقة أو حذف الحساب</span>
+              <span>تأكيد وحفظ أو حذف الحساب</span>
             </div>
-            <label for="gear-confirm-password" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:4px;">كلمة مرور الإيميل للتأكيد</label>
-            <div class="password-input-wrap" style="margin-bottom:8px;">
-              <input id="gear-confirm-password" type="password" autocomplete="current-password" placeholder="أدخل كلمة مرور الإيميل لتأكيد التغيير أو الحذف" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #fca5a5;font-family:'Inter',sans-serif;font-weight:700;" />
-              <button type="button" class="toggle-pass-btn" data-target="gear-confirm-password">إظهار</button>
-            </div>
+
             <button id="parent-save-cloud-btn" type="button" class="auth-submit-btn green" style="padding:10px;font-size:13.5px;">
               تأكيد وحفظ
             </button>
+            <div id="save-password-box" class="confirm-password-box">
+              <label for="gear-save-password" style="font-size:11.5px;font-weight:800;color:var(--navy);display:block;margin-bottom:4px;">كلمة السر لتأكيد الحفظ</label>
+              <div class="password-input-wrap" style="margin-bottom:8px;">
+                <input id="gear-save-password" type="password" autocomplete="current-password" />
+                <button type="button" class="toggle-pass-btn" data-target="gear-save-password">إظهار</button>
+              </div>
+              <button id="confirm-save-with-password-btn" type="button" class="auth-submit-btn green">تأكيد الحفظ الآن</button>
+            </div>
+
             <button id="parent-delete-account-btn" type="button" class="auth-delete-btn">
               حذف الحساب نهائياً ومسح كل معلوماته
             </button>
+            <div id="delete-password-box" class="confirm-password-box">
+              <label for="gear-delete-password" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:4px;">كلمة السر لتأكيد الحذف النهائي</label>
+              <div class="password-input-wrap" style="margin-bottom:8px;">
+                <input id="gear-delete-password" type="password" autocomplete="current-password" />
+                <button type="button" class="toggle-pass-btn" data-target="gear-delete-password">إظهار</button>
+              </div>
+              <button id="confirm-delete-with-password-btn" type="button" class="auth-delete-btn">تأكيد الحذف النهائي</button>
+            </div>
           </div>
         </div>
 
@@ -748,19 +754,19 @@
 
         <form id="parent-signup-form" class="hidden-view">
           <div class="signup-section">
-            <div class="signup-section-title"><span>بيانات الربط والحساب</span></div>
+            <div class="signup-section-title"><span>الربط والحساب</span></div>
             <div class="signup-grid-3" style="margin-bottom:8px;">
               <div class="auth-field">
                 <label for="parent-signup-school">رقم المدرسة</label>
-                <input id="parent-signup-school" type="text" inputmode="numeric" dir="ltr" placeholder="123456" required />
+                <input id="parent-signup-school" type="text" dir="ltr" required />
               </div>
               <div class="auth-field">
-                <label for="parent-signup-pin">PIN المعلم</label>
-                <input id="parent-signup-pin" type="text" inputmode="numeric" dir="ltr" placeholder="01" required />
+                <label for="parent-signup-pin">رقم PIN</label>
+                <input id="parent-signup-pin" type="text" dir="ltr" required />
               </div>
               <div class="auth-field">
-                <label for="parent-signup-student">رقم التلميذ (بعد التأكيد)</label>
-                <input id="parent-signup-student" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="يُولَّد بعد التأكيد" />
+                <label for="parent-signup-student">رقم التلميذ</label>
+                <input id="parent-signup-student" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" />
               </div>
             </div>
             <div class="auth-field" style="margin-bottom:8px;">
@@ -786,21 +792,21 @@
           </div>
 
           <div class="signup-section">
-            <div class="signup-section-title"><span>بيانات الهوية والعمر</span></div>
+            <div class="signup-section-title"><span>هوية التلميذ</span></div>
             <div class="signup-grid-3">
               <div class="auth-field">
                 <label for="signup-first-name">الاسم</label>
-                <input id="signup-first-name" type="text" placeholder="الاسم" />
+                <input id="signup-first-name" type="text" />
               </div>
               <div class="auth-field">
                 <label for="signup-last-name">اللقب</label>
-                <input id="signup-last-name" type="text" placeholder="اللقب" />
+                <input id="signup-last-name" type="text" />
               </div>
               <div class="auth-field">
                 <label for="signup-dob">تاريخ الميلاد</label>
                 <input id="signup-dob" type="date" dir="ltr" />
                 <label for="signup-birth-place" style="margin-top:6px;">مكان الازدياد</label>
-                <input id="signup-birth-place" type="text" placeholder="مكان الازدياد" />
+                <input id="signup-birth-place" type="text" />
               </div>
             </div>
           </div>
@@ -810,21 +816,21 @@
             <div class="signup-grid-3">
               <div class="auth-field">
                 <label for="signup-father-name">اسم الأب</label>
-                <input id="signup-father-name" type="text" placeholder="اسم الأب" />
+                <input id="signup-father-name" type="text" />
               </div>
               <div class="auth-field">
                 <label for="signup-mother-first">اسم الأم</label>
-                <input id="signup-mother-first" type="text" placeholder="اسم الأم" />
+                <input id="signup-mother-first" type="text" />
               </div>
               <div class="auth-field">
                 <label for="signup-mother-last">لقب الأم</label>
-                <input id="signup-mother-last" type="text" placeholder="لقب الأم" />
+                <input id="signup-mother-last" type="text" />
               </div>
             </div>
           </div>
 
           <div class="signup-section medical">
-            <div class="signup-section-title"><span>المعلومات الطبية</span></div>
+            <div class="signup-section-title"><span>البيانات الطبية</span></div>
             <div class="signup-medical-grid">
               <div class="auth-field">
                 <label for="signup-blood-type">فصيلة الدم</label>
@@ -837,11 +843,11 @@
                 </select>
               </div>
               <div class="auth-field">
-                <label for="signup-allergy">حساسية</label>
+                <label for="signup-allergy">الحساسية</label>
                 <textarea id="signup-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea>
               </div>
               <div class="auth-field">
-                <label for="signup-diseases">أمراض</label>
+                <label for="signup-diseases">الأمراض</label>
                 <textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea>
               </div>
             </div>
@@ -849,8 +855,7 @@
 
           <div class="signup-section contact">
             <div class="signup-section-title">
-              <span>بيانات التواصل والموقع (4 خانات)</span>
-              <span class="auto-pill">الأب / الأم</span>
+              <span>بيانات التواصل والموقع</span>
             </div>
             <div class="four-contacts-grid">
               <div class="contact-slot-card">
@@ -878,7 +883,7 @@
                     <option value="mother">الأم</option>
                   </select>
                 </div>
-                <input id="signup-whatsapp-input" type="text" dir="ltr" placeholder="+213... أو wa.me" />
+                <input id="signup-whatsapp-input" type="text" dir="ltr" placeholder="+213..." />
               </div>
 
               <div class="contact-slot-card">
@@ -899,7 +904,7 @@
                 <div class="contact-slot-head">
                   <span class="contact-slot-label">
                     <span class="contact-row-icon" data-kind="map" style="width:24px;height:24px;">📍</span>
-                    <span>الخريطة</span>
+                    <span>مكان المنزل</span>
                   </span>
                 </div>
                 <input id="signup-home-maps" type="url" dir="ltr" placeholder="https://maps.google.com/?q=..." />
@@ -1034,7 +1039,9 @@
       }
     }
 
-    function cleanDigits(v) { return String(v || "").replace(/[^0-9]/g, "").trim(); }
+    function cleanExactCode(v) {
+      return String(v || "").trim().replace(/\s+/g, "");
+    }
     function readSeqCache() { try { return JSON.parse(localStorage.getItem(SEQ_CACHE_KEY) || "{}"); } catch (_) { return {}; } }
     function writeSeqCache(map) { try { localStorage.setItem(SEQ_CACHE_KEY, JSON.stringify(map)); } catch (_) {} }
 
@@ -1066,8 +1073,34 @@
     }
 
     function buildCardRepoPath(payload) {
-      const fileName = `card_${payload.schoolNum || "0"}_${payload.teacherPin || "0"}_${payload.studentNum || "0"}_${payload.parentUid}.json`;
-      return `${GH_FOLDER_PATH}/${fileName}`;
+      const safeSchool = encodeURIComponent(cleanExactCode(payload.schoolNum || "0"));
+      const safePin = encodeURIComponent(cleanExactCode(payload.teacherPin || "0"));
+      const safeStudent = encodeURIComponent(cleanExactCode(payload.studentNum || "0"));
+      return `${GH_FOLDER_PATH}/card_${safeSchool}_${safePin}_${safeStudent}_${payload.parentUid}.json`;
+    }
+
+    async function fetchGitHubPairMaxStudentNum(schoolNum, teacherPin) {
+      const s = cleanExactCode(schoolNum);
+      const p = cleanExactCode(teacherPin);
+      if (!s || !p) return 0;
+      let maxNum = 0;
+      try {
+        const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${encodeURIComponent(GH_FOLDER_PATH)}?ref=${encodeURIComponent(GH_BRANCH)}`;
+        const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+        if (!res.ok) return 0;
+        const files = await res.json();
+        if (!Array.isArray(files)) return 0;
+        const prefix = `card_${encodeURIComponent(s)}_${encodeURIComponent(p)}_`;
+        for (const f of files) {
+          const name = String(f?.name || "");
+          if (!name.startsWith(prefix) || !name.endsWith(".json")) continue;
+          const rest = name.slice(prefix.length, -5);
+          const studentPart = decodeURIComponent(rest.split("_")[0] || "0");
+          const n = parseInt(studentPart, 10);
+          if (!Number.isNaN(n) && n > maxNum) maxNum = n;
+        }
+      } catch (_) {}
+      return maxNum;
     }
 
     async function uploadUnencryptedJsonToGitHub(payload) {
@@ -1182,7 +1215,7 @@
         "gear-guardian-email", "gear-first-name", "gear-last-name", "gear-dob",
         "gear-birth-place", "gear-father-name", "gear-mother-first", "gear-mother-last",
         "gear-phone-input", "gear-whatsapp-input", "gear-email-input", "gear-home-maps",
-        "gear-confirm-password"
+        "gear-save-password", "gear-delete-password"
       ].forEach((id) => {
         const node = el(id);
         if (node) node.value = "";
@@ -1200,8 +1233,8 @@
       const recipients = resolveGuardianEmails();
       const timestampIso = new Date().toISOString();
       const timestampAr = formatTimestampAr(new Date());
-      const schoolNum = cleanDigits(el("school-num-input")?.value || "");
-      const teacherPin = cleanDigits(el("pin-code-input")?.value || "");
+      const schoolNum = cleanExactCode(el("school-num-input")?.value || "");
+      const teacherPin = cleanExactCode(el("pin-code-input")?.value || "");
       const studentNum = String(el("student-num-input")?.value || "");
       const studentName = `${el("first-name-input")?.value || ""} ${el("last-name-input")?.value || ""}`.trim();
       const logEntry = { eventType, eventLabelAr, recipients, schoolNum, teacherPin, studentNum, studentName, timestampIso, timestampAr, ...extra };
@@ -1226,26 +1259,15 @@
       return logEntry;
     }
 
-    function getLocalMaxStudentNum(schoolNum, pin) {
-      const pairKey = `${schoolNum}__${pin}`;
-      const cache = readSeqCache();
-      let maxNum = Number(cache[pairKey] || 0);
-      try {
-        const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
-        if (String(prefs.schoolNum || "") === schoolNum && String(prefs.pin || "") === pin) {
-          const n = parseInt(String(prefs.studentNum || "0"), 10);
-          if (!Number.isNaN(n) && n > maxNum) maxNum = n;
-        }
-      } catch (_) {}
-      return maxNum;
-    }
-
-    async function computeNextStudentNum(schoolNum, pin, existingStudentNum = "") {
-      if (existingStudentNum) return String(existingStudentNum);
-      const s = cleanDigits(schoolNum);
-      const p = cleanDigits(pin);
+    async function computeNextStudentNum(schoolNum, pin, prevSchool = "", prevPin = "", existingStudentNum = "") {
+      const s = cleanExactCode(schoolNum);
+      const p = cleanExactCode(pin);
       if (!s || !p) return "";
-      let maxNum = getLocalMaxStudentNum(s, p);
+
+      const pairChanged = (prevSchool && prevSchool !== s) || (prevPin && prevPin !== p);
+      if (!pairChanged && existingStudentNum) return String(existingStudentNum);
+
+      let maxNum = await fetchGitHubPairMaxStudentNum(s, p);
       try {
         const q = query(collection(db, "parent_cards"), where("schoolNum", "==", s), where("teacherPin", "==", p));
         const snap = await getDocs(q);
@@ -1254,14 +1276,19 @@
           if (!Number.isNaN(n) && n > maxNum) maxNum = n;
         });
       } catch (_) {}
-      const nextNum = String(Math.max(1, maxNum + 1));
+
       const cache = readSeqCache();
-      cache[`${s}__${p}`] = Math.max(Number(cache[`${s}__${p}`] || 0), Number(nextNum));
+      if (!pairChanged) {
+        maxNum = Math.max(maxNum, Number(cache[`${s}__${p}`] || 0));
+      }
+
+      const nextNum = String(Math.max(1, maxNum + 1));
+      cache[`${s}__${p}`] = Number(nextNum);
       writeSeqCache(cache);
       return nextNum;
     }
 
-    function setStudentNumFields(val, label = "تلقائي") {
+    function setStudentNumFields(val, label = "0") {
       ["student-num-input", "parent-signup-student", "gear-student-num"].forEach((id) => {
         const node = el(id);
         if (node) node.value = val || "";
@@ -1269,7 +1296,7 @@
       const prof = el("p-profile-student");
       if (prof) prof.textContent = val || "—";
       const badge = el("student-seq-badge");
-      if (badge) badge.textContent = label;
+      if (badge) badge.textContent = val ? `#${val}` : label;
     }
 
     function calcAgeFromDob(dobStr) {
@@ -1338,8 +1365,8 @@
         const prev = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
         const next = {
           ...prev,
-          schoolNum: cleanDigits(el("school-num-input")?.value || ""),
-          pin: cleanDigits(el("pin-code-input")?.value || ""),
+          schoolNum: cleanExactCode(el("school-num-input")?.value || ""),
+          pin: cleanExactCode(el("pin-code-input")?.value || ""),
           studentNum: String(el("student-num-input")?.value || ""),
           firstName: el("first-name-input")?.value || "",
           lastName: el("last-name-input")?.value || "",
@@ -1405,19 +1432,27 @@
       });
     });
 
+    ["gear-phone-input", "gear-whatsapp-input", "gear-email-input", "gear-home-maps", "gear-guardian-email", "gear-dob"].forEach((id) => {
+      el(id)?.addEventListener("input", () => {
+        const g = collectGearData(auth.currentUser?.email || "");
+        savePrefsLocal({ guardianEmail: g.email, contacts4: g.contacts4, homeMaps: g.contacts4.homeMaps });
+        syncContactLinks();
+      });
+    });
+
     async function verifyAccountPassword(password) {
       const user = auth.currentUser;
       if (!user || !user.email) return { ok: false, error: "يجب تسجيل الدخول أولاً." };
       await user.reload().catch(() => {});
-      if (!user.emailVerified) return { ok: false, error: "يجب تأكيد البريد الإلكتروني أولاً قبل تعديل البيانات." };
+      if (!user.emailVerified) return { ok: false, error: "يجب تأكيد البريد الإلكتروني أولاً." };
       const pw = String(password || "");
-      if (!pw) return { ok: false, error: "أدخل كلمة مرور الإيميل لتأكيد التغيير." };
+      if (!pw) return { ok: false, error: "أدخل كلمة السر للتأكيد." };
       try {
         const cred = EmailAuthProvider.credential(user.email, pw);
         await reauthenticateWithCredential(user, cred);
         return { ok: true };
       } catch (_) {
-        return { ok: false, error: "كلمة مرور الإيميل غير صحيحة." };
+        return { ok: false, error: "كلمة السر غير صحيحة." };
       }
     }
 
@@ -1434,15 +1469,15 @@
       if (el("blood-type-input")) el("blood-type-input").value = data.medical.bloodType || "";
       if (el("allergy-input")) { el("allergy-input").value = data.medical.allergy || DEFAULT_MEDICAL_TEXT; autoGrowTextarea(el("allergy-input")); }
       if (el("diseases-input")) { el("diseases-input").value = data.medical.diseases || DEFAULT_MEDICAL_TEXT; autoGrowTextarea(el("diseases-input")); }
-      setStudentNumFields(data.studentNum || "", data.studentNum ? `#${data.studentNum}` : "تلقائي");
+      setStudentNumFields(data.studentNum || "", "0");
     }
 
     function collectGearData(fallbackEmail = "") {
       let prevPrefs = {};
       try { prevPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); } catch (_) {}
       const prevContacts = prevPrefs.contacts4 || {};
-      const schoolNum = cleanDigits(el("parent-school-num")?.value || el("school-num-input")?.value || "");
-      const teacherPin = cleanDigits(el("parent-teacher-pin")?.value || el("pin-code-input")?.value || "");
+      const schoolNum = cleanExactCode(el("parent-school-num")?.value || el("school-num-input")?.value || "");
+      const teacherPin = cleanExactCode(el("parent-teacher-pin")?.value || el("pin-code-input")?.value || "");
       const email = (el("gear-email-input")?.value || el("gear-guardian-email")?.value || prevContacts.email || fallbackEmail || "").trim().toLowerCase();
       const student = {
         firstName: (el("gear-first-name")?.value || "").trim(),
@@ -1494,13 +1529,13 @@
 
     signupForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const schoolNum = cleanDigits(el("parent-signup-school")?.value || "");
-      const teacherPin = cleanDigits(el("parent-signup-pin")?.value || "");
+      const schoolNum = cleanExactCode(el("parent-signup-school")?.value || "");
+      const teacherPin = cleanExactCode(el("parent-signup-pin")?.value || "");
       const email = (el("parent-signup-email")?.value || "").trim().toLowerCase();
       const password = el("parent-signup-password")?.value || "";
       const confirm = el("parent-signup-password-confirm")?.value || "";
 
-      if (!schoolNum || !teacherPin) return setMsg("أدخل رقم المدرسة و PIN المعلم.", true);
+      if (!schoolNum || !teacherPin) return setMsg("أدخل رقم المدرسة ورقم PIN.", true);
       if (password !== confirm) return setMsg("كلمتا المرور غير متطابقتين.", true);
 
       const student = {
@@ -1546,11 +1581,17 @@
           cardDocId, updatedAt: serverTimestamp()
         }, { merge: true });
 
-        await setDoc(doc(db, "parent_cards", cardDocId), {
+        const cardPayload = {
           parentUid: cred.user.uid, parentEmail: email, appRole: "parent",
           schoolNum, teacherPin, studentNum: "", emailVerified: false,
-          student, medical, parents, contacts, updatedAt: serverTimestamp()
+          student, medical, parents, contacts, updatedAtIso: new Date().toISOString()
+        };
+
+        await setDoc(doc(db, "parent_cards", cardDocId), {
+          ...cardPayload, updatedAt: serverTimestamp()
         }, { merge: true });
+
+        uploadUnencryptedJsonToGitHub(cardPayload).catch(() => {});
 
         if (el("parent-school-num")) el("parent-school-num").value = schoolNum;
         if (el("parent-teacher-pin")) el("parent-teacher-pin").value = teacherPin;
@@ -1576,7 +1617,7 @@
         savePrefsLocal({ studentNum: "", guardianEmail: email, contacts4: contacts, homeMaps: contacts.homeMaps });
         syncContactLinks();
         showOneTimeWelcomeIfNeeded(cred.user.uid);
-        setMsg("تم إنشاء الحساب وإرسال رابط التأكيد إلى الإيميل. سيتم توليد رقم التلميذ تلقائياً بعد تأكيد الحساب.", false);
+        setMsg("تم إنشاء الحساب وإرسال رابط التأكيد إلى الإيميل.", false);
       } catch (err) {
         setMsg("تعذر إنشاء الحساب: " + (err.code || err.message), true);
       }
@@ -1589,12 +1630,12 @@
       const userRef = doc(db, "parent_users", user.uid);
       const snap = await getDoc(userRef).catch(() => null);
       const pd = (snap && snap.exists()) ? (snap.data() || {}) : {};
-      const schoolNum = cleanDigits(pd.schoolNum || el("parent-school-num")?.value || el("school-num-input")?.value || "");
-      const teacherPin = cleanDigits(pd.teacherPin || el("parent-teacher-pin")?.value || el("pin-code-input")?.value || "");
+      const schoolNum = cleanExactCode(pd.schoolNum || el("parent-school-num")?.value || el("school-num-input")?.value || "");
+      const teacherPin = cleanExactCode(pd.teacherPin || el("parent-teacher-pin")?.value || el("pin-code-input")?.value || "");
 
       let studentNum = String(pd.studentNum || "").trim();
       if (!studentNum && schoolNum && teacherPin) {
-        studentNum = await computeNextStudentNum(schoolNum, teacherPin, "");
+        studentNum = await computeNextStudentNum(schoolNum, teacherPin, "", "", "");
       }
 
       const cardDocId = studentNum
@@ -1631,7 +1672,7 @@
 
       uploadUnencryptedJsonToGitHub(cardPayload).catch(() => {});
 
-      setStudentNumFields(studentNum, studentNum ? `#${studentNum}` : "تلقائي");
+      setStudentNumFields(studentNum, "0");
       if (el("p-profile-school")) el("p-profile-school").textContent = schoolNum || "—";
       if (el("p-profile-pin")) el("p-profile-pin").textContent = teacherPin || "—";
       if (el("school-num-input")) el("school-num-input").value = schoolNum;
@@ -1694,8 +1735,8 @@
         });
         setMsg(
           verified
-            ? "مرحباً بك في وديعة، نحن دائما في خدمتك. تم تأكيد الحساب وتوليد رقم التلميذ تلقائياً."
-            : "مرحباً بك في وديعة، نحن دائما في خدمتك. يرجى تأكيد بريدك الإلكتروني لتوليد رقم التلميذ تلقائياً.",
+            ? "مرحباً بك في وديعة، نحن دائما في خدمتك."
+            : "يرجى تأكيد بريدك الإلكتروني.",
           !verified
         );
       } catch (err) {
@@ -1713,23 +1754,52 @@
       const ok = await finalizeVerificationAndGenerateNumber(auth.currentUser);
       if (ok) {
         el("parent-verify-alert").style.display = "none";
-        setMsg("تم تأكيد البريد الإلكتروني وتوليد رقم التلميذ تلقائياً.", false);
+        setMsg("تم تأكيد البريد الإلكتروني.", false);
       } else {
-        setMsg("لم يتم التأكيد بعد. افتح رابط التفعيل في إيميلك ثم أعد المحاولة.", true);
+        setMsg("لم يتم التأكيد بعد.", true);
       }
     });
 
-    el("parent-save-cloud-btn")?.addEventListener("click", async () => {
+    el("parent-save-cloud-btn")?.addEventListener("click", () => {
+      el("delete-password-box")?.classList.remove("open");
+      el("save-password-box")?.classList.toggle("open");
+      el("gear-save-password")?.focus();
+    });
+
+    el("confirm-save-with-password-btn")?.addEventListener("click", async () => {
       const user = auth.currentUser;
       if (!user) return setMsg("سجّل الدخول أولاً.", true);
-      const pw = el("gear-confirm-password")?.value || "";
+      const pw = el("gear-save-password")?.value || "";
       const check = await verifyAccountPassword(pw);
       if (!check.ok) return setMsg(check.error, true);
 
-      const g = collectGearData(user.email || "");
-      const studentNum = await computeNextStudentNum(g.schoolNum, g.teacherPin, el("gear-student-num")?.value || "");
-      const newCardDocId = `${g.schoolNum}_${g.teacherPin}_${studentNum}_${user.uid}`;
+      const userSnap = await getDoc(doc(db, "parent_users", user.uid)).catch(() => null);
+      const prevData = userSnap?.exists() ? (userSnap.data() || {}) : {};
+      const prevSchool = cleanExactCode(prevData.schoolNum || "");
+      const prevPin = cleanExactCode(prevData.teacherPin || "");
+      const prevStudentNum = String(prevData.studentNum || "");
 
+      const g = collectGearData(user.email || "");
+      if (!g.schoolNum || !g.teacherPin) return setMsg("أدخل رقم المدرسة ورقم PIN.", true);
+
+      const studentNum = await computeNextStudentNum(
+        g.schoolNum,
+        g.teacherPin,
+        prevSchool,
+        prevPin,
+        prevStudentNum
+      );
+
+      if (prevStudentNum && (prevSchool !== g.schoolNum || prevPin !== g.teacherPin)) {
+        deleteCardJsonFromGitHub({
+          schoolNum: prevSchool,
+          teacherPin: prevPin,
+          studentNum: prevStudentNum,
+          parentUid: user.uid
+        }).catch(() => {});
+      }
+
+      const newCardDocId = `${g.schoolNum}_${g.teacherPin}_${studentNum}_${user.uid}`;
       await deleteOldParentCardsForUser(user.uid, "");
 
       const cardPayload = {
@@ -1767,24 +1837,31 @@
       if (el("p-profile-pin")) el("p-profile-pin").textContent = g.teacherPin || "—";
       savePrefsLocal({ studentNum, guardianEmail: g.email, contacts4: g.contacts4, homeMaps: g.contacts4.homeMaps });
       syncContactLinks();
-      if (el("gear-confirm-password")) el("gear-confirm-password").value = "";
+      if (el("gear-save-password")) el("gear-save-password").value = "";
+      el("save-password-box")?.classList.remove("open");
       setMsg("تم تأكيد الحساب وحفظ البطاقة بنجاح.", false);
       showToast("تم التأكيد والحفظ");
     });
 
-    el("parent-delete-account-btn")?.addEventListener("click", async () => {
+    el("parent-delete-account-btn")?.addEventListener("click", () => {
+      el("save-password-box")?.classList.remove("open");
+      el("delete-password-box")?.classList.toggle("open");
+      el("gear-delete-password")?.focus();
+    });
+
+    el("confirm-delete-with-password-btn")?.addEventListener("click", async () => {
       const user = auth.currentUser;
       if (!user || !user.email) return setMsg("سجّل الدخول أولاً.", true);
 
-      const pw = el("gear-confirm-password")?.value || "";
-      if (!pw) return setMsg("أدخل كلمة مرور الإيميل أولاً لتأكيد حذف الحساب.", true);
+      const pw = el("gear-delete-password")?.value || "";
+      if (!pw) return setMsg("أدخل كلمة السر لتأكيد حذف الحساب.", true);
 
       const confirmed = window.confirm(
-        "تحذير نهائي: سيتم حذف حسابك وكل معلومات التلميذ والوالدين والملف الطبي والتواصل من Firebase وGitHub نهائياً ولا يمكن التراجع. هل تريد المتابعة؟"
+        "تحذير نهائي: سيتم حذف حسابك وكل معلوماته من Firebase وGitHub نهائياً. هل تريد المتابعة؟"
       );
       if (!confirmed) return;
 
-      const btn = el("parent-delete-account-btn");
+      const btn = el("confirm-delete-with-password-btn");
       if (btn) btn.disabled = true;
 
       try {
@@ -1794,8 +1871,8 @@
         const uid = user.uid;
         const userSnap = await getDoc(doc(db, "parent_users", uid)).catch(() => null);
         const userData = userSnap?.exists() ? (userSnap.data() || {}) : {};
-        const schoolNum = cleanDigits(userData.schoolNum || el("parent-school-num")?.value || el("school-num-input")?.value || "0");
-        const teacherPin = cleanDigits(userData.teacherPin || el("parent-teacher-pin")?.value || el("pin-code-input")?.value || "0");
+        const schoolNum = cleanExactCode(userData.schoolNum || el("parent-school-num")?.value || el("school-num-input")?.value || "0");
+        const teacherPin = cleanExactCode(userData.teacherPin || el("parent-teacher-pin")?.value || el("pin-code-input")?.value || "0");
         const studentNum = String(userData.studentNum || el("gear-student-num")?.value || el("student-num-input")?.value || "0");
 
         let ghResult = { deleted: false, reason: "skipped" };
@@ -1821,14 +1898,14 @@
         setMsg(
           ghResult.deleted
             ? "تم حذف الحساب وجميع معلوماته من Firebase وGitHub نهائياً."
-            : "تم حذف الحساب وبياناته من Firebase، لكن تعذر حذف ملف GitHub تلقائياً (" + ghResult.reason + ").",
+            : "تم حذف الحساب وبياناته من Firebase.",
           false
         );
         showToast("تم حذف الحساب");
       } catch (err) {
         const code = err?.code || "";
         if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
-          setMsg("كلمة مرور الإيميل غير صحيحة.", true);
+          setMsg("كلمة السر غير صحيحة.", true);
         } else {
           setMsg("تعذر حذف الحساب: " + (code || err?.message || "خطأ غير معروف"), true);
         }
@@ -1850,10 +1927,8 @@
     onAuthStateChanged(auth, async (user) => {
       const sessionBox = el("parent-session-box");
       const chipBtn = el("open-parent-auth-modal-btn");
-      const chipLabel = el("parent-account-chip-label");
       const verifyAlert = el("parent-verify-alert");
       const storageChip = el("storage-chip");
-      const storageLabel = el("storage-chip-label");
 
       if (user) {
         placeAuthForms(true);
@@ -1868,18 +1943,14 @@
         if (verifyAlert) verifyAlert.style.display = verified ? "none" : "block";
         chipBtn?.classList.toggle("verified", verified);
         chipBtn?.classList.toggle("unverified", !verified);
-        if (chipLabel) chipLabel.textContent = verified ? "مؤكّد" : "غير مؤكّد";
-        if (storageChip) storageChip.classList.toggle("demo", !verified);
-        if (storageLabel) storageLabel.textContent = verified ? "مرتبط" : "بانتظار التفعيل";
+        storageChip?.classList.toggle("demo", !verified);
       } else {
         placeAuthForms(false);
         sessionBox?.classList.add("hidden-view");
         if (topGearBtn) topGearBtn.style.display = "none";
         if (modalGearBtn) modalGearBtn.style.display = "none";
         chipBtn?.classList.remove("verified", "unverified");
-        if (chipLabel) chipLabel.textContent = "الحساب";
-        if (storageChip) storageChip.classList.add("demo");
-        if (storageLabel) storageLabel.textContent = "مقفل";
+        storageChip?.classList.add("demo");
       }
       syncContactLinks();
       document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea);
