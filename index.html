@@ -287,10 +287,11 @@
     .pdf-page-wrap {
       position: relative; width: 100vw; margin: 0; background: #ffffff;
     }
-    .pdf-page-wrap canvas { width: 100%; height: auto; display: block; }
+    .pdf-page-wrap canvas { width: 100%; height: auto; display: block; position: relative; z-index: 1; }
     .pdf-link-overlay {
       position: absolute; cursor: pointer;
       background: transparent; border: none;
+      pointer-events: auto !important; z-index: 5; touch-action: manipulation;
     }
     .fullscreen-back-fab {
       position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px;
@@ -728,10 +729,12 @@
       hotspot.style.top = `${topPct}%`;
       hotspot.style.width = `${Math.max(widthPct, 3)}%`;
       hotspot.style.height = `${Math.max(heightPct, 2)}%`;
-      hotspot.addEventListener("click", (ev) => {
+      const trigger = (ev) => {
         ev.preventDefault();
+        ev.stopPropagation();
         launchAppIconDirect(targetUrl);
-      });
+      };
+      hotspot.addEventListener("click", trigger, { passive: false });
       wrap.appendChild(hotspot);
     }
 
@@ -1358,7 +1361,7 @@
 
         const updatedAt = new Date().toISOString();
         const metaCache = loadMetaCache();
-        if (targetPath !== target.fullPath) delete metaCache[target.fullPath];
+        if (targetPath !== target.fullPath) delete metaCache[targetPath];
         metaCache[targetPath] = {
           name: file.name, size: file.size, schoolNum: target.schoolNum || "",
           pin: target.pin || "", studentNum: target.studentNum || "",
