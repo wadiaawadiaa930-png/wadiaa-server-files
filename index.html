@@ -38,14 +38,16 @@
       font-family: 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif;
       background: radial-gradient(circle at top, #f7faff 0%, var(--bg) 65%, #e4ecf4 100%);
       color: var(--text); -webkit-font-smoothing: antialiased;
+      overflow-x: hidden; max-width: 100%;
     }
 
     .auth-gate-screen {
-      min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 18px;
+      min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px;
     }
     .auth-gate-card {
       width: 100%; max-width: 500px; background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); padding: 22px; box-shadow: 0 20px 46px rgba(11, 45, 77, 0.14);
+      border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 20px 46px rgba(11, 45, 77, 0.14);
+      min-width: 0; max-width: 100%;
     }
     .auth-gate-brand {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -80,11 +82,12 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .app-screen { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 18px; }
+    .app-screen { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 16px; }
     .app-card {
       width: 100%; max-width: 560px; background-color: var(--card);
       border: 1px solid var(--border); border-radius: var(--radius-lg);
-      padding: 20px; box-shadow: 0 18px 42px rgba(11, 45, 77, 0.10);
+      padding: 18px; box-shadow: 0 18px 42px rgba(11, 45, 77, 0.10);
+      min-width: 0; max-width: 100%;
     }
 
     .top-banner {
@@ -97,21 +100,14 @@
     .banner-ar { font-size: 17px; font-weight: 800; color: var(--navy); line-height: 1.2; }
     .banner-sub { font-size: 12px; font-weight: 700; color: #475569; }
 
-    /* الترتيب المطلوب: نقطة الحالة (مزاحة قليلاً لليسار) -> الترس -> الواتساب */
-    .banner-right {
-      display: flex; align-items: center; gap: 14px; flex-shrink: 0;
-    }
+    .banner-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
     .state-led-dot {
       width: 14px; height: 14px; border-radius: 999px;
       background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22);
       margin-left: 8px; flex-shrink: 0; transition: background-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .state-led-dot.verified {
-      background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
-    }
-    .state-led-dot.pending {
-      background: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.24);
-    }
+    .state-led-dot.verified { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22); }
+    .state-led-dot.pending { background: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.24); }
 
     .gear-btn {
       width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
@@ -125,13 +121,13 @@
       padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
       background: #f4f8fc; border: 1px solid var(--border);
     }
-    @media (max-width: 520px) { .school-pin-strip { grid-template-columns: 1fr; } }
+    .school-pin-field { min-width: 0; }
     .school-pin-field label {
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
       font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px;
     }
     .school-pin-field input {
-      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm);
+      width: 100%; min-width: 0; padding: 8px 9px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #f8fbfe; color: var(--text);
       font-family: 'Inter', 'Tajawal', monospace; font-size: 12.5px; font-weight: 700; outline: none;
     }
@@ -143,12 +139,13 @@
       padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
       background: #f8fbfe; border: 1px solid var(--border);
     }
+    .id-field { min-width: 0; }
     .id-field label {
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
       font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px;
     }
     .id-field input {
-      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm);
+      width: 100%; min-width: 0; padding: 8px 9px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
       font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
     }
@@ -156,9 +153,7 @@
       padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
       background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; white-space: nowrap;
     }
-    .name-inline-icons {
-      display: inline-flex; align-items: center; gap: 4px;
-    }
+    .name-inline-icons { display: inline-flex; align-items: center; gap: 4px; }
     .mini-icon-link {
       display: inline-flex; align-items: center; justify-content: center;
       width: 20px; height: 20px; border-radius: 6px; text-decoration: none;
@@ -166,36 +161,35 @@
     }
     .mini-icon-link.disabled { opacity: 0.35; pointer-events: none; }
 
-    /* فصيلة الدم صغيرة على قد خانة ما يُكتب */
     .medical-strip {
       display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start;
       padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
       background: #fff8f8; border: 1px solid #fecaca;
     }
+    .med-field { min-width: 0; }
     .med-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--danger); margin-bottom: 4px; }
     .med-field input, .med-field select, .med-field textarea {
-      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm);
+      width: 100%; min-width: 0; padding: 8px 9px; border-radius: var(--radius-sm);
       border: 1px solid #fca5a5; background: #ffffff; color: var(--text);
       font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
     }
     .blood-compact {
-      width: auto !important; min-width: 64px; max-width: 82px; padding: 7px 6px !important; text-align: center;
+      width: auto !important; min-width: 66px; max-width: 92px; padding: 7px 6px !important; text-align: center;
     }
     .auto-grow-textarea { resize: none; overflow-y: hidden; min-height: 36px; line-height: 1.45; }
-    @media (max-width: 520px) { .medical-strip { grid-template-columns: 1fr; } }
 
     .parents-strip {
       display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
       padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
       background: #f4f8fc; border: 1px solid var(--border);
     }
+    .parent-field { min-width: 0; }
     .parent-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
     .parent-field input {
-      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm);
+      width: 100%; min-width: 0; padding: 8px 9px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
       font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
     }
-    @media (max-width: 520px) { .parents-strip { grid-template-columns: 1fr; } }
 
     .social-contact-strip {
       padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
@@ -203,43 +197,74 @@
     }
     .social-contact-title { font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 8px; display: block; }
     .social-icons-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    @media (max-width: 480px) { .social-icons-grid { grid-template-columns: repeat(2, 1fr); } }
     .social-icon-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
       padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border);
       background: #ffffff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800;
-      text-decoration: none; cursor: pointer;
+      text-decoration: none; cursor: pointer; min-width: 0;
     }
     .social-icon-btn.disabled { opacity: 0.45; pointer-events: none; }
     .social-icon-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
 
-    .auth-modal-backdrop { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(7, 31, 54, 0.58); backdrop-filter: blur(3px); align-items: center; justify-content: center; padding: 16px; }
+    .auth-modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 10000;
+      background: rgba(7, 31, 54, 0.58); backdrop-filter: blur(3px);
+      align-items: center; justify-content: center; padding: 14px;
+    }
     .auth-modal-backdrop.open { display: flex; }
-    .auth-modal-card { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.25); max-height: 92vh; overflow-y: auto; }
+    .auth-modal-card {
+      width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 18px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.25);
+      max-height: 92vh; overflow-y: auto; min-width: 0;
+    }
     .auth-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
     .auth-modal-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--navy); flex: 1; }
-    .auth-close-btn { border: 1px solid var(--border); background: #f4f7fa; color: var(--navy); border-radius: 8px; padding: 6px 11px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .auth-close-btn {
+      border: 1px solid var(--border); background: #f4f7fa; color: var(--navy);
+      border-radius: 8px; padding: 6px 11px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
 
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--border); margin-bottom: 14px; }
-    .tab-btn { padding: 10px 8px; border: none; border-radius: var(--radius-sm); background: transparent; color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
+      border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 10px 8px; border: none; border-radius: var(--radius-sm);
+      background: transparent; color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
     .tab-btn.active { background: var(--navy); color: #ffffff; }
-    .auth-field { margin-bottom: 10px; }
+    .auth-field { margin-bottom: 10px; min-width: 0; }
     .auth-field label { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
-    .auth-field input, .auth-field select, .auth-field textarea { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); font-family: inherit; font-size: 13px; outline: none; background: #fff; }
-    .password-input-wrap { position: relative; display: flex; align-items: center; }
-    .password-input-wrap input { padding-left: 64px; }
-    .toggle-pass-btn { position: absolute; left: 8px; border: 1px solid var(--border); background: #f4f7fa; color: var(--navy); border-radius: 7px; padding: 4px 8px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
-    .auth-submit-btn { width: 100%; padding: 11px; border: none; border-radius: 10px; background: var(--navy); color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .auth-field input, .auth-field select, .auth-field textarea {
+      width: 100%; min-width: 0; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); font-family: inherit; font-size: 13px; outline: none; background: #fff;
+    }
+    .password-input-wrap { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; }
+    .password-input-wrap input { width: 100%; min-width: 0; padding-left: 68px; }
+    .toggle-pass-btn {
+      position: absolute; left: 8px; border: 1px solid var(--border); background: #f4f7fa;
+      color: var(--navy); border-radius: 7px; padding: 4px 8px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .auth-submit-btn {
+      width: 100%; padding: 11px; border: none; border-radius: 10px;
+      background: var(--navy); color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
     .auth-submit-btn.green { background: var(--green); }
-    .auth-delete-btn { width: 100%; padding: 11px; border: 1px solid #991b1b; border-radius: 10px; background: #dc2626; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
-    .auth-logout-btn { margin-top: 10px; width: 100%; padding: 11px; border: none; border-radius: 10px; background: #475569; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+    .auth-delete-btn {
+      width: 100%; padding: 11px; border: 1px solid #991b1b; border-radius: 10px;
+      background: #dc2626; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
+    .auth-logout-btn {
+      margin-top: 10px; width: 100%; padding: 11px; border: none; border-radius: 10px;
+      background: #475569; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    }
 
-    .profile-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    @media (max-width: 520px) { .profile-grid { grid-template-columns: 1fr; } }
+    .profile-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; min-width: 0; }
+    .profile-grid > div, .profile-grid > input { min-width: 0; width: 100%; }
 
     .settings-repo-group {
       background: #ffffff; border: 1px solid var(--border); border-radius: 11px;
-      padding: 10px 11px; margin-bottom: 9px;
+      padding: 10px 11px; margin-bottom: 9px; min-width: 0; max-width: 100%;
     }
     .settings-repo-head {
       font-size: 12px; font-weight: 800; color: var(--navy);
@@ -247,16 +272,43 @@
     }
     .settings-repo-group.danger { background: #fef2f2; border-color: #fca5a5; }
     .settings-repo-group.danger .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
-    .settings-row-inline { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start; }
-    @media (max-width: 520px) { .settings-row-inline { grid-template-columns: 1fr; } }
+    .settings-row-inline { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start; min-width: 0; }
+    .settings-row-inline > div, .settings-row-inline > select, .settings-row-inline > textarea { min-width: 0; }
 
-    .four-contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    @media (max-width: 520px) { .four-contacts-grid { grid-template-columns: 1fr; } }
-    .contact-slot-card { background: #ffffff; border: 1px solid var(--border); border-radius: 11px; padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; }
+    .four-contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+    .contact-slot-card {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 11px;
+      padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    }
     .contact-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .contact-slot-label { font-size: 11.5px; font-weight: 800; color: var(--navy); }
-    .contact-slot-owner-sel { padding: 3px 6px; border-radius: 7px; border: 1px solid var(--border); background: #f4f8fc; color: var(--navy); font-family: inherit; font-size: 11px; font-weight: 800; }
-    .contact-slot-card input { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: #f8fbfe; font-family: 'Inter', 'Tajawal', sans-serif; font-size: 12px; font-weight: 700; }
+    .contact-slot-owner-sel {
+      padding: 3px 6px; border-radius: 7px; border: 1px solid var(--border);
+      background: #f4f8fc; color: var(--navy); font-family: inherit; font-size: 11px; font-weight: 800;
+    }
+    .contact-slot-card input {
+      width: 100%; min-width: 0; padding: 7px 9px; border-radius: 8px;
+      border: 1px solid var(--border); background: #f8fbfe; font-family: 'Inter', 'Tajawal', sans-serif; font-size: 12px; font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      .school-pin-strip,
+      .identity-strip,
+      .parents-strip,
+      .medical-strip,
+      .profile-grid,
+      .four-contacts-grid,
+      .settings-row-inline {
+        grid-template-columns: 1fr !important;
+      }
+      .social-icons-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+      .blood-compact {
+        width: 100% !important;
+        max-width: 110px;
+      }
+    }
 
     .recovery-box {
       margin-top: 12px; padding: 10px 12px; border-radius: 12px;
@@ -360,7 +412,7 @@
             <span class="name-inline-icons">
               <a id="inline-phone-link" class="mini-icon-link disabled" href="#" title="اتصال">📞</a>
               <a id="inline-wa-link" class="mini-icon-link disabled" href="#" target="_blank" rel="noopener noreferrer" title="واتساب">💬</a>
-              <a id="inline-map-link" class="mini-icon-link disabled" href="#" target="_blank" rel="noopener noreferrer" title="الموقع">📍</a>
+              <a id="inline-map-link" class="mini-icon-link disabled" href="#" target="_blank" rel="noopener noreferrer" title="خرائط جوجل">📍</a>
             </span>
           </label>
           <input id="first-name-input" type="text" readonly tabindex="-1" placeholder="الاسم" />
@@ -433,7 +485,7 @@
           </a>
           <a id="home-maps-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-            <span>مكان المنزل</span>
+            <span>خرائط جوجل</span>
           </a>
         </div>
       </section>
@@ -449,7 +501,6 @@
       </div>
 
       <div id="parent-session-box" class="hidden-view">
-        <!-- قفل الدخول الأول للإعدادات بكلمة السر -->
         <div id="gear-unlock-box" class="settings-repo-group">
           <div class="settings-repo-head">تأكيد الدخول إلى الإعدادات</div>
           <div class="auth-field">
@@ -550,47 +601,46 @@
             <div class="four-contacts-grid">
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">الهاتف</span>
+                  <span class="contact-slot-label">رقم هاتف</span>
                   <select id="gear-phone-owner" class="contact-slot-owner-sel">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
                 </div>
-                <input id="gear-phone-input" type="tel" dir="ltr" placeholder="+213..." />
+                <input id="gear-phone-input" type="tel" dir="ltr" placeholder="رقم هاتف" />
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">الواتساب</span>
+                  <span class="contact-slot-label">رقم واتساب</span>
                   <select id="gear-whatsapp-owner" class="contact-slot-owner-sel">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
                 </div>
-                <input id="gear-whatsapp-input" type="text" dir="ltr" placeholder="+213..." />
+                <input id="gear-whatsapp-input" type="text" dir="ltr" placeholder="رقم واتساب" />
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">الإيميل</span>
+                  <span class="contact-slot-label">إيميل</span>
                   <select id="gear-email-owner" class="contact-slot-owner-sel">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
                 </div>
-                <input id="gear-email-input" type="email" dir="ltr" placeholder="name@example.com" />
+                <input id="gear-email-input" type="email" dir="ltr" placeholder="إيميل" />
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">مكان المنزل</span>
+                  <span class="contact-slot-label">خرائط جوجل</span>
                   <select id="gear-maps-owner" class="contact-slot-owner-sel">
                     <option value="father">الأب</option>
                     <option value="mother">الأم</option>
                   </select>
                 </div>
-                <input id="gear-home-maps" type="url" dir="ltr" placeholder="https://maps.google.com/?q=..." />
+                <input id="gear-home-maps" type="url" dir="ltr" placeholder="خرائط جوجل" />
               </div>
             </div>
 
-            <!-- حذف الحساب النهائي مدمج تحت خانة مكان المنزل -->
             <div class="settings-repo-group danger" style="margin-top:10px; margin-bottom:0;">
               <div class="settings-repo-head">حذف الحساب نهائياً ومسح كل معلوماته</div>
               <button id="parent-delete-account-btn" type="button" class="auth-delete-btn">
@@ -627,7 +677,6 @@
           </div>
           <button id="parent-login-submit" class="auth-submit-btn" type="submit">دخول</button>
 
-          <!-- نسيت كلمة المرور واسترجاع الحساب (في تسجيل الدخول فقط) -->
           <div class="recovery-box">
             <button id="toggle-recovery-btn" class="recovery-toggle-btn" type="button">نسيت كلمة المرور / استرجاع حساب الإيميل</button>
             <div id="recovery-fields" class="recovery-fields">
@@ -695,36 +744,78 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">هوية التلميذ والوالدين</div>
             <div class="profile-grid">
-              <input id="signup-first-name" type="text" placeholder="الاسم" />
-              <input id="signup-last-name" type="text" placeholder="اللقب" />
-              <input id="signup-dob" type="date" dir="ltr" />
+              <div>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الاسم</label>
+                <input id="signup-first-name" type="text" placeholder="الاسم" />
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اللقب</label>
+                <input id="signup-last-name" type="text" placeholder="اللقب" />
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label>
+                <input id="signup-dob" type="date" dir="ltr" />
+              </div>
             </div>
             <div class="profile-grid" style="margin-top:6px;">
-              <input id="signup-birth-place" type="text" placeholder="مكان الازدياد" />
-              <input id="signup-father-name" type="text" placeholder="اسم الأب" />
-              <input id="signup-mother-first" type="text" placeholder="اسم الأم" />
+              <div>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">مكان الازدياد</label>
+                <input id="signup-birth-place" type="text" placeholder="مكان الازدياد" />
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اسم الأب</label>
+                <input id="signup-father-name" type="text" placeholder="اسم الأب" />
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اسم الأم</label>
+                <input id="signup-mother-first" type="text" placeholder="اسم الأم" />
+              </div>
             </div>
-            <input id="signup-mother-last" type="text" placeholder="لقب الأم" style="margin-top:6px;" />
+            <div style="margin-top:6px;">
+              <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">لقب الأم</label>
+              <input id="signup-mother-last" type="text" placeholder="لقب الأم" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);" />
+            </div>
           </div>
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">البيانات الطبية والتواصل</div>
             <div class="settings-row-inline" style="margin-bottom:8px;">
-              <select id="signup-blood-type" class="blood-compact" dir="ltr">
-                <option value="">—</option>
-                <option value="O+">O+</option><option value="O-">O-</option>
-                <option value="A+">A+</option><option value="A-">A-</option>
-                <option value="B+">B+</option><option value="B-">B-</option>
-                <option value="AB+">AB+</option><option value="AB-">AB-</option>
-              </select>
-              <textarea id="signup-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea>
-              <textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea>
+              <div>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">فصيلة الدم</label>
+                <select id="signup-blood-type" class="blood-compact" dir="ltr">
+                  <option value="">—</option>
+                  <option value="O+">O+</option><option value="O-">O-</option>
+                  <option value="A+">A+</option><option value="A-">A-</option>
+                  <option value="B+">B+</option><option value="B-">B-</option>
+                  <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الحساسية</label>
+                <textarea id="signup-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea>
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الأمراض</label>
+                <textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea>
+              </div>
             </div>
             <div class="four-contacts-grid">
-              <input id="signup-phone-input" type="tel" dir="ltr" placeholder="الهاتف +213..." />
-              <input id="signup-whatsapp-input" type="text" dir="ltr" placeholder="الواتساب +213..." />
-              <input id="signup-email-input" type="email" dir="ltr" placeholder="إيميل التواصل" />
-              <input id="signup-home-maps" type="url" dir="ltr" placeholder="رابط مكان المنزل" />
+              <div>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم هاتف</label>
+                <input id="signup-phone-input" type="tel" dir="ltr" placeholder="رقم هاتف" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);" />
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم واتساب</label>
+                <input id="signup-whatsapp-input" type="text" dir="ltr" placeholder="رقم واتساب" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);" />
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">إيميل</label>
+                <input id="signup-email-input" type="email" dir="ltr" placeholder="إيميل" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);" />
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">خرائط جوجل</label>
+                <input id="signup-home-maps" type="url" dir="ltr" placeholder="خرائط جوجل" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);" />
+              </div>
             </div>
           </div>
 
@@ -821,7 +912,6 @@
     }
 
     function setLedState(state) {
-      // state: "verified" | "pending" | "unverified"
       [el("main-status-led"), el("gate-status-led")].forEach((dot) => {
         if (!dot) return;
         dot.classList.remove("verified", "pending");
@@ -879,13 +969,12 @@
       setLink("guardian-mail-link", `mailto:${mailRaw}`, Boolean(mailRaw));
       setLink("home-maps-link", mapHref, Boolean(mapHref));
 
-      // الأيقونات المدمجة بجانب الاسم حسب مالك الهاتف/الواتساب/الموقع
       setLink("inline-phone-link", `tel:${cleanPhone}`, Boolean(cleanPhone));
       setLink("inline-wa-link", waHref, Boolean(waHref));
       setLink("inline-map-link", mapHref, Boolean(mapHref));
       if (el("inline-phone-link")) el("inline-phone-link").title = owner === "mother" ? "هاتف الأم" : "هاتف الأب";
       if (el("inline-wa-link")) el("inline-wa-link").title = owner === "mother" ? "واتساب الأم" : "واتساب الأب";
-      if (el("inline-map-link")) el("inline-map-link").title = c.mapsOwner === "mother" ? "موقع الأم" : "موقع الأب";
+      if (el("inline-map-link")) el("inline-map-link").title = c.mapsOwner === "mother" ? "خرائط جوجل - الأم" : "خرائط جوجل - الأب";
 
       const age = calcAgeFromDob(data.student?.dob || "");
       if (el("auto-age-badge")) el("auto-age-badge").textContent = formatAgeLabel(age);
@@ -1049,7 +1138,6 @@
       });
     });
 
-    // استرجاع الإيميل عبر رقم المدرسة + PIN + رقم التلميذ
     el("lookup-email-btn")?.addEventListener("click", async () => {
       const s = cleanExactCode(el("rec-school-num").value);
       const p = cleanExactCode(el("rec-pin-code").value);
@@ -1073,7 +1161,6 @@
       }
     });
 
-    // إرسال رابط تغيير كلمة المرور
     el("send-reset-btn")?.addEventListener("click", async () => {
       const mail = (el("parent-login-email").value || "").trim().toLowerCase();
       if (!mail) return setMsg("أدخل البريد الإلكتروني أولاً.", true);
@@ -1085,7 +1172,6 @@
       }
     });
 
-    // إنشاء حساب + إرسال رابط تأكيد الإيميل
     el("parent-signup-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const schoolNum = cleanExactCode(el("parent-signup-school").value) || "0";
@@ -1167,7 +1253,6 @@
       }
     });
 
-    // فتح الإعدادات بكلمة السر مرة واحدة في الجلسة
     el("gear-unlock-btn")?.addEventListener("click", async () => {
       const user = auth.currentUser;
       if (!user || !user.email) return;
@@ -1185,7 +1270,6 @@
       }
     });
 
-    // تأكيد الإعدادات وحدها (دون الكتابة في Firestore)
     el("parent-save-cloud-btn")?.addEventListener("click", async () => {
       const user = auth.currentUser;
       if (!user) return;
@@ -1236,7 +1320,6 @@
       }
     });
 
-    // حذف الحساب النهائي من Firebase Auth + Firestore + GitHub (مُحقَّق مسبقاً بكلمة السر)
     el("parent-delete-account-btn")?.addEventListener("click", async () => {
       const user = auth.currentUser;
       if (!user || !gearUnlockedForSession) return setMsg("أكّد كلمة السر أولاً.", true);
@@ -1363,7 +1446,6 @@
 
       await hydrateAndEnter(user);
 
-      // فحص تلقائي لتفعيل الحساب بمجرد ضغط المستخدم على رابط الإيميل
       if (!user.emailVerified) {
         verifyPollTimer = setInterval(async () => {
           if (!auth.currentUser) return clearInterval(verifyPollTimer);
