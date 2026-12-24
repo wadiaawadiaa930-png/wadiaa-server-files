@@ -120,7 +120,6 @@
     }
     .gear-btn.active { background: var(--navy); color: #ffffff; }
 
-    /* تجميد كامل لخانات العرض في البطاقة الرئيسية */
     .app-card input[readonly],
     .app-card textarea[readonly] {
       pointer-events: none;
@@ -1044,6 +1043,15 @@
       return String(v || "0").trim().replace(/[^A-Za-z0-9_-]/g, "_") || "0";
     }
 
+    function parseStudentNumberInt(v) {
+      const n = parseInt(String(v || "").trim(), 10);
+      return Number.isFinite(n) && n >= 1 ? n : 0;
+    }
+
+    function formatStudentNumber(n) {
+      return String(Math.max(1, Number(n) || 1)).padStart(4, "0");
+    }
+
     function normalizeOwner(owner) {
       return owner === "mother" ? "mother" : "father";
     }
@@ -1157,23 +1165,82 @@
     }
     startLiveDayTicker();
 
+    /**
+     * يخصّص رقم تلميذ مستقل لكل (schoolNum, teacherPin).
+     * الأولوية لأصغر رقم محجوز في reserved_student_numbers لنفس المدرسة والـ PIN،
+     * وإلا يرفع العدّاد counters/student_seq_<school>_<pin> بمقدار 1.
+     */
     async function allocateSequentialStudentNum(schoolNum, teacherPin) {
-      const sKey = sanitizeCounterPart(schoolNum);
-      const pKey = sanitizeCounterPart(teacherPin);
+      const cleanSchool = cleanExactCode(schoolNum) || "0";
+      const cleanPin = cleanExactCode(teacherPin) || "0";
+      const sKey = sanitizeCounterPart(cleanSchool);
+      const pKey = sanitizeCounterPart(cleanPin);
+
+      const reservedSnap = await getDocs(
+        query(
+          collection(db, "reserved_student_numbers"),
+          where("schoolNum", "==", cleanSchool),
+          where("teacherPin", "==", cleanPin)
+        )
+      ).catch(() => null);
+
+      let smallestReservedDoc = null;
+      if (reservedSnap && !reservedSnap.empty) {
+        const sorted = [...reservedSnap.docs].sort(
+          (a, b) => parseStudentNumberInt(a.data()?.studentNumber) - parseStudentNumberInt(b.data()?.studentNumber)
+        );
+        smallestReservedDoc = sorted.find((d) => parseStudentNumberInt(d.data()?.studentNumber) >= 1) || null;
+      }
+
       const counterRef = doc(db, "counters", `student_seq_${sKey}_${pKey}`);
-      const nextSeq = await runTransaction(db, async (tx) => {
-        const snap = await tx.get(counterRef);
-        const current = snap.exists() ? Number(snap.data()?.lastSeq || 0) : 0;
-        const next = current + 1;
+
+      const allocatedInt = await runTransaction(db, async (tx) => {
+        if (smallestReservedDoc) {
+          const slotRef = doc(db, "reserved_student_numbers", smallestReservedDoc.id);
+          const slotSnap = await tx.get(slotRef);
+          if (slotSnap.exists()) {
+            const slotNum = parseStudentNumberInt(slotSnap.data()?.studentNumber);
+            if (slotNum >= 1) {
+              tx.delete(slotRef);
+              return slotNum;
+            }
+          }
+        }
+
+        const counterSnap = await tx.get(counterRef);
+        const currentLast = counterSnap.exists()
+          ? Number(counterSnap.data()?.lastNumber ?? counterSnap.data()?.lastSeq ?? 0)
+          : 0;
+        const nextNum = (Number.isFinite(currentLast) && currentLast >= 0 ? currentLast : 0) + 1;
+
         tx.set(counterRef, {
-          schoolNum: cleanExactCode(schoolNum),
-          teacherPin: cleanExactCode(teacherPin),
-          lastSeq: next,
+          schoolNum: cleanSchool,
+          teacherPin: cleanPin,
+          lastNumber: nextNum,
+          lastSeq: nextNum,
           updatedAt: serverTimestamp()
         }, { merge: true });
-        return next;
+
+        return nextNum;
       });
-      return String(nextSeq).padStart(4, "0");
+
+      return formatStudentNumber(allocatedInt);
+    }
+
+    async function reserveStudentNumberOnDelete({ uid, schoolNum, teacherPin, studentNum }) {
+      const cleanSchool = cleanExactCode(schoolNum) || "0";
+      const cleanPin = cleanExactCode(teacherPin) || "0";
+      const numInt = parseStudentNumberInt(studentNum);
+      if (numInt < 1) return;
+
+      const slotId = `${sanitizeCounterPart(cleanSchool)}_${sanitizeCounterPart(cleanPin)}_${numInt}`;
+      await setDoc(doc(db, "reserved_student_numbers", slotId), {
+        schoolNum: cleanSchool,
+        teacherPin: cleanPin,
+        studentNumber: numInt,
+        releasedByUid: uid,
+        createdAt: serverTimestamp()
+      }).catch(() => {});
     }
 
     function buildStudentLookupUrl(data) {
@@ -1188,6 +1255,10 @@
       const canvas = el("student-qr-canvas");
       const textEl = el("student-qr-link-text");
       const openBtn = el("open-student-qr-link-btn");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
       if (!data.studentNum) {
         currentStudentQrUrl = "";
         if (textEl) textEl.textContent = "بانتظار توليد رقم التلميذ بعد التفعيل...";
@@ -1434,6 +1505,7 @@
           schoolNum,
           teacherPin,
           studentNum: "",
+          studentNumber: 0,
           emailVerified: false,
           student: {
             firstName: el("signup-first-name").value.trim(),
@@ -1464,9 +1536,9 @@
           updatedAtIso: new Date().toISOString()
         };
 
-        const cardDocId = `${schoolNum}_${teacherPin}_pending_${cred.user.uid}`;
+        const cardDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_pending_${cred.user.uid}`;
         await setDoc(doc(db, "parent_users", cred.user.uid), {
-          uid: cred.user.uid, email, appRole: "parent", schoolNum, teacherPin, studentNum: "",
+          uid: cred.user.uid, email, appRole: "parent", schoolNum, teacherPin, studentNum: "", studentNumber: 0,
           emailVerified: false, cardDocId, updatedAt: serverTimestamp()
         }, { merge: true });
         await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
@@ -1516,14 +1588,29 @@
       if (!user) return;
       const schoolNum = cleanExactCode(el("parent-school-num").value) || "0";
       const teacherPin = cleanExactCode(el("parent-teacher-pin").value) || "0";
-      let studentNum = cleanExactCode(el("gear-student-num").value);
       const email = (el("gear-guardian-email").value || user.email || "").trim().toLowerCase();
 
       try {
-        if (!studentNum) {
+        const userSnap = await getDoc(doc(db, "parent_users", user.uid)).catch(() => null);
+        const prevUserData = userSnap?.exists() ? (userSnap.data() || {}) : {};
+        const prevSchool = cleanExactCode(prevUserData.schoolNum || "0") || "0";
+        const prevPin = cleanExactCode(prevUserData.teacherPin || "0") || "0";
+        let studentNum = cleanExactCode(el("gear-student-num").value);
+
+        if (studentNum && (prevSchool !== schoolNum || prevPin !== teacherPin)) {
+          await reserveStudentNumberOnDelete({
+            uid: user.uid,
+            schoolNum: prevSchool,
+            teacherPin: prevPin,
+            studentNum
+          });
           studentNum = await allocateSequentialStudentNum(schoolNum, teacherPin);
-          el("gear-student-num").value = studentNum;
+        } else if (!studentNum) {
+          studentNum = await allocateSequentialStudentNum(schoolNum, teacherPin);
         }
+
+        const studentNumberInt = parseStudentNumberInt(studentNum) || 1;
+        el("gear-student-num").value = studentNum;
 
         const cardPayload = {
           parentUid: user.uid,
@@ -1532,6 +1619,7 @@
           schoolNum,
           teacherPin,
           studentNum,
+          studentNumber: studentNumberInt,
           emailVerified: true,
           student: {
             firstName: el("gear-first-name").value.trim(),
@@ -1562,9 +1650,18 @@
           updatedAtIso: new Date().toISOString()
         };
 
-        const cardDocId = `${schoolNum}_${teacherPin}_${studentNum}_${user.uid}`;
+        const cardDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${studentNumberInt}_${user.uid}`;
+        const oldCardsSnap = await getDocs(query(collection(db, "parent_cards"), where("parentUid", "==", user.uid))).catch(() => null);
+        if (oldCardsSnap) {
+          await Promise.allSettled(
+            oldCardsSnap.docs
+              .filter((d) => d.id !== cardDocId)
+              .map((d) => deleteDoc(doc(db, "parent_cards", d.id)))
+          );
+        }
+
         await setDoc(doc(db, "parent_users", user.uid), {
-          uid: user.uid, email, appRole: "parent", schoolNum, teacherPin, studentNum,
+          uid: user.uid, email, appRole: "parent", schoolNum, teacherPin, studentNum, studentNumber: studentNumberInt,
           emailVerified: true, cardDocId, updatedAt: serverTimestamp()
         }, { merge: true });
         await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
@@ -1581,7 +1678,7 @@
     el("parent-delete-account-btn")?.addEventListener("click", async () => {
       const user = auth.currentUser;
       if (!user || !gearUnlockedForSession) return setMsg("أكّد كلمة السر أولاً.", true);
-      if (!window.confirm("سيتم حذف الحساب وملفاته من Firebase نهائياً. هل تريد المتابعة؟")) return;
+      if (!window.confirm("سيتم حذف الحساب وملفاته من Firebase نهائياً وحجز رقم التلميذ للحساب التالي. هل تريد المتابعة؟")) return;
 
       const uid = user.uid;
       const schoolNum = cleanExactCode(el("parent-school-num").value || el("school-num-input").value || "0");
@@ -1589,6 +1686,7 @@
       const studentNum = cleanExactCode(el("gear-student-num").value || el("student-num-input").value || "");
 
       try {
+        await reserveStudentNumberOnDelete({ uid, schoolNum, teacherPin, studentNum });
         await deleteGitHubJson({ schoolNum, teacherPin, studentNum, parentUid: uid }).catch(() => {});
         const snap = await getDocs(query(collection(db, "parent_cards"), where("parentUid", "==", uid))).catch(() => null);
         if (snap) await Promise.allSettled(snap.docs.map((d) => deleteDoc(doc(db, "parent_cards", d.id))));
@@ -1596,7 +1694,7 @@
         await deleteUser(user);
         gearUnlockedForSession = false;
         closeSettingsModal();
-        showToast("تم حذف الحساب");
+        showToast("تم حذف الحساب وحجز رقمه");
       } catch (err) {
         setMsg("تعذر الحذف: " + (err.code || err.message), true);
       }
@@ -1655,8 +1753,12 @@
       if (!studentNum) {
         studentNum = await allocateSequentialStudentNum(schoolNum, teacherPin).catch(() => "");
       }
+      const studentNumberInt = parseStudentNumberInt(studentNum);
 
-      const cardDocId = `${schoolNum}_${teacherPin}_${studentNum || "pending"}_${user.uid}`;
+      const cardDocId = studentNumberInt >= 1
+        ? `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${studentNumberInt}_${user.uid}`
+        : `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_pending_${user.uid}`;
+
       const mergedCard = {
         ...card,
         parentUid: user.uid,
@@ -1665,6 +1767,7 @@
         schoolNum,
         teacherPin,
         studentNum,
+        studentNumber: studentNumberInt,
         emailVerified: true,
         student: card.student || {},
         parents: card.parents || {},
@@ -1673,8 +1776,16 @@
         updatedAtIso: new Date().toISOString()
       };
 
+      if (cardsSnap) {
+        await Promise.allSettled(
+          cardsSnap.docs
+            .filter((d) => d.id !== cardDocId)
+            .map((d) => deleteDoc(doc(db, "parent_cards", d.id)))
+        );
+      }
+
       await setDoc(doc(db, "parent_users", user.uid), {
-        uid: user.uid, email: user.email || "", appRole: "parent", schoolNum, teacherPin, studentNum,
+        uid: user.uid, email: user.email || "", appRole: "parent", schoolNum, teacherPin, studentNum, studentNumber: studentNumberInt,
         emailVerified: true, cardDocId, updatedAt: serverTimestamp()
       }, { merge: true }).catch(() => {});
       await setDoc(doc(db, "parent_cards", cardDocId), { ...mergedCard, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
