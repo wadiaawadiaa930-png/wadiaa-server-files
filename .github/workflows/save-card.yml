@@ -1,0 +1,80 @@
+name: Save Parent Card JSON
+
+on:
+  repository_dispatch:
+    types: [save_parent_card]
+  workflow_dispatch:
+    inputs:
+      school_num:
+        description: "رقم المدرسة (School Num)"
+        required: true
+        default: "1"
+      teacher_pin:
+        description: "رقم البين (Teacher PIN)"
+        required: true
+        default: "1"
+
+permissions:
+  contents: write
+
+jobs:
+  save-card:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Write card JSON file
+        run: |
+          mkdir -p pdfs
+
+          RAW_SCHOOL="${{ github.event.client_payload.schoolNum || inputs.school_num }}"
+          RAW_PIN="${{ github.event.client_payload.teacherPin || inputs.teacher_pin }}"
+          RAW_STUDENT="${{ github.event.client_payload.studentNum || '' }}"
+
+          SAFE_SCHOOL=$(printf '%s' "$RAW_SCHOOL" | tr -cd '0-9A-Za-z_-')
+          SAFE_PIN=$(printf '%s' "$RAW_PIN" | tr -cd '0-9A-Za-z_-')
+          [ -n "$SAFE_SCHOOL" ] || SAFE_SCHOOL="0"
+          [ -n "$SAFE_PIN" ] || SAFE_PIN="0"
+
+          SAFE_STUDENT=$(printf '%s' "$RAW_STUDENT" | tr -cd '0-9')
+          if [ -n "$SAFE_STUDENT" ]; then
+            NEXT_STUDENT=$((10#$SAFE_STUDENT))
+          else
+            MAX_NUM=0
+            for f in pdfs/card_${SAFE_SCHOOL}_${SAFE_PIN}_*.json; do
+              [ -e "$f" ] || continue
+              base=$(basename "$f" .json)
+              num=${base##*_}
+              num=$(printf '%s' "$num" | tr -cd '0-9')
+              if [ -n "$num" ]; then
+                val=$((10#$num))
+                if [ "$val" -gt "$MAX_NUM" ]; then
+                  MAX_NUM="$val"
+                fi
+              fi
+            done
+            NEXT_STUDENT=$((MAX_NUM + 1))
+          fi
+
+          FILE_NAME="card_${SAFE_SCHOOL}_${SAFE_PIN}_${NEXT_STUDENT}.json"
+          SAFE_NAME=$(basename "$FILE_NAME")
+
+          PAYLOAD="${{ github.event.client_payload.payload_json || '' }}"
+          if [ -z "$PAYLOAD" ]; then
+            PAYLOAD="{\"schoolNum\":\"${SAFE_SCHOOL}\",\"teacherPin\":\"${SAFE_PIN}\",\"studentNum\":\"${NEXT_STUDENT}\"}"
+          fi
+
+          printf '%s\n' "$PAYLOAD" > "pdfs/$SAFE_NAME"
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pdfs/
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore: save card JSON for ${SAFE_SCHOOL}_${SAFE_PIN}_${NEXT_STUDENT}"
+            git push
+          fi
