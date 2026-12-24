@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>وديعة | WADIAA — خادم رفع وإدارة الملفات الموقّع</title>
+  <title>وديعة | WADIAA — حساب ولي الأمر</title>
 
   <meta name="theme-color" content="#0c3559" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -15,13 +15,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
   <style>
     :root {
       --navy: #0b2d4d;
       --navy-2: #12416b;
       --teal: #0b8a74;
+      --green: #15803d;
       --amber: #e39e2b;
       --bg: #eef3f8;
       --card: #ffffff;
@@ -43,6 +43,20 @@
       color: var(--text); -webkit-font-smoothing: antialiased;
     }
 
+    .auth-gate-screen {
+      min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 18px;
+    }
+    .auth-gate-card {
+      width: 100%; max-width: 500px; background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 22px; box-shadow: 0 20px 46px rgba(11, 45, 77, 0.14);
+    }
+    .auth-gate-brand {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 16px; background: #f5f7fa; border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .auth-gate-brand strong { font-size: 18px; color: var(--navy); display: block; }
+    .auth-gate-brand span { font-size: 12px; color: var(--muted); font-weight: 700; }
+
     .toast {
       position: fixed; top: 18px; left: 50%;
       transform: translateX(-50%) translateY(-16px); z-index: 20000;
@@ -53,31 +67,32 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .app-screen { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 18px; }
+    .app-screen { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 18px; }
     .app-card {
-      width: 100%; max-width: 500px; background-color: var(--card);
+      width: 100%; max-width: 560px; background-color: var(--card);
       border: 1px solid var(--border); border-radius: var(--radius-lg);
-      padding: 22px 20px 20px; box-shadow: 0 18px 42px rgba(11, 45, 77, 0.10);
+      padding: 20px; box-shadow: 0 18px 42px rgba(11, 45, 77, 0.10);
     }
 
-    .brand-header {
-      display: flex; align-items: center; gap: 12px;
-      padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    .top-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #f5f7fa; border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 14px; margin-bottom: 14px; position: relative;
     }
-    .brand-meta { flex: 1; min-width: 0; }
-    .emblem {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(145deg, var(--navy), var(--navy-2));
-      border: 1.5px solid var(--amber); display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; box-shadow: 0 4px 10px rgba(11, 45, 77, 0.14);
+    .top-banner::after {
+      content: ""; position: absolute; left: 10px; right: 10px; bottom: -7px;
+      height: 1px; background: #cbd5e1;
     }
-    .brand-title { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--navy); line-height: 1.25; }
-    .brand-sub { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .banner-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .banner-en { font-family: 'Inter', sans-serif; font-size: 17px; font-weight: 800; color: var(--navy); letter-spacing: 0.4px; line-height: 1.1; }
+    .banner-ar { font-size: 17px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .banner-sub { font-size: 12px; font-weight: 700; color: #475569; }
+    .banner-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .status-chip {
-      padding: 7px 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: #f4f7fa; color: var(--navy); font-family: inherit;
-      font-size: 11.5px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+      padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #ffffff; color: var(--navy); font-family: inherit;
+      font-size: 11.5px; font-weight: 800; white-space: nowrap;
       display: inline-flex; align-items: center; gap: 6px;
     }
     .status-led {
@@ -87,1302 +102,1595 @@
     .status-chip.demo { background: #fef3c7; border-color: #d97706; color: #92400e; }
     .status-chip.demo .status-led { background-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22); }
 
-    .auth-box {
-      padding: 12px; border-radius: var(--radius-md);
-      background: #f8fbfe; border: 1px solid var(--border); margin-bottom: 14px;
-    }
-    .auth-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-    .badge { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 8px; }
-    .badge.locked { background: #fee2e2; color: #991b1b; }
-    .badge.unlocked { background: #dcfce7; color: #166534; }
-    .auth-row { display: flex; gap: 8px; margin-bottom: 8px; }
-    .auth-input-wrap { position: relative; flex: 1; }
-    .auth-input {
-      width: 100%; padding: 9px 11px; padding-left: 56px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #ffffff; font-family: inherit; font-size: 13px; outline: none;
-    }
-    .auth-toggle-pw {
-      position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
-      border: none; background: transparent; color: var(--navy); font-family: inherit;
-      font-size: 11.5px; font-weight: 800; cursor: pointer;
-    }
-    .auth-btn {
-      padding: 9px 13px; border: none; border-radius: var(--radius-sm);
-      background: var(--navy); color: #ffffff; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
-      white-space: nowrap;
-    }
-    .auth-btn.teal { background: var(--teal); }
-    .auth-btn.danger { background: var(--danger); }
-    .auth-btn.ghost-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fca5a5; }
-    .auth-actions-sub { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 8px; flex-wrap: wrap; }
-    .link-btn {
-      border: none; background: transparent; color: var(--navy-2); font-family: inherit;
-      font-size: 11.5px; font-weight: 800; cursor: pointer; padding: 0; text-decoration: underline;
-    }
-    .auth-msg {
-      margin-top: 8px; padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; text-align: center; display: none;
-    }
-    .auth-msg.ok { display: block; background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; }
-    .auth-msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-
-    .tab-bar {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      padding: 5px; border-radius: var(--radius-md);
-      background-color: var(--bg); border: 1px solid var(--border); margin-bottom: 14px;
-    }
-    .tab-btn {
-      padding: 11px 12px; border: none; border-radius: var(--radius-sm);
-      background-color: transparent; color: var(--navy); font-family: inherit;
-      font-size: 14px; font-weight: 800; cursor: pointer;
-      transition: background-color 0.18s ease, color 0.18s ease;
-    }
-    .tab-btn.active {
-      background-color: var(--navy); color: #ffffff;
-      box-shadow: 0 4px 10px rgba(11, 45, 77, 0.16);
-    }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .dropzone {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      width: 100%; min-height: 165px; padding: 18px 16px; border-radius: 18px;
-      border: 2px dashed var(--teal); background-color: #f7fbfa; color: var(--navy);
-      text-align: center; cursor: pointer; transition: background-color 0.18s ease, border-color 0.18s ease;
-      margin-bottom: 12px;
-    }
-    .dropzone.dragover { background-color: #e6f5f1; border-color: var(--navy); }
-    .dropzone-title { margin: 8px 0 4px; font-size: 14.5px; font-weight: 800; color: var(--navy); }
-    .dropzone-meta { font-size: 12px; color: var(--muted); font-weight: 700; }
-    #file-input { display: none; }
-
-    .primary-btn {
-      width: 100%; padding: 12px 14px; border: none; border-radius: var(--radius-md);
-      background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #ffffff;
-      font-family: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 6px 14px rgba(11, 45, 77, 0.18);
-    }
-    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
-
-    .meta-box {
-      margin-top: 12px; padding: 12px; border-radius: var(--radius-md);
-      background: #f4f8fc; border: 1.5px solid var(--border);
-    }
-    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .meta-field.full { grid-column: 1 / -1; }
-    .meta-field label {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 5px;
-    }
-    .student-row { display: flex; gap: 8px; align-items: center; }
-    .meta-field input {
-      width: 100%; padding: 9px 11px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #ffffff; color: var(--text);
-      font-family: 'Inter', 'Tajawal', sans-serif; font-size: 13.5px; font-weight: 700; outline: none;
-    }
-    .meta-field input:focus { border-color: var(--teal); }
-    .seq-toggle-btn {
-      padding: 9px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-      background: #ffffff; color: var(--navy); font-family: inherit; font-size: 11.5px;
-      font-weight: 800; cursor: pointer; white-space: nowrap;
-    }
-    .seq-toggle-btn.locked { background: #fef3c7; border-color: #d97706; color: #92400e; }
-
-    .progress-wrap { margin-top: 12px; display: none; }
-    .progress-bar { width: 100%; height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; border: 1px solid var(--border); }
-    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--amber)); transition: width 0.15s ease; }
-
-    .feedback {
-      margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-sm);
-      font-size: 12.5px; font-weight: 800; text-align: center; display: none;
-    }
-    .feedback.ok { display: block; background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; }
-    .feedback.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-
-    .result-card {
-      margin-top: 14px; padding: 14px; border-radius: var(--radius-md);
-      background: #f8fbfe; border: 1px solid var(--border); display: none;
-    }
-    .result-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-    .qr-box {
-      width: 82px; height: 82px; border-radius: 10px; background: #ffffff;
-      border: 1px solid var(--border); padding: 4px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .result-badges { font-size: 11.5px; color: var(--muted); font-weight: 800; margin-bottom: 6px; }
-    .result-url, .cipher-box {
-      width: 100%; padding: 8px 10px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #ffffff; color: var(--navy);
-      font-size: 11px; font-weight: 700; direction: ltr; text-align: left;
-    }
-    .cipher-row { display: flex; gap: 6px; margin-top: 8px; margin-bottom: 8px; }
-    .action-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
-    .sec-btn {
-      padding: 9px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-      background: #ffffff; color: var(--navy); font-family: inherit; font-size: 12px;
-      font-weight: 800; cursor: pointer; text-decoration: none; text-align: center;
-    }
-    .sec-btn.teal { background: var(--teal); color: #ffffff; border-color: var(--teal); }
-    .sec-btn.navy { background: var(--navy); color: #ffffff; border-color: var(--navy); }
-    .sec-btn.danger { background: #fef2f2; color: var(--danger); border-color: #fca5a5; }
-
-    .manage-toolbar { display: flex; gap: 8px; margin-bottom: 8px; }
-    .refresh-btn {
-      padding: 10px 13px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-      background: #f4f7fa; color: var(--navy); font-family: inherit; font-size: 12.5px;
-      font-weight: 800; cursor: pointer; white-space: nowrap;
-    }
-    .filter-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      margin-bottom: 12px; padding: 10px; border-radius: var(--radius-md);
+    .school-pin-strip {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
       background: #f4f8fc; border: 1px solid var(--border);
     }
-    .filter-field.full { grid-column: 1 / -1; }
-    .filter-field label {
-      display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px;
+    @media (max-width: 520px) { .school-pin-strip { grid-template-columns: 1fr; } }
+    .school-pin-field label {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px;
     }
-    .filter-field input {
-      width: 100%; padding: 8px 10px; border-radius: var(--radius-sm);
+    .school-pin-field input {
+      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
-      font-family: 'Inter', 'Tajawal', sans-serif; font-size: 13px; font-weight: 700; outline: none;
+      font-family: 'Inter', 'Tajawal', monospace; font-size: 12.5px; font-weight: 700; outline: none;
     }
-    .filter-field input:focus { border-color: var(--teal); }
-
-    .file-list { display: flex; flex-direction: column; gap: 9px; max-height: 360px; overflow-y: auto; }
-    .file-item {
-      padding: 12px; border-radius: var(--radius-md); background: #f8fbfe;
-      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px;
+    .school-pin-field input[readonly] {
+      background: #e8f5f2; border-color: #6ee7b7; color: #065f46; cursor: not-allowed;
     }
-    .file-name { font-size: 13.5px; font-weight: 800; color: var(--navy); word-break: break-word; }
-    .file-meta { font-size: 11.5px; color: var(--muted); font-weight: 700; }
-    .file-btns { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
-    .empty-state {
-      padding: 28px 14px; text-align: center; color: var(--muted);
-      font-size: 13px; font-weight: 700; border: 1px dashed var(--border); border-radius: var(--radius-md);
+    .auto-pill {
+      padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; white-space: nowrap;
     }
 
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; z-index: 10000;
-      background: rgba(7, 31, 54, 0.58); backdrop-filter: blur(3px);
-      align-items: center; justify-content: center; padding: 16px;
+    .section-divider { height: 1px; background: #cbd5e1; margin: 0 0 12px; border: 0; }
+
+    .identity-strip {
+      display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 8px;
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #f8fbfe; border: 1px solid var(--border);
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%; max-width: 370px; background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.25);
+    .id-field label {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px;
     }
-    .modal-title { margin: 0 0 8px; font-size: 16px; font-weight: 800; color: var(--navy); }
-    .modal-desc { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.5; word-break: break-word; }
-    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .confirm-del-btn {
-      padding: 10px; border: none; border-radius: var(--radius-sm);
-      background: var(--danger); color: #ffffff; font-family: inherit;
-      font-size: 13.5px; font-weight: 800; cursor: pointer;
+    .id-field input {
+      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff; color: var(--text);
+      font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
+    }
+    .age-pill {
+      padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; white-space: nowrap;
+    }
+    @media (max-width: 460px) {
+      .identity-strip { grid-template-columns: 1fr 1fr; }
+      .identity-strip .id-field:last-child { grid-column: 1 / -1; }
     }
 
-    /* عارض ملء الشاشة بدون شريط علوي أو أزرار */
-    #wadiaa-fullscreen-viewer {
-      display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh;
-      z-index: 30000; background: #111827; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    .medical-strip {
+      display: grid; grid-template-columns: 112px 1fr 1fr; gap: 8px; align-items: start;
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #fff8f8; border: 1px solid #fecaca;
     }
-    .pdf-page-wrap {
-      position: relative; width: 100vw; margin: 0; background: #ffffff;
+    .med-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--danger); margin-bottom: 4px; }
+    .med-field input, .med-field select, .med-field textarea {
+      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm);
+      border: 1px solid #fca5a5; background: #ffffff; color: var(--text);
+      font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
     }
-    .pdf-page-wrap canvas { width: 100%; height: auto; display: block; position: relative; z-index: 1; }
-    .pdf-link-overlay {
-      position: absolute; cursor: pointer;
-      background: transparent; border: none;
-      pointer-events: auto !important; z-index: 5; touch-action: manipulation;
+    .auto-grow-textarea {
+      resize: none; overflow-y: hidden; min-height: 36px; line-height: 1.45;
     }
-    .fullscreen-back-fab {
-      position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px;
-      z-index: 30010; width: 38px; height: 38px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.25); background: rgba(11, 45, 77, 0.55);
-      color: #ffffff; font-size: 18px; font-weight: 800; cursor: pointer;
-      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+    @media (max-width: 520px) { .medical-strip { grid-template-columns: 1fr; } }
+
+    .parents-strip {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #f4f8fc; border: 1px solid var(--border);
+    }
+    .parent-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+    .parent-field input {
+      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff; color: var(--text);
+      font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
+    }
+    @media (max-width: 520px) { .parents-strip { grid-template-columns: 1fr; } }
+
+    .social-contact-strip {
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #f8fbfe; border: 1px solid var(--border);
+    }
+    .social-contact-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .social-contact-title { font-size: 12px; font-weight: 800; color: var(--navy); }
+    .social-icons-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; }
+    .social-icon-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: #ffffff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800;
+      text-decoration: none; cursor: pointer;
+    }
+    .social-icon-btn.disabled { opacity: 0.45; pointer-events: none; }
+    .social-icon-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+
+    .account-chip-btn {
+      padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: #f4f7fa; color: var(--navy); font-family: inherit;
+      font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .account-led { width: 9px; height: 9px; border-radius: 999px; background-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.20); flex-shrink: 0; }
+    .account-chip-btn.verified { background: #e8f5f2; border-color: #16a34a; color: #15803d; }
+    .account-chip-btn.verified .account-led { background-color: #16a34a; }
+    .account-chip-btn.unverified { background: #fef3c7; border-color: #d97706; color: #92400e; }
+    .account-chip-btn.unverified .account-led { background-color: #d97706; }
+
+    .gear-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+      background: #f4f7fa; color: var(--navy); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0; flex-shrink: 0;
+    }
+    .gear-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .auth-modal-backdrop { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(7, 31, 54, 0.58); backdrop-filter: blur(3px); align-items: center; justify-content: center; padding: 16px; }
+    .auth-modal-backdrop.open { display: flex; }
+    .auth-modal-card { width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.25); max-height: 92vh; overflow-y: auto; }
+    .auth-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .auth-modal-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--navy); flex: 1; }
+    .auth-close-btn { border: 1px solid var(--border); background: #f4f7fa; color: var(--navy); border-radius: 8px; padding: 6px 11px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--border); margin-bottom: 14px; }
+    .tab-btn { padding: 10px 8px; border: none; border-radius: var(--radius-sm); background: transparent; color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .tab-btn.active { background: var(--navy); color: #ffffff; }
+    .auth-field { margin-bottom: 10px; }
+    .auth-field label { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+    .pw-label-sync { display: block; font-family: 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif; font-size: 12px; font-weight: 800; color: var(--navy); line-height: 1.4; }
+    .auth-field input, .auth-field select, .auth-field textarea { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); font-family: inherit; font-size: 13px; outline: none; background: #fff; }
+    .auth-field input[readonly] { background: #e8f5f2; border-color: #6ee7b7; color: #065f46; font-weight: 800; }
+    .password-input-wrap { position: relative; display: flex; align-items: center; }
+    .password-input-wrap input { padding-left: 64px; }
+    .toggle-pass-btn { position: absolute; left: 8px; border: 1px solid var(--border); background: #f4f7fa; color: var(--navy); border-radius: 7px; padding: 4px 8px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .auth-submit-btn { width: 100%; padding: 11px; border: none; border-radius: 10px; background: var(--navy); color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .auth-submit-btn.green { background: var(--green); box-shadow: 0 6px 14px rgba(21, 128, 61, 0.22); }
+    .auth-session-box { padding: 14px; border-radius: 14px; background: #e8f5f2; border: 1.5px solid var(--teal); margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--navy); }
+    .profile-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    @media (max-width: 520px) { .profile-grid { grid-template-columns: 1fr; } }
+    .profile-item { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+    .profile-item.full-width { grid-column: 1 / -1; }
+    .profile-label { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .profile-value { font-size: 13.5px; font-weight: 800; color: var(--navy); }
+
+    .gear-settings-panel { display: none; margin-top: 10px; padding: 12px; border-radius: 12px; background: #f8fbfe; border: 1.5px solid var(--border); }
+    .gear-settings-panel.open { display: block; }
+
+    .settings-repo-group {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      margin-bottom: 9px;
+    }
+    .settings-repo-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .settings-repo-tag {
+      font-family: 'Inter', monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .settings-repo-group.danger {
+      background: #fff8f8;
+      border-color: #fecaca;
+    }
+    .settings-repo-group.danger .settings-repo-head {
+      color: var(--danger);
+      border-bottom-color: #fecaca;
+    }
+    .settings-row-inline {
+      display: grid;
+      grid-template-columns: 112px 1fr 1fr;
+      gap: 8px;
+      align-items: start;
+    }
+    @media (max-width: 520px) { .settings-row-inline { grid-template-columns: 1fr; } }
+
+    .auth-logout-btn { margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 9px; background: #b91c1c; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+    #parent-modal-msg, #gate-modal-msg { margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-align: center; display: none; word-break: break-word; }
+    #parent-modal-msg.error, #gate-modal-msg.error { display: block; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+    #parent-modal-msg.success, #gate-modal-msg.success { display: block; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .hidden-view { display: none !important; }
+
+    .welcome-banner-once {
+      padding: 12px 14px; border-radius: 14px;
+      background: linear-gradient(135deg, #e8f5f2 0%, #f0fdf9 100%);
+      border: 1.5px solid var(--teal); color: var(--navy);
+      font-size: 13px; font-weight: 700; line-height: 1.65; margin-bottom: 12px;
+    }
+    .welcome-banner-once strong { display: block; font-size: 14px; font-weight: 800; color: #065f46; margin-bottom: 3px; }
+
+    .signup-section { padding: 10px 12px; margin-bottom: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); background: #f8fbfe; }
+    .signup-section.medical { background: #fff8f8; border-color: #fecaca; }
+    .signup-section.parents { background: #f4f8fc; border-color: var(--border); }
+    .signup-section.contact { background: #f0fdf9; border-color: #99f6e4; }
+    .signup-section-title { font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .signup-section.medical .signup-section-title { color: var(--danger); }
+    .signup-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .signup-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .signup-medical-grid { display: grid; grid-template-columns: 112px 1fr 1fr; gap: 8px; align-items: start; }
+    @media (max-width: 520px) {
+      .signup-grid-3 { grid-template-columns: 1fr; }
+      .signup-medical-grid { grid-template-columns: 1fr; }
     }
 
-    #qrcode-source { display: none; }
+    .contact-row-icon { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: #eef6f4; color: var(--teal); flex-shrink: 0; }
+    .contact-row-icon[data-kind="whatsapp"] { background: #dcfce7; color: #15803d; }
+    .contact-row-icon[data-kind="email"] { background: #e0f2fe; color: #0369a1; }
+
+    .four-contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 520px) { .four-contacts-grid { grid-template-columns: 1fr; } }
+    .contact-slot-card { background: #ffffff; border: 1px solid var(--border); border-radius: 11px; padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 6px rgba(11, 45, 77, 0.04); }
+    .contact-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .contact-slot-label { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--navy); }
+    .contact-slot-owner-sel { padding: 3px 6px; border-radius: 7px; border: 1px solid var(--border); background: #f4f8fc; color: var(--navy); font-family: 'Tajawal', 'Inter', sans-serif; font-size: 11px; font-weight: 800; outline: none; }
+    .contact-slot-card input { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: #f8fbfe; color: var(--text); font-family: 'Inter', 'Tajawal', sans-serif; font-size: 12px; font-weight: 700; outline: none; }
   </style>
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <div class="app-screen">
+  <div id="auth-gate-screen" class="auth-gate-screen">
+    <div class="auth-gate-card">
+      <div class="auth-gate-brand">
+        <div>
+          <strong>وديعة | WADIAA</strong>
+          <span>بوابة ولي الأمر — تسجيل الدخول أو إنشاء حساب</span>
+        </div>
+        <span class="auto-pill">مقفل</span>
+      </div>
+      <div id="auth-gate-slot"></div>
+      <div id="gate-modal-msg"></div>
+    </div>
+  </div>
+
+  <div id="app-main-screen" class="app-screen hidden-view">
     <main class="app-card">
-      <header class="brand-header">
-        <div class="emblem" aria-hidden="true">
-          <svg viewBox="0 0 120 120" width="32" height="32">
-            <path d="M60 12 L96 24 L92 58 C90 74 78 86 60 94 C42 86 30 74 28 58 L24 24 Z"
-                  fill="none" stroke="#e39e2b" stroke-width="7" stroke-linejoin="round" />
-            <circle cx="60" cy="54" r="14" fill="#0b8a74" />
-            <circle cx="60" cy="54" r="5" fill="#ffffff" />
-          </svg>
+      <div id="one-time-welcome-banner" class="welcome-banner-once hidden-view" role="status">
+        <strong>مرحباً بك في وديعة!</strong>
+        هذه هي بطاقتك الرقمية الموثقة. نسعى دائماً لتوفير الأمان والسهولة لمتابعة رحلة طفلك المدرسية خطوة بخطوة، وفريقنا هنا لدعمك دائماً في كل ما تحتاج.
+      </div>
+
+      <header class="top-banner">
+        <div class="banner-text">
+          <span class="banner-en">WADIAA</span>
+          <span class="banner-ar">وديعة</span>
+          <span class="banner-sub">وديعة — تطبيق أهالي</span>
         </div>
-        <div class="brand-meta">
-          <h1 class="brand-title">WADIAA | وديعة</h1>
-          <span class="brand-sub">خادم ملفات موقّع (جميع الصيغ) • GitHub</span>
-        </div>
-        <div id="storage-chip" class="status-chip demo">
-          <span class="status-led" aria-hidden="true"></span>
-          <span id="storage-chip-label">مقفل</span>
+        <div class="banner-right">
+          <button id="open-parent-auth-modal-btn" class="account-chip-btn" type="button">
+            <span id="parent-account-led" class="account-led" aria-hidden="true"></span>
+            <span id="parent-account-chip-label">الحساب</span>
+          </button>
+          <button id="top-gear-settings-btn" class="gear-btn" type="button" title="إعدادات الحساب والربط" aria-label="إعدادات الحساب والربط" style="display:none;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <div id="storage-chip" class="status-chip demo">
+            <span class="status-led" aria-hidden="true"></span>
+            <span id="storage-chip-label">مقفل</span>
+          </div>
         </div>
       </header>
 
-      <section class="auth-box" aria-label="التحقق من الحساب ورمز GitHub">
-        <div class="auth-top">
-          <span id="auth-badge" class="badge locked">مقفل</span>
-          <span class="brand-sub">البريد المعتمد: wadiaawadiaa930@gmail.com</span>
+      <section class="school-pin-strip" aria-label="رقم المدرسة ورقم PIN ورقم التلميذ">
+        <div class="school-pin-field">
+          <label for="school-num-input">رقم المدرسة</label>
+          <input id="school-num-input" type="text" inputmode="numeric" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="123456" />
         </div>
-
-        <form id="auth-login-form">
-          <div class="auth-row">
-            <div class="auth-input-wrap">
-              <input id="auth-password" class="auth-input" type="password" required autocomplete="current-password" placeholder="كلمة سر الحساب المعتمد" />
-              <button id="toggle-password-btn" class="auth-toggle-pw" type="button">إظهار</button>
-            </div>
-            <button id="auth-submit-btn" class="auth-btn" type="submit">تفعيل</button>
-          </div>
-          <div class="auth-row" style="margin-bottom:0;">
-            <div class="auth-input-wrap">
-              <input id="gh-token-input" class="auth-input" type="password" dir="ltr" placeholder="GitHub Token (ghp_...)" />
-              <button id="toggle-token-btn" class="auth-toggle-pw" type="button">إظهار</button>
-            </div>
-            <button id="save-token-btn" class="auth-btn teal" type="button">حفظ الرمز</button>
-          </div>
-        </form>
-
-        <div id="auth-session-bar" class="auth-top" style="display:none;margin-bottom:0;">
-          <span id="auth-session-label" class="brand-sub" style="color:#065f46;">الحساب المعتمد مفعّل</span>
-          <div style="display:flex;gap:6px;">
-            <button id="auth-delete-account-btn" class="auth-btn ghost-danger" type="button">حذف الحساب</button>
-            <button id="auth-logout-btn" class="auth-btn danger" type="button">قفل</button>
-          </div>
+        <div class="school-pin-field">
+          <label for="pin-code-input">رقم PIN المعلم</label>
+          <input id="pin-code-input" type="text" inputmode="numeric" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="01" />
         </div>
-
-        <div class="auth-actions-sub">
-          <span id="token-status-label" class="brand-sub">الرمز: غير محفوظ</span>
-          <button id="clear-token-btn" class="link-btn" type="button">مسح الرمز المحفوظ</button>
+        <div class="school-pin-field">
+          <label for="student-num-input">
+            <span>رقم التلميذ</span>
+            <span id="student-seq-badge" class="auto-pill">تلقائي</span>
+          </label>
+          <input id="student-num-input" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="يُحسب بعد التأكيد" />
         </div>
-
-        <div id="auth-msg" class="auth-msg" role="status" aria-live="polite"></div>
       </section>
 
-      <nav class="tab-bar" aria-label="أقسام التطبيق">
-        <button id="tab-upload" class="tab-btn active" type="button">رفع ملف</button>
-        <button id="tab-manage" class="tab-btn" type="button">إدارة الملفات</button>
-      </nav>
+      <hr class="section-divider" />
 
-      <section id="panel-upload" class="tab-panel active">
-        <label id="dropzone" for="file-input" class="dropzone">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0b8a74" stroke-width="2">
-            <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" />
-          </svg>
-          <p id="dropzone-title" class="dropzone-title">اختر أو اسحب أي ملف هنا</p>
-          <span id="dropzone-meta" class="dropzone-meta">الحد الأقصى 25 MB • جميع الصيغ • يُرفع إلى GitHub ويُوقّع تلقائياً</span>
-        </label>
-        <input id="file-input" type="file" accept="*/*" />
-
-        <button id="upload-btn" class="primary-btn" type="button" disabled>رفع وتشفير QR</button>
-
-        <div class="meta-box" aria-label="بيانات التوقيع والربط">
-          <div class="meta-grid">
-            <div class="meta-field">
-              <label for="school-num-input">رقم المدرسة</label>
-              <input id="school-num-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" placeholder="123456" />
-            </div>
-            <div class="meta-field">
-              <label for="pin-code-input">PIN</label>
-              <input id="pin-code-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" maxlength="8" placeholder="01" />
-            </div>
-            <div class="meta-field full">
-              <label for="student-num-input">
-                <span>رقم التلميذ (عداد تصاعدي)</span>
-                <span id="seq-hint" style="color:var(--teal);">يزيد +1 بعد كل رفع</span>
-              </label>
-              <div class="student-row">
-                <input id="student-num-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" placeholder="مثال: 1 أو 3 أو 10" />
-                <button id="seq-lock-btn" class="seq-toggle-btn" type="button">تثبيت الرقم</button>
-              </div>
-            </div>
-          </div>
+      <section class="identity-strip" aria-label="بيانات الهوية والعمر">
+        <div class="id-field">
+          <label for="first-name-input">الاسم</label>
+          <input id="first-name-input" type="text" readonly tabindex="-1" aria-readonly="true" placeholder="الاسم" />
         </div>
-
-        <div id="progress-wrap" class="progress-wrap">
-          <div class="progress-bar">
-            <div id="progress-fill" class="progress-fill"></div>
-          </div>
+        <div class="id-field">
+          <label for="last-name-input">اللقب</label>
+          <input id="last-name-input" type="text" readonly tabindex="-1" aria-readonly="true" placeholder="اللقب" />
         </div>
-
-        <div id="upload-feedback" class="feedback" role="status" aria-live="polite"></div>
-
-        <section id="result-card" class="result-card">
-          <div class="result-top">
-            <div id="qr-holder" class="qr-box"></div>
-            <div style="flex:1;min-width:0;">
-              <div id="result-name" class="file-name" style="margin-bottom:4px;"></div>
-              <div id="result-badges" class="result-badges"></div>
-              <input id="result-url" class="result-url" type="text" readonly />
-            </div>
-          </div>
-
-          <div class="cipher-row">
-            <input id="cipher-output" class="cipher-box" type="text" readonly placeholder="WADIAA_SIGNED:..." />
-            <button id="copy-cipher-btn" class="sec-btn" type="button">نسخ المشفّر</button>
-          </div>
-
-          <div class="action-row">
-            <button id="copy-result-btn" class="sec-btn" type="button">نسخ الرابط</button>
-            <button id="download-qr-btn" class="sec-btn navy" type="button">تحميل QR</button>
-            <a id="open-result-btn" class="sec-btn teal">فتح الملف</a>
-          </div>
-        </section>
+        <div class="id-field">
+          <label for="dob-input">
+            <span>تاريخ الميلاد</span>
+            <span id="auto-age-badge" class="age-pill">—</span>
+          </label>
+          <input id="dob-input" type="date" dir="ltr" readonly tabindex="-1" aria-readonly="true" />
+          <label for="birth-place-input" style="margin-top:6px;">مكان الازدياد</label>
+          <input id="birth-place-input" type="text" readonly tabindex="-1" aria-readonly="true" placeholder="مكان الازدياد" />
+        </div>
       </section>
 
-      <section id="panel-manage" class="tab-panel">
-        <div class="manage-toolbar" style="justify-content:flex-end;">
-          <button id="refresh-btn" class="refresh-btn" type="button">تحديث القائمة</button>
+      <hr class="section-divider" />
+
+      <section class="parents-strip" aria-label="بيانات الوالدين">
+        <div class="parent-field">
+          <label for="father-name-input">اسم الأب</label>
+          <input id="father-name-input" type="text" readonly tabindex="-1" aria-readonly="true" placeholder="اسم الأب" />
         </div>
-
-        <div class="filter-grid" aria-label="بحث برقم المدرسة والـ PIN ورقم التلميذ">
-          <div class="filter-field">
-            <label for="filter-school-input">رقم المدرسة</label>
-            <input id="filter-school-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" placeholder="بحث برقم المدرسة" />
-          </div>
-          <div class="filter-field">
-            <label for="filter-pin-input">PIN</label>
-            <input id="filter-pin-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" maxlength="8" placeholder="بحث بالـ PIN" />
-          </div>
-          <div class="filter-field full">
-            <label for="filter-student-input">رقم التلميذ</label>
-            <input id="filter-student-input" type="text" inputmode="numeric" pattern="[0-9]*" dir="ltr" placeholder="بحث برقم التلميذ" />
-          </div>
+        <div class="parent-field">
+          <label for="mother-first-name-input">اسم الأم</label>
+          <input id="mother-first-name-input" type="text" readonly tabindex="-1" aria-readonly="true" placeholder="اسم الأم" />
         </div>
+        <div class="parent-field">
+          <label for="mother-last-name-input">لقب الأم</label>
+          <input id="mother-last-name-input" type="text" readonly tabindex="-1" aria-readonly="true" placeholder="لقب الأم" />
+        </div>
+      </section>
 
-        <div id="manage-feedback" class="feedback" role="status" aria-live="polite"></div>
+      <hr class="section-divider" />
 
-        <div id="file-list" class="file-list">
-          <div class="empty-state">فعّل الحساب المعتمد ورمز GitHub لعرض الملفات.</div>
+      <section class="medical-strip" aria-label="المعلومات الطبية للتلميذ">
+        <div class="med-field">
+          <label for="blood-type-input">فصيلة دم</label>
+          <select id="blood-type-input" dir="ltr" disabled aria-disabled="true">
+            <option value="">—</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+          </select>
+        </div>
+        <div class="med-field">
+          <label for="allergy-input">حساسية</label>
+          <textarea id="allergy-input" class="auto-grow-textarea" rows="1" readonly tabindex="-1" aria-readonly="true">لا شيء، الحمد لله</textarea>
+        </div>
+        <div class="med-field">
+          <label for="diseases-input">أمراض</label>
+          <textarea id="diseases-input" class="auto-grow-textarea" rows="1" readonly tabindex="-1" aria-readonly="true">لا شيء، الحمد لله</textarea>
+        </div>
+      </section>
+
+      <hr class="section-divider" />
+
+      <section class="social-contact-strip" aria-label="خانة تواصل">
+        <div class="social-contact-head">
+          <span class="social-contact-title">خانة تواصل</span>
+        </div>
+        <div class="social-icons-grid">
+          <a id="phone-tel-link" class="social-icon-btn disabled" href="tel:" rel="nofollow">
+            <svg viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>
+            <span>هاتف</span>
+          </a>
+          <a id="social-wa-btn" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="#16a34a" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>
+            <span>واتساب</span>
+          </a>
+          <a id="guardian-mail-link" class="social-icon-btn disabled" href="mailto:" rel="nofollow">
+            <svg viewBox="0 0 24 24" fill="#0f2235" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>
+            <span>الإيميل</span>
+          </a>
+          <a id="home-maps-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="#0284c7" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+            <span>مكان المنزل</span>
+          </a>
         </div>
       </section>
     </main>
   </div>
 
-  <div id="wadiaa-fullscreen-viewer" aria-label="عارض ملفات ملء الشاشة">
-    <button id="fullscreen-back-btn" class="fullscreen-back-fab" type="button" aria-label="رجوع">✕</button>
-    <div id="fullscreen-viewer-body"></div>
-  </div>
+  <div id="qrcode-source" style="display:none;"></div>
 
-  <div id="edit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
-    <div class="modal-card">
-      <h2 id="edit-modal-title" class="modal-title">تغيير الملف (نفس كود QR والإعدادات)</h2>
-      <p id="edit-modal-desc" class="modal-desc"></p>
-      <label for="edit-file-input" style="display:block;font-size:12px;font-weight:800;color:var(--navy);margin-bottom:5px;">اختر الملف البديل (جميع الصيغ)</label>
-      <input id="edit-file-input" type="file" accept="*/*" style="width:100%;margin-bottom:10px;font-size:12.5px;" />
-      <div style="display:flex;gap:6px;margin-bottom:12px;">
-        <input id="edit-qr-preview" class="cipher-box" type="text" readonly placeholder="كود QR محفوظ..." />
-        <button id="copy-edit-qr-btn" class="sec-btn" type="button">نسخ QR</button>
+  <div id="parent-auth-modal" class="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="parent-auth-modal-title">
+    <div class="auth-modal-card">
+      <div class="auth-modal-head">
+        <h2 id="parent-auth-modal-title" class="auth-modal-title">حساب ولي الأمر — وديعة</h2>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="btn-parent-gear" class="gear-btn" type="button" title="إعدادات الحساب" aria-label="إعدادات الحساب" style="display:none;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <button id="close-parent-auth-modal-btn" class="auth-close-btn" type="button">إغلاق</button>
+        </div>
       </div>
-      <div class="modal-actions">
-        <button id="cancel-edit-btn" class="sec-btn" type="button">إلغاء</button>
-        <button id="confirm-edit-btn" class="sec-btn teal" type="button">استبدال وحذف القديم</button>
+
+      <div id="parent-session-box" class="auth-session-box hidden-view">
+        <div class="profile-grid">
+          <div class="profile-item"><span class="profile-label">رقم المدرسة</span><strong id="p-profile-school" class="profile-value" dir="ltr">—</strong></div>
+          <div class="profile-item"><span class="profile-label">PIN المعلم</span><strong id="p-profile-pin" class="profile-value" dir="ltr">—</strong></div>
+          <div class="profile-item"><span class="profile-label">رقم التلميذ</span><strong id="p-profile-student" class="profile-value" dir="ltr">—</strong></div>
+          <div class="profile-item full-width"><span class="profile-label">حساب الإيميل</span><strong id="p-profile-email" class="profile-value" dir="ltr">—</strong></div>
+        </div>
+
+        <div id="parent-verify-alert" style="display:none; margin-top:8px; padding:10px; background:#fff3cd; border:1px solid #ffeeba; border-radius:8px; color:#856404; font-size:12px;">
+          لم يتم تأكيد بريدك الإلكتروني بعد. لن يُولَّد رقم التلميذ النهائي ولن تُفتح التعديلات حتى يتم التأكيد عبر الإيميل.
+          <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="parent-resend-verify-btn" type="button" style="padding:5px 9px; font-size:11px; background:#fff; border:1px solid #ccc; border-radius:6px; cursor:pointer; font-weight:800;">إعادة إرسال الرابط</button>
+            <button id="parent-check-verify-btn" type="button" style="padding:5px 9px; font-size:11px; background:#fff; border:1px solid #ccc; border-radius:6px; cursor:pointer; font-weight:800;">تم التأكيد؟ تحقّق وتوليد الرقم</button>
+          </div>
+        </div>
+
+        <div id="parent-gear-settings-panel" class="gear-settings-panel open">
+          <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:8px;">إعدادات الحساب والربط</div>
+
+          <div class="settings-repo-group">
+            <div class="settings-repo-head">
+              <span>1. الربط والحساب</span>
+              <span class="settings-repo-tag">link / auth</span>
+            </div>
+            <div class="profile-grid" style="margin-bottom:8px;">
+              <div>
+                <label for="parent-school-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم المدرسة</label>
+                <input id="parent-school-num" type="text" inputmode="numeric" dir="ltr" placeholder="123456" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+              </div>
+              <div>
+                <label for="parent-teacher-pin" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">PIN المعلم</label>
+                <input id="parent-teacher-pin" type="text" inputmode="numeric" dir="ltr" placeholder="01" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+              </div>
+              <div>
+                <label for="gear-student-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ</label>
+                <input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="تلقائي" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #6ee7b7;background:#e8f5f2;color:#065f46;font-family:'Inter',monospace;font-weight:800;" />
+              </div>
+            </div>
+            <div>
+              <label for="gear-guardian-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">إيميل ولي الأمر</label>
+              <input id="gear-guardian-email" type="email" dir="ltr" placeholder="parent@example.com" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-family:'Inter',monospace;font-weight:700;" />
+            </div>
+          </div>
+
+          <div class="settings-repo-group">
+            <div class="settings-repo-head">
+              <span>2. هوية التلميذ والوالدين</span>
+              <span class="settings-repo-tag">identity / parents</span>
+            </div>
+            <div class="profile-grid" style="margin-bottom:8px;">
+              <div>
+                <label for="gear-first-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الاسم</label>
+                <input id="gear-first-name" type="text" placeholder="الاسم" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
+              <div>
+                <label for="gear-last-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اللقب</label>
+                <input id="gear-last-name" type="text" placeholder="اللقب" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
+              <div>
+                <label for="gear-dob" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label>
+                <input id="gear-dob" type="date" dir="ltr" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
+            </div>
+            <div class="profile-grid" style="margin-bottom:8px;">
+              <div>
+                <label for="gear-birth-place" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">مكان الازدياد</label>
+                <input id="gear-birth-place" type="text" placeholder="مكان الازدياد" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
+              <div>
+                <label for="gear-father-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اسم الأب</label>
+                <input id="gear-father-name" type="text" placeholder="اسم الأب" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
+              <div>
+                <label for="gear-mother-first" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اسم الأم</label>
+                <input id="gear-mother-first" type="text" placeholder="اسم الأم" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+              </div>
+            </div>
+            <div>
+              <label for="gear-mother-last" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">لقب الأم</label>
+              <input id="gear-mother-last" type="text" placeholder="لقب الأم" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;" />
+            </div>
+          </div>
+
+          <div class="settings-repo-group">
+            <div class="settings-repo-head">
+              <span>3. الملف الطبي</span>
+              <span class="settings-repo-tag">medical</span>
+            </div>
+            <div class="settings-row-inline">
+              <div>
+                <label for="gear-blood-type" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">فصيلة الدم</label>
+                <select id="gear-blood-type" dir="ltr" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;">
+                  <option value="">—</option>
+                  <option value="O+">O+</option><option value="O-">O-</option>
+                  <option value="A+">A+</option><option value="A-">A-</option>
+                  <option value="B+">B+</option><option value="B-">B-</option>
+                  <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                </select>
+              </div>
+              <div>
+                <label for="gear-allergy" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">حساسية</label>
+                <textarea id="gear-allergy" class="auto-grow-textarea" rows="1" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;">لا شيء، الحمد لله</textarea>
+              </div>
+              <div>
+                <label for="gear-diseases" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">أمراض</label>
+                <textarea id="gear-diseases" class="auto-grow-textarea" rows="1" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);font-weight:700;">لا شيء، الحمد لله</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-repo-group" id="gear-extra-contacts-box">
+            <div class="settings-repo-head">
+              <span>4. التواصل والموقع</span>
+              <span class="settings-repo-tag">contacts / geo</span>
+            </div>
+            <div class="four-contacts-grid">
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label"><span>📞 الهاتف</span></span>
+                  <select id="gear-phone-owner" class="contact-slot-owner-sel">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="gear-phone-input" type="tel" dir="ltr" placeholder="+213..." />
+              </div>
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label"><span>💬 الواتساب</span></span>
+                  <select id="gear-whatsapp-owner" class="contact-slot-owner-sel">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="gear-whatsapp-input" type="text" dir="ltr" placeholder="+213... أو wa.me" />
+              </div>
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label"><span>✉️ الإيميل</span></span>
+                  <select id="gear-email-owner" class="contact-slot-owner-sel">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="gear-email-input" type="email" dir="ltr" placeholder="name@example.com" />
+              </div>
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label"><span>📍 الخريطة</span></span>
+                </div>
+                <input id="gear-home-maps" type="url" dir="ltr" placeholder="https://maps.google.com/?q=..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-repo-group danger">
+            <div class="settings-repo-head">
+              <span>5. تأكيد وحفظ البطاقة</span>
+              <span class="settings-repo-tag">firebase + github</span>
+            </div>
+            <label for="gear-confirm-password" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:4px;">كلمة مرور الإيميل للتأكيد</label>
+            <div class="password-input-wrap" style="margin-bottom:8px;">
+              <input id="gear-confirm-password" type="password" autocomplete="current-password" placeholder="أدخل كلمة مرور الإيميل لتأكيد التغيير" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid #fca5a5;font-family:'Inter',sans-serif;font-weight:700;" />
+              <button type="button" class="toggle-pass-btn" data-target="gear-confirm-password">إظهار</button>
+            </div>
+            <button id="parent-save-cloud-btn" type="button" class="auth-submit-btn green" style="padding:10px;font-size:13.5px;">
+              تأكيد وحفظ
+            </button>
+          </div>
+        </div>
+
+        <button id="parent-logout-btn" class="auth-logout-btn" type="button">تسجيل الخروج</button>
       </div>
+
+      <div id="parent-auth-forms-wrapper">
+        <div class="auth-tabs">
+          <button id="tab-parent-login" class="tab-btn active" type="button">تسجيل الدخول</button>
+          <button id="tab-parent-signup" class="tab-btn" type="button">إنشاء حساب</button>
+        </div>
+
+        <form id="parent-login-form">
+          <div class="auth-field">
+            <label for="parent-login-email">البريد الإلكتروني</label>
+            <input id="parent-login-email" type="email" required autocomplete="email" />
+          </div>
+          <div class="auth-field">
+            <label for="parent-login-password">كلمة المرور</label>
+            <div class="password-input-wrap">
+              <input id="parent-login-password" type="password" required autocomplete="current-password" />
+              <button type="button" class="toggle-pass-btn" data-target="parent-login-password">إظهار</button>
+            </div>
+          </div>
+          <button id="parent-login-submit" class="auth-submit-btn" type="submit">دخول</button>
+        </form>
+
+        <form id="parent-signup-form" class="hidden-view">
+          <div class="signup-section">
+            <div class="signup-section-title"><span>بيانات الربط والحساب</span></div>
+            <div class="signup-grid-3" style="margin-bottom:8px;">
+              <div class="auth-field">
+                <label for="parent-signup-school">رقم المدرسة</label>
+                <input id="parent-signup-school" type="text" inputmode="numeric" dir="ltr" placeholder="123456" required />
+              </div>
+              <div class="auth-field">
+                <label for="parent-signup-pin">PIN المعلم</label>
+                <input id="parent-signup-pin" type="text" inputmode="numeric" dir="ltr" placeholder="01" required />
+              </div>
+              <div class="auth-field">
+                <label for="parent-signup-student">رقم التلميذ (بعد التأكيد)</label>
+                <input id="parent-signup-student" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" placeholder="يُولَّد بعد التأكيد" />
+              </div>
+            </div>
+            <div class="auth-field" style="margin-bottom:8px;">
+              <label for="parent-signup-email">البريد الإلكتروني</label>
+              <input id="parent-signup-email" type="email" required autocomplete="email" />
+            </div>
+            <div class="signup-grid-2">
+              <div class="auth-field">
+                <label for="parent-signup-password" class="pw-label-sync">كلمة المرور</label>
+                <div class="password-input-wrap">
+                  <input id="parent-signup-password" type="password" required minlength="6" />
+                  <button type="button" class="toggle-pass-btn" data-target="parent-signup-password">إظهار</button>
+                </div>
+              </div>
+              <div class="auth-field">
+                <label for="parent-signup-password-confirm" class="pw-label-sync">تأكيد كلمة المرور</label>
+                <div class="password-input-wrap">
+                  <input id="parent-signup-password-confirm" type="password" required minlength="6" />
+                  <button type="button" class="toggle-pass-btn" data-target="parent-signup-password-confirm">إظهار</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="signup-section">
+            <div class="signup-section-title"><span>بيانات الهوية والعمر</span></div>
+            <div class="signup-grid-3">
+              <div class="auth-field">
+                <label for="signup-first-name">الاسم</label>
+                <input id="signup-first-name" type="text" placeholder="الاسم" />
+              </div>
+              <div class="auth-field">
+                <label for="signup-last-name">اللقب</label>
+                <input id="signup-last-name" type="text" placeholder="اللقب" />
+              </div>
+              <div class="auth-field">
+                <label for="signup-dob">تاريخ الميلاد</label>
+                <input id="signup-dob" type="date" dir="ltr" />
+                <label for="signup-birth-place" style="margin-top:6px;">مكان الازدياد</label>
+                <input id="signup-birth-place" type="text" placeholder="مكان الازدياد" />
+              </div>
+            </div>
+          </div>
+
+          <div class="signup-section parents">
+            <div class="signup-section-title"><span>بيانات الوالدين</span></div>
+            <div class="signup-grid-3">
+              <div class="auth-field">
+                <label for="signup-father-name">اسم الأب</label>
+                <input id="signup-father-name" type="text" placeholder="اسم الأب" />
+              </div>
+              <div class="auth-field">
+                <label for="signup-mother-first">اسم الأم</label>
+                <input id="signup-mother-first" type="text" placeholder="اسم الأم" />
+              </div>
+              <div class="auth-field">
+                <label for="signup-mother-last">لقب الأم</label>
+                <input id="signup-mother-last" type="text" placeholder="لقب الأم" />
+              </div>
+            </div>
+          </div>
+
+          <div class="signup-section medical">
+            <div class="signup-section-title"><span>المعلومات الطبية</span></div>
+            <div class="signup-medical-grid">
+              <div class="auth-field">
+                <label for="signup-blood-type">فصيلة الدم</label>
+                <select id="signup-blood-type" dir="ltr">
+                  <option value="">—</option>
+                  <option value="O+">O+</option><option value="O-">O-</option>
+                  <option value="A+">A+</option><option value="A-">A-</option>
+                  <option value="B+">B+</option><option value="B-">B-</option>
+                  <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                </select>
+              </div>
+              <div class="auth-field">
+                <label for="signup-allergy">حساسية</label>
+                <textarea id="signup-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea>
+              </div>
+              <div class="auth-field">
+                <label for="signup-diseases">أمراض</label>
+                <textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="signup-section contact">
+            <div class="signup-section-title">
+              <span>بيانات التواصل والموقع (4 خانات)</span>
+              <span class="auto-pill">الأب / الأم</span>
+            </div>
+            <div class="four-contacts-grid">
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label">
+                    <span class="contact-row-icon" data-kind="phone" style="width:24px;height:24px;">📞</span>
+                    <span>الهاتف</span>
+                  </span>
+                  <select id="signup-phone-owner" class="contact-slot-owner-sel" aria-label="مالك الهاتف">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="signup-phone-input" type="tel" dir="ltr" placeholder="+213..." />
+              </div>
+
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label">
+                    <span class="contact-row-icon" data-kind="whatsapp" style="width:24px;height:24px;">💬</span>
+                    <span>الواتساب</span>
+                  </span>
+                  <select id="signup-whatsapp-owner" class="contact-slot-owner-sel" aria-label="مالك الواتساب">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="signup-whatsapp-input" type="text" dir="ltr" placeholder="+213... أو wa.me" />
+              </div>
+
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label">
+                    <span class="contact-row-icon" data-kind="email" style="width:24px;height:24px;">✉️</span>
+                    <span>الإيميل</span>
+                  </span>
+                  <select id="signup-email-owner" class="contact-slot-owner-sel" aria-label="مالك الإيميل">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="signup-email-input" type="email" dir="ltr" placeholder="name@example.com" />
+              </div>
+
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label">
+                    <span class="contact-row-icon" data-kind="map" style="width:24px;height:24px;">📍</span>
+                    <span>الخريطة</span>
+                  </span>
+                </div>
+                <input id="signup-home-maps" type="url" dir="ltr" placeholder="https://maps.google.com/?q=..." />
+              </div>
+            </div>
+          </div>
+
+          <button id="parent-signup-submit" class="auth-submit-btn" type="submit">إنشاء الحساب</button>
+        </form>
+      </div>
+
+      <div id="parent-modal-msg"></div>
     </div>
   </div>
-
-  <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
-    <div class="modal-card">
-      <h2 id="delete-modal-title" class="modal-title">تأكيد حذف الملف</h2>
-      <p id="delete-modal-desc" class="modal-desc"></p>
-      <div class="modal-actions">
-        <button id="cancel-delete-btn" class="sec-btn" type="button">إلغاء</button>
-        <button id="confirm-delete-btn" class="confirm-del-btn" type="button">حذف نهائي</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="qrcode-source"></div>
 
   <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      EmailAuthProvider,
+      reauthenticateWithCredential,
+      sendEmailVerification,
+      signOut,
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      collection,
+      query,
+      where,
+      getDocs,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAlVAJaYSSJq-ezXVV2Cel6s2KAAjmecf4",
+      authDomain: "wadiaa-cloud.firebaseapp.com",
+      projectId: "wadiaa-cloud",
+      storageBucket: "wadiaa-cloud.firebasestorage.app",
+      messagingSenderId: "824172552990",
+      appId: "1:824172552990:web:4f410db4c5135b8aa89f0f",
+      measurementId: "G-S61JVLKNH1"
+    };
+
     const GH_OWNER = "wadiaawadiaa930-png";
     const GH_REPO = "wadiaa-server-files";
     const GH_BRANCH = "main";
-    const FOLDER_PATH = "pdfs";
-    const GH_PAGES_BASE = `https://${GH_OWNER}.github.io/${GH_REPO}`;
+    const GH_FOLDER_PATH = "pdfs";
+    const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
 
-    const REQUIRED_EMAIL = "wadiaawadiaa930@gmail.com";
-    const AUTH_PASS_HASH_KEY = "wadiaa_auth_hash_v1";
-    const AUTH_SESSION_KEY = "wadiaa_auth_session_v1";
-    const GH_TOKEN_KEY = "wadiaa_gh_token_v1";
-    const SIGNED_PREFIX = "WADIAA_SIGNED:";
-    const LOCAL_DEV_HMAC_SECRET = "WADIAA_DEV_SECRET_2026";
+    const existingApp = getApps().find((a) => a.name === "wadiaa-parent-app");
+    const app = existingApp || initializeApp(firebaseConfig, "wadiaa-parent-app");
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-    const MAX_BYTES = 25 * 1024 * 1024;
-    const META_CACHE_KEY = "wadiaa_pdf_server_meta_v2";
-    const PREFS_KEY = "wadiaa_pdf_server_prefs_v2";
+    const SEQ_CACHE_KEY = "wadiaa_student_seq_cache_v1";
+    const PREFS_KEY = "wadiaa_label_server_prefs_v1";
+    const ADMIN_LOGS_KEY = "wadiaa_admin_access_logs_v1";
+    const WELCOME_SEEN_PREFIX = "wadiaa_welcome_seen_v1_";
+    const el = (id) => document.getElementById(id);
 
-    if (window.pdfjsLib?.GlobalWorkerOptions) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const authFormsWrapper = el("parent-auth-forms-wrapper");
+    const authGateSlot = el("auth-gate-slot");
+    const modalCardInner = el("parent-auth-modal")?.querySelector(".auth-modal-card");
+    const modalMsgEl = el("parent-modal-msg");
+
+    function autoGrowTextarea(ta) {
+      if (!ta) return;
+      ta.style.height = "auto";
+      ta.style.height = `${Math.max(36, ta.scrollHeight)}px`;
     }
 
-    const APP_ROUTES = [
-      { match: /wa\.me\/|api\.whatsapp\.com|chat\.whatsapp\.com/i, androidPkg: "com.whatsapp", iosScheme: "whatsapp://" },
-      { match: /t\.me\/|telegram\.me\//i, androidPkg: "org.telegram.messenger", iosScheme: "tg://" },
-      { match: /(?:www\.)?(?:youtube\.com|youtu\.be)/i, androidPkg: "com.google.android.youtube", iosScheme: "vnd.youtube://" },
-      { match: /(?:www\.)?instagram\.com/i, androidPkg: "com.instagram.android", iosScheme: "instagram://" },
-      { match: /(?:www\.)?(?:vm\.tiktok\.com|tiktok\.com)/i, androidPkg: "com.zhiliaoapp.musically", iosScheme: "snssdk1233://" },
-      { match: /(?:www\.)?(?:facebook\.com|fb\.watch)/i, androidPkg: "com.facebook.katana", iosScheme: "fb://" },
-      { match: /(?:www\.)?(?:x\.com|twitter\.com)/i, androidPkg: "com.twitter.android", iosScheme: "twitter://" },
-      { match: /(?:www\.)?snapchat\.com/i, androidPkg: "com.snapchat.android", iosScheme: "snapchat://" },
-      { match: /(?:maps\.google\.|goo\.gl\/maps|maps\.app\.goo\.gl)/i, androidPkg: "com.google.android.apps.maps", iosScheme: "comgooglemaps://" }
-    ];
-
-    let isAuthenticated = false;
-    let selectedFile = null;
-    let cachedFiles = [];
-    let pendingDeleteItem = null;
-    let pendingEditItem = null;
-    let lastQrCanvas = null;
-    let lockStudentNumber = false;
-
-    const toastEl = document.getElementById("toast");
-    const chipEl = document.getElementById("storage-chip");
-    const chipLabel = document.getElementById("storage-chip-label");
-
-    const authBadge = document.getElementById("auth-badge");
-    const authForm = document.getElementById("auth-login-form");
-    const authPasswordInput = document.getElementById("auth-password");
-    const togglePasswordBtn = document.getElementById("toggle-password-btn");
-    const ghTokenInput = document.getElementById("gh-token-input");
-    const toggleTokenBtn = document.getElementById("toggle-token-btn");
-    const saveTokenBtn = document.getElementById("save-token-btn");
-    const clearTokenBtn = document.getElementById("clear-token-btn");
-    const tokenStatusLabel = document.getElementById("token-status-label");
-    const authSessionBar = document.getElementById("auth-session-bar");
-    const authSessionLabel = document.getElementById("auth-session-label");
-    const authDeleteAccountBtn = document.getElementById("auth-delete-account-btn");
-    const authLogoutBtn = document.getElementById("auth-logout-btn");
-    const authMsg = document.getElementById("auth-msg");
-
-    const tabUpload = document.getElementById("tab-upload");
-    const tabManage = document.getElementById("tab-manage");
-    const panelUpload = document.getElementById("panel-upload");
-    const panelManage = document.getElementById("panel-manage");
-
-    const dropzone = document.getElementById("dropzone");
-    const dropzoneTitle = document.getElementById("dropzone-title");
-    const dropzoneMeta = document.getElementById("dropzone-meta");
-    const fileInput = document.getElementById("file-input");
-    const uploadBtn = document.getElementById("upload-btn");
-    const schoolNumInput = document.getElementById("school-num-input");
-    const pinCodeInput = document.getElementById("pin-code-input");
-    const studentNumInput = document.getElementById("student-num-input");
-    const seqLockBtn = document.getElementById("seq-lock-btn");
-    const seqHint = document.getElementById("seq-hint");
-    const progressWrap = document.getElementById("progress-wrap");
-    const progressFill = document.getElementById("progress-fill");
-    const uploadFeedback = document.getElementById("upload-feedback");
-
-    const resultCard = document.getElementById("result-card");
-    const qrHolder = document.getElementById("qr-holder");
-    const qrcodeSource = document.getElementById("qrcode-source");
-    const resultName = document.getElementById("result-name");
-    const resultBadges = document.getElementById("result-badges");
-    const resultUrl = document.getElementById("result-url");
-    const cipherOutput = document.getElementById("cipher-output");
-    const copyCipherBtn = document.getElementById("copy-cipher-btn");
-    const copyResultBtn = document.getElementById("copy-result-btn");
-    const downloadQrBtn = document.getElementById("download-qr-btn");
-    const openResultBtn = document.getElementById("open-result-btn");
-
-    const filterSchoolInput = document.getElementById("filter-school-input");
-    const filterPinInput = document.getElementById("filter-pin-input");
-    const filterStudentInput = document.getElementById("filter-student-input");
-    const refreshBtn = document.getElementById("refresh-btn");
-    const manageFeedback = document.getElementById("manage-feedback");
-    const fileListEl = document.getElementById("file-list");
-
-    const fullscreenViewer = document.getElementById("wadiaa-fullscreen-viewer");
-    const fullscreenViewerBody = document.getElementById("fullscreen-viewer-body");
-    const fullscreenBackBtn = document.getElementById("fullscreen-back-btn");
-
-    const deleteModal = document.getElementById("delete-modal");
-    const deleteModalDesc = document.getElementById("delete-modal-desc");
-    const cancelDeleteBtn = document.getElementById("cancel-delete-btn");
-    const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
-    const editModal = document.getElementById("edit-modal");
-    const editModalDesc = document.getElementById("edit-modal-desc");
-    const editFileInput = document.getElementById("edit-file-input");
-    const cancelEditBtn = document.getElementById("cancel-edit-btn");
-    const confirmEditBtn = document.getElementById("confirm-edit-btn");
-    const editQrPreview = document.getElementById("edit-qr-preview");
-    const copyEditQrBtn = document.getElementById("copy-edit-qr-btn");
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
-    }
-
-    function setFeedback(el, msg, type = "") {
-      el.textContent = msg;
-      el.className = `feedback ${type}`.trim();
-    }
-
-    function setAuthMsg(msg, type = "") {
-      authMsg.textContent = msg;
-      authMsg.className = `auth-msg ${type}`.trim();
-    }
-
-    function getGhToken() {
-      return (localStorage.getItem(GH_TOKEN_KEY) || ghTokenInput.value || "").trim();
-    }
-
-    function canReadProtectedFiles() {
-      return Boolean(isAuthenticated && getGhToken());
-    }
-
-    function syncGreenLightUI() {
-      const savedToken = (localStorage.getItem(GH_TOKEN_KEY) || "").trim();
-      tokenStatusLabel.textContent = savedToken ? "الرمز: محفوظ محلياً" : "الرمز: غير محفوظ";
-
-      if (canReadProtectedFiles()) {
-        chipEl.classList.remove("demo");
-        chipLabel.textContent = "مفعّل";
-      } else {
-        chipEl.classList.add("demo");
-        chipLabel.textContent = "مقفل";
-      }
-      uploadBtn.disabled = !selectedFile || !canReadProtectedFiles();
-    }
-
-    function isAndroid() { return /Android/i.test(navigator.userAgent || ""); }
-    function isIOS() { return /iPhone|iPad|iPod/i.test(navigator.userAgent || ""); }
-    function isDirectAppScheme(rawUrl) {
-      return /^(tel:|mailto:|sms:|whatsapp:|tg:|vnd\.youtube:|instagram:|fb:|twitter:|snapchat:|comgooglemaps:|intent:)/i.test(rawUrl);
-    }
-
-    function buildAndroidIntentUrl(rawUrl, pkg = "") {
-      try {
-        const u = new URL(rawUrl);
-        const pathAndQuery = `${u.host}${u.pathname}${u.search}`;
-        const pkgPart = pkg ? `package=${pkg};` : "";
-        return `intent://${pathAndQuery}#Intent;scheme=${u.protocol.replace(":", "")};${pkgPart}S.browser_fallback_url=${encodeURIComponent(rawUrl)};end`;
-      } catch (_) {
-        return rawUrl;
-      }
-    }
-
-    function launchAppIconDirect(rawUrl) {
-      const trimmed = String(rawUrl || "").trim();
-      if (!trimmed) return false;
-
-      if (window.AndroidBridge && typeof window.AndroidBridge.openUrl === "function") {
-        window.AndroidBridge.openUrl(trimmed);
-        return true;
-      }
-      if (window.webkit?.messageHandlers?.wadiaa) {
-        window.webkit.messageHandlers.wadiaa.postMessage({ action: "openUrl", url: trimmed });
-        return true;
-      }
-
-      if (isDirectAppScheme(trimmed)) {
-        window.location.href = trimmed;
-        return true;
-      }
-
-      const matched = APP_ROUTES.find((r) => r.match.test(trimmed));
-      if (matched) {
-        if (isAndroid()) {
-          window.location.href = buildAndroidIntentUrl(trimmed, matched.androidPkg);
-          return true;
-        }
-        if (isIOS() && matched.iosScheme) {
-          window.location.href = matched.iosScheme;
-          return true;
-        }
-      }
-
-      if (isAndroid()) {
-        window.location.href = buildAndroidIntentUrl(trimmed, "");
-        return true;
-      }
-
-      window.location.assign(trimmed);
-      return true;
-    }
-
-    async function fetchPdfBytes(url) {
-      const cacheBust = `${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`;
-      const res = await fetch(cacheBust, { mode: "cors", cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return new Uint8Array(await res.arrayBuffer());
-    }
-
-    function createHotspot(wrap, targetUrl, leftPct, topPct, widthPct, heightPct) {
-      const hotspot = document.createElement("a");
-      hotspot.className = "pdf-link-overlay";
-      hotspot.href = targetUrl;
-      hotspot.style.left = `${leftPct}%`;
-      hotspot.style.top = `${topPct}%`;
-      hotspot.style.width = `${Math.max(widthPct, 3)}%`;
-      hotspot.style.height = `${Math.max(heightPct, 2)}%`;
-      const trigger = (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        launchAppIconDirect(targetUrl);
-      };
-      hotspot.addEventListener("click", trigger, { passive: false });
-      wrap.appendChild(hotspot);
-    }
-
-    async function openFullscreenPdf(url) {
-      if (!canReadProtectedFiles()) {
-        showToast("فعّل الحساب المعتمد ورمز GitHub أولاً");
-        return false;
-      }
-      fullscreenViewerBody.innerHTML = `<div style="padding:36px 16px;text-align:center;color:#fff;font-weight:800;">جاري تحميل الملف...</div>`;
-      fullscreenViewer.style.display = "block";
-
-      if (!window.pdfjsLib) {
-        fullscreenViewerBody.innerHTML = `<div style="padding:36px 16px;text-align:center;color:#fca5a5;font-weight:800;">تعذر تحميل مكتبة PDF</div>`;
-        return false;
-      }
-
-      try {
-        const data = await fetchPdfBytes(url);
-        const pdf = await window.pdfjsLib.getDocument({ data, disableRange: true, disableStream: true }).promise;
-        fullscreenViewerBody.innerHTML = "";
-
-        const screenW = window.innerWidth || document.documentElement.clientWidth || 390;
-
-        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-          const page = await pdf.getPage(pageNum);
-          const baseVp = page.getViewport({ scale: 1 });
-          const scale = Math.min(Math.max(screenW / baseVp.width, 1), 2.2);
-          const viewport = page.getViewport({ scale });
-
-          const wrap = document.createElement("div");
-          wrap.className = "pdf-page-wrap";
-
-          const canvas = document.createElement("canvas");
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-          wrap.appendChild(canvas);
-
-          const annotations = await page.getAnnotations({ intent: "display" });
-          let hasRealLinks = false;
-
-          for (const ann of annotations) {
-            if (ann.subtype !== "Link" || !ann.url || !Array.isArray(ann.rect)) continue;
-            hasRealLinks = true;
-            const [x1, y1, x2, y2] = window.pdfjsLib.Util.transform(viewport.transform, ann.rect);
-            createHotspot(
-              wrap,
-              ann.url,
-              (Math.min(x1, x2) / viewport.width) * 100,
-              (Math.min(y1, y2) / viewport.height) * 100,
-              (Math.abs(x2 - x1) / viewport.width) * 100,
-              (Math.abs(y2 - y1) / viewport.height) * 100
-            );
-          }
-
-          if (!hasRealLinks) {
-            const textContent = await page.getTextContent();
-            for (const item of textContent.items || []) {
-              const str = String(item.str || "").trim();
-              if (!str || !Array.isArray(item.transform)) continue;
-
-              const phoneMatch = str.match(/(?:\+?\d[\d\s-]{6,}\d)/);
-              let targetUrl = "";
-              if (phoneMatch) {
-                targetUrl = `tel:${phoneMatch[0].replace(/[^\d+]/g, "")}`;
-              } else if (/واتساب|whatsapp/i.test(str)) {
-                targetUrl = "https://wa.me/";
-              } else if (/خريطة|map/i.test(str)) {
-                targetUrl = "https://maps.google.com/";
-              } else if (/شرطة|police/i.test(str)) {
-                targetUrl = "tel:17";
-              }
-              if (!targetUrl) continue;
-
-              const tx = window.pdfjsLib.Util.transform(viewport.transform, item.transform);
-              const left = tx[4];
-              const fontH = Math.hypot(tx[2], tx[3]) || 14;
-              const top = tx[5] - fontH;
-              const width = Math.max((item.width || 60) * viewport.scale, 56);
-
-              createHotspot(
-                wrap,
-                targetUrl,
-                (left / viewport.width) * 100,
-                (top / viewport.height) * 100,
-                (width / viewport.width) * 100,
-                (Math.max(fontH, 26) / viewport.height) * 100
-              );
-            }
-          }
-
-          fullscreenViewerBody.appendChild(wrap);
-        }
-        return true;
-      } catch (err) {
-        fullscreenViewerBody.innerHTML = `<div style="padding:36px 16px;text-align:center;color:#fca5a5;font-weight:800;">تعذر فتح الملف: ${err.message}</div>`;
-        return false;
-      }
-    }
-
-    fullscreenBackBtn.addEventListener("click", () => {
-      fullscreenViewer.style.display = "none";
-      fullscreenViewerBody.innerHTML = "";
-    });
-
-    function handleFileOpen(url) {
-      if (!canReadProtectedFiles()) {
-        showToast("فعّل الحساب المعتمد ورمز GitHub أولاً");
-        return;
-      }
-      if (/\.pdf($|[?#])/i.test(url)) {
-        openFullscreenPdf(url);
-      } else {
-        launchAppIconDirect(url);
-      }
-    }
-
-    openResultBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      if (resultUrl.value) handleFileOpen(resultUrl.value);
-    });
-
-    function saveAuthSession(active) {
-      try {
-        if (active) {
-          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
-            email: REQUIRED_EMAIL, active: true, updatedAt: Date.now()
-          }));
-        } else {
-          localStorage.removeItem(AUTH_SESSION_KEY);
-        }
-      } catch (_) {}
-    }
-
-    function loadAuthSession() {
-      try {
-        const storedHash = localStorage.getItem(AUTH_PASS_HASH_KEY);
-        const raw = localStorage.getItem(AUTH_SESSION_KEY);
-        if (!storedHash || !raw) return false;
-        const parsed = JSON.parse(raw);
-        return Boolean(parsed?.active && parsed?.email === REQUIRED_EMAIL);
-      } catch (_) { return false; }
-    }
-
-    function updateAuthUI(unlocked, persist = false) {
-      isAuthenticated = Boolean(unlocked);
-      if (persist) saveAuthSession(isAuthenticated);
-      if (isAuthenticated) {
-        authBadge.textContent = "مفعّل";
-        authBadge.className = "badge unlocked";
-        authForm.style.display = "none";
-        authSessionBar.style.display = "flex";
-        authSessionLabel.textContent = "الحساب المعتمد مفعّل";
-      } else {
-        authBadge.textContent = "مقفل";
-        authBadge.className = "badge locked";
-        authForm.style.display = "block";
-        authSessionBar.style.display = "none";
-        cachedFiles = [];
-        if (panelManage.classList.contains("active")) {
-          fileListEl.innerHTML = `<div class="empty-state">فعّل الحساب المعتمد ورمز GitHub لعرض الملفات.</div>`;
-        }
-      }
-      syncGreenLightUI();
-    }
-
-    async function sha256Hex(text) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    togglePasswordBtn.addEventListener("click", () => {
-      const hidden = authPasswordInput.type === "password";
-      authPasswordInput.type = hidden ? "text" : "password";
-      togglePasswordBtn.textContent = hidden ? "إخفاء" : "إظهار";
-    });
-
-    toggleTokenBtn.addEventListener("click", () => {
-      const hidden = ghTokenInput.type === "password";
-      ghTokenInput.type = hidden ? "text" : "password";
-      toggleTokenBtn.textContent = hidden ? "إخفاء" : "إظهار";
-    });
-
-    saveTokenBtn.addEventListener("click", () => {
-      const tok = ghTokenInput.value.trim();
-      if (!tok) return setAuthMsg("أدخل رمز GitHub (ghp_...) أولاً.", "err");
-      localStorage.setItem(GH_TOKEN_KEY, tok);
-      syncGreenLightUI();
-      setAuthMsg("تم حفظ رمز GitHub محلياً.", "ok");
-      if (panelManage.classList.contains("active") && canReadProtectedFiles()) loadFilesList();
-    });
-
-    clearTokenBtn.addEventListener("click", () => {
-      localStorage.removeItem(GH_TOKEN_KEY);
-      ghTokenInput.value = "";
-      syncGreenLightUI();
-      setAuthMsg("تم مسح رمز GitHub المحفوظ.", "ok");
-      if (panelManage.classList.contains("active")) {
-        cachedFiles = [];
-        fileListEl.innerHTML = `<div class="empty-state">فعّل الحساب المعتمد ورمز GitHub لعرض الملفات.</div>`;
-      }
-    });
-
-    authForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const pw = authPasswordInput.value;
-      if (!pw) return setAuthMsg("أدخل كلمة السر أولاً.", "err");
-      const hash = await sha256Hex(`${REQUIRED_EMAIL}:${pw}`);
-      const storedHash = localStorage.getItem(AUTH_PASS_HASH_KEY);
-      if (!storedHash) {
-        localStorage.setItem(AUTH_PASS_HASH_KEY, hash);
-        authPasswordInput.value = "";
-        updateAuthUI(true, true);
-        setAuthMsg("تم تعيين كلمة السر وتفعيل الحساب المعتمد.", "ok");
-        return;
-      }
-      if (hash !== storedHash) return setAuthMsg("كلمة السر غير صحيحة.", "err");
-      authPasswordInput.value = "";
-      updateAuthUI(true, true);
-      setAuthMsg("تم تفعيل الحساب المعتمد.", "ok");
-      if (panelManage.classList.contains("active") && canReadProtectedFiles()) loadFilesList();
-    });
-
-    authLogoutBtn.addEventListener("click", () => {
-      updateAuthUI(false, true);
-      setAuthMsg("تم قفل الحساب.", "ok");
-    });
-
-    authDeleteAccountBtn.addEventListener("click", () => {
-      localStorage.removeItem(AUTH_PASS_HASH_KEY);
-      localStorage.removeItem(AUTH_SESSION_KEY);
-      localStorage.removeItem(GH_TOKEN_KEY);
-      localStorage.removeItem(PREFS_KEY);
-      authPasswordInput.value = "";
-      ghTokenInput.value = "";
-      schoolNumInput.value = "";
-      pinCodeInput.value = "";
-      studentNumInput.value = "";
-      lockStudentNumber = false;
-      updateSeqLockUI();
-      updateAuthUI(false, false);
-      setAuthMsg("تم حذف الحساب والبيانات المحلية.", "ok");
-    });
-
-    function bindDigits(inputEl, onChange) {
-      inputEl.addEventListener("input", () => {
-        const cleaned = String(inputEl.value || "").replace(/[^0-9]/g, "");
-        if (inputEl.value !== cleaned) inputEl.value = cleaned;
-        if (onChange) onChange();
+    function bindAutoGrowTextareas() {
+      document.querySelectorAll(".auto-grow-textarea").forEach((ta) => {
+        autoGrowTextarea(ta);
+        ta.addEventListener("input", () => autoGrowTextarea(ta));
       });
     }
-    bindDigits(schoolNumInput, savePrefs);
-    bindDigits(pinCodeInput, savePrefs);
-    bindDigits(studentNumInput, savePrefs);
-    bindDigits(filterSchoolInput, renderFileList);
-    bindDigits(filterPinInput, renderFileList);
-    bindDigits(filterStudentInput, renderFileList);
 
-    function updateSeqLockUI() {
-      seqLockBtn.classList.toggle("locked", lockStudentNumber);
-      seqLockBtn.textContent = lockStudentNumber ? "مثبّت" : "تثبيت الرقم";
-      seqHint.textContent = lockStudentNumber ? "لن يتغير بعد الرفع" : "يزيد +1 بعد كل رفع";
+    function showToast(msg) {
+      const t = el("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
     }
-    seqLockBtn.addEventListener("click", () => {
-      lockStudentNumber = !lockStudentNumber;
-      updateSeqLockUI();
-      savePrefs();
-    });
 
-    function loadPrefs() {
+    function placeAuthForms(isLoggedIn) {
+      const gateScreen = el("auth-gate-screen");
+      const mainScreen = el("app-main-screen");
+      if (!authFormsWrapper || !gateScreen || !mainScreen) return;
+      if (isLoggedIn) {
+        gateScreen.classList.add("hidden-view");
+        mainScreen.classList.remove("hidden-view");
+        if (modalCardInner && authFormsWrapper.parentElement !== modalCardInner) {
+          modalCardInner.insertBefore(authFormsWrapper, modalMsgEl || null);
+        }
+      } else {
+        mainScreen.classList.add("hidden-view");
+        gateScreen.classList.remove("hidden-view");
+        el("parent-auth-modal")?.classList.remove("open");
+        if (authGateSlot && authFormsWrapper.parentElement !== authGateSlot) {
+          authGateSlot.appendChild(authFormsWrapper);
+        }
+      }
+    }
+
+    function showOneTimeWelcomeIfNeeded(uid) {
+      const banner = el("one-time-welcome-banner");
+      if (!banner || !uid) return;
+      const key = WELCOME_SEEN_PREFIX + uid;
       try {
-        const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
-        if (p.schoolNum) schoolNumInput.value = String(p.schoolNum).replace(/[^0-9]/g, "");
-        if (p.pin) pinCodeInput.value = String(p.pin).replace(/[^0-9]/g, "");
-        if (p.studentNum) studentNumInput.value = String(p.studentNum).replace(/[^0-9]/g, "");
-        lockStudentNumber = Boolean(p.lockStudentNumber);
-        const savedToken = localStorage.getItem(GH_TOKEN_KEY) || "";
-        if (savedToken) ghTokenInput.value = savedToken;
-      } catch (_) {}
-      updateSeqLockUI();
+        if (localStorage.getItem(key) === "1") {
+          banner.classList.add("hidden-view");
+          return;
+        }
+        banner.classList.remove("hidden-view");
+        localStorage.setItem(key, "1");
+      } catch (_) {
+        banner.classList.add("hidden-view");
+      }
     }
 
-    function savePrefs() {
-      try {
-        localStorage.setItem(PREFS_KEY, JSON.stringify({
-          schoolNum: schoolNumInput.value.trim(),
-          pin: pinCodeInput.value.trim(),
-          studentNum: studentNumInput.value.trim(),
-          lockStudentNumber
-        }));
-      } catch (_) {}
+    function cleanDigits(v) { return String(v || "").replace(/[^0-9]/g, "").trim(); }
+    function readSeqCache() { try { return JSON.parse(localStorage.getItem(SEQ_CACHE_KEY) || "{}"); } catch (_) { return {}; } }
+    function writeSeqCache(map) { try { localStorage.setItem(SEQ_CACHE_KEY, JSON.stringify(map)); } catch (_) {} }
+
+    function formatTimestampAr(dateObj = new Date()) {
+      try { return new Intl.DateTimeFormat("ar-DZ", { dateStyle: "full", timeStyle: "medium" }).format(dateObj); }
+      catch (_) { return dateObj.toISOString(); }
     }
 
-    function incrementStudentNumber(rawValue) {
-      const cleaned = String(rawValue || "").replace(/[^0-9]/g, "");
-      if (!cleaned) return "";
-      const match = cleaned.match(/^(0*)(\d+)$/);
-      if (!match) return String((parseInt(cleaned, 10) || 0) + 1);
-      const nextStr = String(BigInt(match[2]) + 1n);
-      return match[1].length > 0 && nextStr.length < cleaned.length
-        ? nextStr.padStart(cleaned.length, "0") : nextStr;
+    function resolveGuardianEmails() {
+      let prefs = {};
+      try { prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); } catch (_) {}
+      const c4 = prefs.contacts4 || {};
+      const list = [el("gear-email-input")?.value, c4.email, el("gear-guardian-email")?.value, auth.currentUser?.email]
+        .map((v) => String(v || "").trim().toLowerCase()).filter(Boolean);
+      return Array.from(new Set(list));
     }
 
-    function loadMetaCache() {
-      try { return JSON.parse(localStorage.getItem(META_CACHE_KEY) || "{}"); }
-      catch (_) { return {}; }
-    }
-    function saveMetaCache(map) {
-      try { localStorage.setItem(META_CACHE_KEY, JSON.stringify(map)); }
-      catch (_) {}
-    }
-    function toBase64UrlFromBytes(bytes) {
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    }
-    async function fileToBase64(file) {
-      const bytes = new Uint8Array(await file.arrayBuffer());
+    function textToBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
       let bin = "";
       for (let i = 0; i < bytes.length; i += 0x8000) {
         bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
       }
       return btoa(bin);
     }
-    async function signLocalAdapter({ url, refLabel, schoolNum, pin, studentNum }) {
-      const enc = new TextEncoder();
-      const payloadPart = toBase64UrlFromBytes(enc.encode(JSON.stringify({
-        url, ref: refLabel || "", schoolNum, studentNum: studentNum || "",
-        pin: pin || "", pins: pin ? [pin] : [], sourceEmail: REQUIRED_EMAIL, iat: Date.now()
-      })));
-      const key = await crypto.subtle.importKey("raw", enc.encode(LOCAL_DEV_HMAC_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-      const sigPart = toBase64UrlFromBytes(new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(payloadPart))));
-      return { cipher: `${SIGNED_PREFIX}${payloadPart}.${sigPart}`, modeLabel: "موقّع HMAC-SHA256" };
-    }
-    function encodeRepoPath(path) { return path.split("/").map(encodeURIComponent).join("/"); }
 
-    async function ghRequest(path, { method = "GET", body = null, token = "" } = {}) {
-      const headers = { Accept: "application/vnd.github+json" };
-      if (token) headers.Authorization = `Bearer ${token}`;
-      if (body) headers["Content-Type"] = "application/json";
-      const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}${path}`, {
-        method, headers, body: body ? JSON.stringify(body) : null
+    function encodeRepoPath(path) {
+      return path.split("/").map(encodeURIComponent).join("/");
+    }
+
+    async function uploadUnencryptedJsonToGitHub(payload) {
+      const fileName = `card_${payload.schoolNum || "0"}_${payload.teacherPin || "0"}_${payload.studentNum || "0"}_${payload.parentUid}.json`;
+      const fullPath = `${GH_FOLDER_PATH}/${fileName}`;
+      const encodedPath = encodeRepoPath(fullPath);
+      const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${encodedPath}`;
+
+      let existingSha = "";
+      try {
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(GH_BRANCH)}`, {
+          headers: { Accept: "application/vnd.github+json" }
+        });
+        if (getRes.ok) {
+          const getData = await getRes.json();
+          existingSha = getData?.sha || "";
+        }
+      } catch (_) {}
+
+      const body = {
+        message: `Sync parent card ${fileName}`,
+        content: textToBase64Utf8(JSON.stringify(payload, null, 2)),
+        branch: GH_BRANCH
+      };
+      if (existingSha) body.sha = existingSha;
+
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers: {
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
       });
-      if (res.status === 404) return null;
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || `GitHub API error (${res.status})`);
-      return data;
-    }
 
-    async function upsertGitHubFile(fullPath, file, message, token) {
-      const encodedPath = encodeRepoPath(fullPath);
-      const existing = await ghRequest(`/contents/${encodedPath}?ref=${encodeURIComponent(GH_BRANCH)}`, { token });
-      const payload = { message, content: await fileToBase64(file), branch: GH_BRANCH };
-      if (existing?.sha) payload.sha = existing.sha;
-      return ghRequest(`/contents/${encodedPath}`, { method: "PUT", body: payload, token });
-    }
-
-    async function deleteGitHubFile(fullPath, message, token) {
-      const encodedPath = encodeRepoPath(fullPath);
-      const existing = await ghRequest(`/contents/${encodedPath}?ref=${encodeURIComponent(GH_BRANCH)}`, { token });
-      if (!existing?.sha) return;
-      return ghRequest(`/contents/${encodedPath}`, { method: "DELETE", body: { message, sha: existing.sha, branch: GH_BRANCH }, token });
-    }
-
-    function renderQrCard(cipherText) {
-      qrcodeSource.innerHTML = "";
-      qrHolder.innerHTML = "";
-      let ok = false;
-      for (const lvl of [QRCode.CorrectLevel.M, QRCode.CorrectLevel.L, QRCode.CorrectLevel.H]) {
-        try {
-          qrcodeSource.innerHTML = "";
-          new QRCode(qrcodeSource, { text: cipherText, width: 360, height: 360, colorDark: "#000", colorLight: "#fff", correctLevel: lvl });
-          if (qrcodeSource.querySelector("canvas") || qrcodeSource.querySelector("img")) { ok = true; break; }
-        } catch (_) {}
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(errData.message || `GitHub HTTP ${putRes.status}`);
       }
-      if (!ok) return false;
-      const src = qrcodeSource.querySelector("canvas") || qrcodeSource.querySelector("img");
-      const canvas = document.createElement("canvas");
-      const qrSize = 360, pad = 32;
-      canvas.width = qrSize + pad * 2; canvas.height = qrSize + pad * 2;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(src, pad, pad, qrSize, qrSize);
-      lastQrCanvas = canvas;
-      const thumb = document.createElement("canvas");
-      thumb.width = 74; thumb.height = 74;
-      thumb.getContext("2d").drawImage(canvas, 0, 0, 74, 74);
-      qrHolder.appendChild(thumb);
+      return fullPath;
+    }
+
+    async function deleteOldParentCardsForUser(uid, keepDocId = "") {
+      try {
+        const q = query(collection(db, "parent_cards"), where("parentUid", "==", uid));
+        const snap = await getDocs(q);
+        const deletions = [];
+        snap.forEach((docSnap) => {
+          if (docSnap.id !== keepDocId) {
+            deletions.push(deleteDoc(doc(db, "parent_cards", docSnap.id)));
+          }
+        });
+        await Promise.allSettled(deletions);
+      } catch (_) {}
+    }
+
+    async function sendGuardianEmailNotification({ eventType, eventLabelAr, extra = {} }) {
+      const recipients = resolveGuardianEmails();
+      const timestampIso = new Date().toISOString();
+      const timestampAr = formatTimestampAr(new Date());
+      const schoolNum = cleanDigits(el("school-num-input")?.value || "");
+      const teacherPin = cleanDigits(el("pin-code-input")?.value || "");
+      const studentNum = String(el("student-num-input")?.value || "");
+      const studentName = `${el("first-name-input")?.value || ""} ${el("last-name-input")?.value || ""}`.trim();
+      const logEntry = { eventType, eventLabelAr, recipients, schoolNum, teacherPin, studentNum, studentName, timestampIso, timestampAr, ...extra };
+
+      try {
+        const logs = JSON.parse(localStorage.getItem(ADMIN_LOGS_KEY) || "[]");
+        logs.unshift(logEntry);
+        localStorage.setItem(ADMIN_LOGS_KEY, JSON.stringify(logs.slice(0, 100)));
+      } catch (_) {}
+
+      const uid = auth.currentUser?.uid || "guest";
+      const notifId = `${schoolNum || "0"}_${teacherPin || "0"}_${studentNum || "0"}_${uid}_${Date.now()}`;
+      try {
+        await setDoc(doc(db, "parent_notifications", notifId), {
+          ...logEntry,
+          parentUid: auth.currentUser?.uid || null,
+          status: recipients.length ? "queued_for_guardian" : "no_recipient_email",
+          createdAt: serverTimestamp()
+        }, { merge: true });
+      } catch (_) {}
+
+      return logEntry;
+    }
+
+    function getLocalMaxStudentNum(schoolNum, pin) {
+      const pairKey = `${schoolNum}__${pin}`;
+      const cache = readSeqCache();
+      let maxNum = Number(cache[pairKey] || 0);
+      try {
+        const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+        if (String(prefs.schoolNum || "") === schoolNum && String(prefs.pin || "") === pin) {
+          const n = parseInt(String(prefs.studentNum || "0"), 10);
+          if (!Number.isNaN(n) && n > maxNum) maxNum = n;
+        }
+      } catch (_) {}
+      return maxNum;
+    }
+
+    async function computeNextStudentNum(schoolNum, pin, existingStudentNum = "") {
+      if (existingStudentNum) return String(existingStudentNum);
+      const s = cleanDigits(schoolNum);
+      const p = cleanDigits(pin);
+      if (!s || !p) return "";
+      let maxNum = getLocalMaxStudentNum(s, p);
+      try {
+        const q = query(collection(db, "parent_cards"), where("schoolNum", "==", s), where("teacherPin", "==", p));
+        const snap = await getDocs(q);
+        snap.forEach((docSnap) => {
+          const n = parseInt(String((docSnap.data() || {}).studentNum || "0"), 10);
+          if (!Number.isNaN(n) && n > maxNum) maxNum = n;
+        });
+      } catch (_) {}
+      const nextNum = String(Math.max(1, maxNum + 1));
+      const cache = readSeqCache();
+      cache[`${s}__${p}`] = Math.max(Number(cache[`${s}__${p}`] || 0), Number(nextNum));
+      writeSeqCache(cache);
+      return nextNum;
+    }
+
+    function setStudentNumFields(val, label = "تلقائي") {
+      ["student-num-input", "parent-signup-student", "gear-student-num"].forEach((id) => {
+        const node = el(id);
+        if (node) node.value = val || "";
+      });
+      const prof = el("p-profile-student");
+      if (prof) prof.textContent = val || "—";
+      const badge = el("student-seq-badge");
+      if (badge) badge.textContent = label;
+    }
+
+    function calcAgeFromDob(dobStr) {
+      if (!dobStr) return null;
+      const [y, m, d] = dobStr.split("-").map(Number);
+      if (!y || !m || !d) return null;
+      const now = new Date();
+      let age = now.getFullYear() - y;
+      const monthDiff = (now.getMonth() + 1) - m;
+      if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < d)) age--;
+      return age >= 0 && age <= 130 ? age : null;
+    }
+    function formatAgeLabel(age) {
+      if (age === null || age === undefined) return "—";
+      if (age === 0) return "أقل من سنة";
+      if (age === 1) return "سنة واحدة";
+      if (age === 2) return "سنتان";
+      if (age >= 3 && age <= 10) return `${age} سنوات`;
+      return `${age} سنة`;
+    }
+
+    function normalizePhone(raw) { return String(raw || "").replace(/[^\d+]/g, ""); }
+    function normalizeWa(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      const digits = s.replace(/\D/g, "");
+      return digits ? `https://wa.me/${digits}` : "";
+    }
+    function normalizeGoogleMapsUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s)}`;
+    }
+
+    function syncContactLinks() {
+      let prefs = {};
+      try { prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); } catch (_) {}
+      const c4 = prefs.contacts4 || {};
+      const phoneVal = (el("gear-phone-input")?.value || c4.phone || "").trim();
+      const waVal = (el("gear-whatsapp-input")?.value || c4.whatsapp || "").trim();
+      const mailVal = (el("gear-email-input")?.value || c4.email || el("gear-guardian-email")?.value || auth.currentUser?.email || "").trim();
+      const mapVal = (el("gear-home-maps")?.value || c4.homeMaps || prefs.homeMaps || "").trim();
+      const cleanPhone = normalizePhone(phoneVal);
+      const waDigits = waVal.replace(/\D/g, "");
+      const waNative = waDigits ? `whatsapp://send?phone=${waDigits}` : normalizeWa(waVal);
+      const mapNative = normalizeGoogleMapsUrl(mapVal);
+      const setLink = (id, href, enabled) => {
+        const a = el(id);
+        if (!a) return;
+        a.href = href || "#";
+        a.classList.toggle("disabled", !enabled || !href);
+      };
+      setLink("phone-tel-link", cleanPhone ? `tel:${cleanPhone}` : "", Boolean(cleanPhone));
+      setLink("social-wa-btn", waNative, Boolean(waNative));
+      setLink("guardian-mail-link", mailVal ? `mailto:${mailVal}` : "", Boolean(mailVal));
+      setLink("home-maps-link", mapNative, Boolean(mapNative));
+      const dob = el("dob-input")?.value || el("gear-dob")?.value || "";
+      const ageBadge = el("auto-age-badge");
+      if (ageBadge) ageBadge.textContent = formatAgeLabel(calcAgeFromDob(dob));
+    }
+
+    function savePrefsLocal(extra = {}) {
+      try {
+        const prev = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+        const next = {
+          ...prev,
+          schoolNum: cleanDigits(el("school-num-input")?.value || ""),
+          pin: cleanDigits(el("pin-code-input")?.value || ""),
+          studentNum: String(el("student-num-input")?.value || ""),
+          firstName: el("first-name-input")?.value || "",
+          lastName: el("last-name-input")?.value || "",
+          dob: el("dob-input")?.value || "",
+          birthPlace: el("birth-place-input")?.value || "",
+          fatherName: el("father-name-input")?.value || "",
+          motherFirstName: el("mother-first-name-input")?.value || "",
+          motherLastName: el("mother-last-name-input")?.value || "",
+          bloodType: el("blood-type-input")?.value || "",
+          allergy: el("allergy-input")?.value || DEFAULT_MEDICAL_TEXT,
+          diseases: el("diseases-input")?.value || DEFAULT_MEDICAL_TEXT,
+          ...extra
+        };
+        localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      } catch (_) {}
+    }
+
+    const modal = el("parent-auth-modal");
+    const openModalBtn = el("open-parent-auth-modal-btn");
+    const closeModalBtn = el("close-parent-auth-modal-btn");
+    const topGearBtn = el("top-gear-settings-btn");
+    const modalGearBtn = el("btn-parent-gear");
+    const settingsPanel = el("parent-gear-settings-panel");
+    const tabLogin = el("tab-parent-login");
+    const tabSignup = el("tab-parent-signup");
+    const loginForm = el("parent-login-form");
+    const signupForm = el("parent-signup-form");
+    const msgBox = el("parent-modal-msg");
+    const gateMsgBox = el("gate-modal-msg");
+
+    function setMsg(text, isErr = false) {
+      const target = auth.currentUser ? msgBox : gateMsgBox;
+      if (!target) return;
+      target.textContent = text;
+      target.className = isErr ? "error" : "success";
+    }
+
+    openModalBtn?.addEventListener("click", () => { modal?.classList.add("open"); document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea); });
+    closeModalBtn?.addEventListener("click", () => modal?.classList.remove("open"));
+    modal?.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    topGearBtn?.addEventListener("click", () => { modal?.classList.add("open"); settingsPanel?.classList.add("open"); document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea); });
+    modalGearBtn?.addEventListener("click", () => { settingsPanel?.classList.toggle("open"); modalGearBtn.classList.toggle("active"); document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea); });
+
+    tabLogin?.addEventListener("click", () => {
+      tabLogin.classList.add("active"); tabSignup?.classList.remove("active");
+      loginForm?.classList.remove("hidden-view"); signupForm?.classList.add("hidden-view");
+      if (msgBox) msgBox.className = ""; if (gateMsgBox) gateMsgBox.className = "";
+    });
+    tabSignup?.addEventListener("click", () => {
+      tabSignup.classList.add("active"); tabLogin?.classList.remove("active");
+      signupForm?.classList.remove("hidden-view"); loginForm?.classList.add("hidden-view");
+      if (msgBox) msgBox.className = ""; if (gateMsgBox) gateMsgBox.className = "";
+      document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea);
+    });
+
+    document.querySelectorAll(".toggle-pass-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = el(btn.getAttribute("data-target"));
+        if (!target) return;
+        const isPw = target.type === "password";
+        target.type = isPw ? "text" : "password";
+        btn.textContent = isPw ? "إخفاء" : "إظهار";
+      });
+    });
+
+    async function verifyAccountPassword(password) {
+      const user = auth.currentUser;
+      if (!user || !user.email) return { ok: false, error: "يجب تسجيل الدخول أولاً." };
+      await user.reload().catch(() => {});
+      if (!user.emailVerified) return { ok: false, error: "يجب تأكيد البريد الإلكتروني أولاً قبل تعديل البيانات." };
+      const pw = String(password || "");
+      if (!pw) return { ok: false, error: "أدخل كلمة مرور الإيميل لتأكيد التغيير." };
+      try {
+        const cred = EmailAuthProvider.credential(user.email, pw);
+        await reauthenticateWithCredential(user, cred);
+        return { ok: true };
+      } catch (_) {
+        return { ok: false, error: "كلمة مرور الإيميل غير صحيحة." };
+      }
+    }
+
+    function applyGearFieldsToMainView(data) {
+      if (el("school-num-input")) el("school-num-input").value = data.schoolNum || "";
+      if (el("pin-code-input")) el("pin-code-input").value = data.teacherPin || "";
+      if (el("first-name-input")) el("first-name-input").value = data.student.firstName || "";
+      if (el("last-name-input")) el("last-name-input").value = data.student.lastName || "";
+      if (el("dob-input")) el("dob-input").value = data.student.dob || "";
+      if (el("birth-place-input")) el("birth-place-input").value = data.student.birthPlace || "";
+      if (el("father-name-input")) el("father-name-input").value = data.parents.fatherName || "";
+      if (el("mother-first-name-input")) el("mother-first-name-input").value = data.parents.motherFirstName || "";
+      if (el("mother-last-name-input")) el("mother-last-name-input").value = data.parents.motherLastName || "";
+      if (el("blood-type-input")) el("blood-type-input").value = data.medical.bloodType || "";
+      if (el("allergy-input")) { el("allergy-input").value = data.medical.allergy || DEFAULT_MEDICAL_TEXT; autoGrowTextarea(el("allergy-input")); }
+      if (el("diseases-input")) { el("diseases-input").value = data.medical.diseases || DEFAULT_MEDICAL_TEXT; autoGrowTextarea(el("diseases-input")); }
+      setStudentNumFields(data.studentNum || "", data.studentNum ? `#${data.studentNum}` : "تلقائي");
+    }
+
+    function collectGearData(fallbackEmail = "") {
+      const schoolNum = cleanDigits(el("parent-school-num")?.value || el("school-num-input")?.value || "");
+      const teacherPin = cleanDigits(el("parent-teacher-pin")?.value || el("pin-code-input")?.value || "");
+      const email = (el("gear-email-input")?.value || el("gear-guardian-email")?.value || fallbackEmail || "").trim().toLowerCase();
+      const student = {
+        firstName: (el("gear-first-name")?.value || "").trim(),
+        lastName: (el("gear-last-name")?.value || "").trim(),
+        dob: (el("gear-dob")?.value || "").trim(),
+        birthPlace: (el("gear-birth-place")?.value || "").trim()
+      };
+      const parents = {
+        fatherName: (el("gear-father-name")?.value || "").trim(),
+        motherFirstName: (el("gear-mother-first")?.value || "").trim(),
+        motherLastName: (el("gear-mother-last")?.value || "").trim()
+      };
+      const medical = {
+        bloodType: (el("gear-blood-type")?.value || "").trim(),
+        allergy: (el("gear-allergy")?.value || "").trim() || DEFAULT_MEDICAL_TEXT,
+        diseases: (el("gear-diseases")?.value || "").trim() || DEFAULT_MEDICAL_TEXT
+      };
+      const contacts4 = {
+        phone: (el("gear-phone-input")?.value || "").trim(),
+        phoneOwner: el("gear-phone-owner")?.value || "father",
+        whatsapp: (el("gear-whatsapp-input")?.value || "").trim(),
+        whatsappOwner: el("gear-whatsapp-owner")?.value || "father",
+        email,
+        emailOwner: el("gear-email-owner")?.value || "father",
+        homeMaps: (el("gear-home-maps")?.value || "").trim()
+      };
+      return { schoolNum, teacherPin, email, student, parents, medical, contacts4 };
+    }
+
+    async function loadBestParentCard(uid, cardDocId = "") {
+      if (cardDocId) {
+        const direct = await getDoc(doc(db, "parent_cards", cardDocId)).catch(() => null);
+        if (direct && direct.exists()) return direct.data() || {};
+      }
+      const q = query(collection(db, "parent_cards"), where("parentUid", "==", uid));
+      const snap = await getDocs(q).catch(() => null);
+      if (snap && !snap.empty) {
+        let best = snap.docs[0].data() || {};
+        snap.forEach((d) => {
+          const cur = d.data() || {};
+          const curScore = Object.keys(cur.contacts || {}).length + Object.keys(cur.student || {}).length;
+          const bestScore = Object.keys(best.contacts || {}).length + Object.keys(best.student || {}).length;
+          if (curScore >= bestScore) best = cur;
+        });
+        return best;
+      }
+      return {};
+    }
+
+    signupForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const schoolNum = cleanDigits(el("parent-signup-school")?.value || "");
+      const teacherPin = cleanDigits(el("parent-signup-pin")?.value || "");
+      const email = (el("parent-signup-email")?.value || "").trim().toLowerCase();
+      const password = el("parent-signup-password")?.value || "";
+      const confirm = el("parent-signup-password-confirm")?.value || "";
+
+      if (!schoolNum || !teacherPin) return setMsg("أدخل رقم المدرسة و PIN المعلم.", true);
+      if (password !== confirm) return setMsg("كلمتا المرور غير متطابقتين.", true);
+
+      const student = {
+        firstName: (el("signup-first-name")?.value || "").trim(),
+        lastName: (el("signup-last-name")?.value || "").trim(),
+        dob: (el("signup-dob")?.value || "").trim(),
+        birthPlace: (el("signup-birth-place")?.value || "").trim()
+      };
+      const medical = {
+        bloodType: (el("signup-blood-type")?.value || "").trim(),
+        allergy: (el("signup-allergy")?.value || "").trim() || DEFAULT_MEDICAL_TEXT,
+        diseases: (el("signup-diseases")?.value || "").trim() || DEFAULT_MEDICAL_TEXT
+      };
+      const parents = {
+        fatherName: (el("signup-father-name")?.value || "").trim(),
+        motherFirstName: (el("signup-mother-first")?.value || "").trim(),
+        motherLastName: (el("signup-mother-last")?.value || "").trim()
+      };
+      const phoneVal = (el("signup-phone-input")?.value || "").trim();
+      const phoneOwner = el("signup-phone-owner")?.value || "father";
+      const waVal = (el("signup-whatsapp-input")?.value || "").trim();
+      const waOwner = el("signup-whatsapp-owner")?.value || "father";
+      const mailVal = (el("signup-email-input")?.value || email || "").trim();
+      const mailOwner = el("signup-email-owner")?.value || "father";
+      const mapVal = (el("signup-home-maps")?.value || "").trim();
+      const contacts = {
+        phone: phoneVal, phoneOwner,
+        fatherPhone: phoneOwner === "father" ? phoneVal : "",
+        motherPhone: phoneOwner === "mother" ? phoneVal : "",
+        whatsapp: waVal, whatsappOwner: waOwner,
+        email: mailVal, emailOwner: mailOwner,
+        homeMaps: mapVal
+      };
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await sendEmailVerification(cred.user);
+
+        const cardDocId = `${schoolNum}_${teacherPin}_pending_${cred.user.uid}`;
+        await setDoc(doc(db, "parent_users", cred.user.uid), {
+          uid: cred.user.uid, email, appRole: "parent",
+          schoolNum, teacherPin, studentNum: "", emailVerified: false,
+          cardDocId, updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        await setDoc(doc(db, "parent_cards", cardDocId), {
+          parentUid: cred.user.uid, parentEmail: email, appRole: "parent",
+          schoolNum, teacherPin, studentNum: "", emailVerified: false,
+          student, medical, parents, contacts, updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        if (el("parent-school-num")) el("parent-school-num").value = schoolNum;
+        if (el("parent-teacher-pin")) el("parent-teacher-pin").value = teacherPin;
+        if (el("gear-first-name")) el("gear-first-name").value = student.firstName;
+        if (el("gear-last-name")) el("gear-last-name").value = student.lastName;
+        if (el("gear-dob")) el("gear-dob").value = student.dob;
+        if (el("gear-birth-place")) el("gear-birth-place").value = student.birthPlace;
+        if (el("gear-father-name")) el("gear-father-name").value = parents.fatherName;
+        if (el("gear-mother-first")) el("gear-mother-first").value = parents.motherFirstName;
+        if (el("gear-mother-last")) el("gear-mother-last").value = parents.motherLastName;
+        if (el("gear-blood-type")) el("gear-blood-type").value = medical.bloodType;
+        if (el("gear-allergy")) { el("gear-allergy").value = medical.allergy; autoGrowTextarea(el("gear-allergy")); }
+        if (el("gear-diseases")) { el("gear-diseases").value = medical.diseases; autoGrowTextarea(el("gear-diseases")); }
+        if (el("gear-phone-input")) el("gear-phone-input").value = contacts.phone;
+        if (el("gear-phone-owner")) el("gear-phone-owner").value = contacts.phoneOwner;
+        if (el("gear-whatsapp-input")) el("gear-whatsapp-input").value = contacts.whatsapp;
+        if (el("gear-whatsapp-owner")) el("gear-whatsapp-owner").value = contacts.whatsappOwner;
+        if (el("gear-email-input")) el("gear-email-input").value = contacts.email;
+        if (el("gear-email-owner")) el("gear-email-owner").value = contacts.emailOwner;
+        if (el("gear-home-maps")) el("gear-home-maps").value = contacts.homeMaps;
+
+        applyGearFieldsToMainView({ schoolNum, teacherPin, studentNum: "", student, parents, medical });
+        savePrefsLocal({ studentNum: "", guardianEmail: email, contacts4: contacts, homeMaps: contacts.homeMaps });
+        syncContactLinks();
+        showOneTimeWelcomeIfNeeded(cred.user.uid);
+        setMsg("تم إنشاء الحساب وإرسال رابط التأكيد إلى الإيميل. سيتم توليد رقم التلميذ تلقائياً بعد تأكيد الحساب.", false);
+      } catch (err) {
+        setMsg("تعذر إنشاء الحساب: " + (err.code || err.message), true);
+      }
+    });
+
+    async function finalizeVerificationAndGenerateNumber(user) {
+      await user.reload();
+      if (!user.emailVerified) return false;
+
+      const userRef = doc(db, "parent_users", user.uid);
+      const snap = await getDoc(userRef).catch(() => null);
+      const pd = (snap && snap.exists()) ? (snap.data() || {}) : {};
+      const schoolNum = cleanDigits(pd.schoolNum || el("parent-school-num")?.value || el("school-num-input")?.value || "");
+      const teacherPin = cleanDigits(pd.teacherPin || el("parent-teacher-pin")?.value || el("pin-code-input")?.value || "");
+
+      let studentNum = String(pd.studentNum || "").trim();
+      if (!studentNum && schoolNum && teacherPin) {
+        studentNum = await computeNextStudentNum(schoolNum, teacherPin, "");
+      }
+
+      const cardDocId = studentNum
+        ? `${schoolNum}_${teacherPin}_${studentNum}_${user.uid}`
+        : (pd.cardDocId || `${schoolNum}_${teacherPin}_pending_${user.uid}`);
+
+      const cardData = await loadBestParentCard(user.uid, cardDocId);
+      const student = cardData.student || {};
+      const parents = cardData.parents || {};
+      const medical = {
+        bloodType: (cardData.medical || {}).bloodType || "",
+        allergy: (cardData.medical || {}).allergy || DEFAULT_MEDICAL_TEXT,
+        diseases: (cardData.medical || {}).diseases || DEFAULT_MEDICAL_TEXT
+      };
+      const contacts = cardData.contacts || {};
+
+      await setDoc(userRef, {
+        schoolNum, teacherPin, studentNum, emailVerified: true, cardDocId, updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      await setDoc(doc(db, "parent_cards", cardDocId), {
+        parentUid: user.uid,
+        parentEmail: (user.email || "").toLowerCase(),
+        schoolNum, teacherPin, studentNum, emailVerified: true,
+        student, parents, medical, contacts,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      setStudentNumFields(studentNum, studentNum ? `#${studentNum}` : "تلقائي");
+      if (el("p-profile-school")) el("p-profile-school").textContent = schoolNum || "—";
+      if (el("p-profile-pin")) el("p-profile-pin").textContent = teacherPin || "—";
+      if (el("school-num-input")) el("school-num-input").value = schoolNum;
+      if (el("pin-code-input")) el("pin-code-input").value = teacherPin;
+      if (el("parent-school-num")) el("parent-school-num").value = schoolNum;
+      if (el("parent-teacher-pin")) el("parent-teacher-pin").value = teacherPin;
+
+      if (el("gear-first-name")) el("gear-first-name").value = student.firstName || "";
+      if (el("gear-last-name")) el("gear-last-name").value = student.lastName || "";
+      if (el("gear-dob")) el("gear-dob").value = student.dob || "";
+      if (el("gear-birth-place")) el("gear-birth-place").value = student.birthPlace || "";
+      if (el("first-name-input")) el("first-name-input").value = student.firstName || "";
+      if (el("last-name-input")) el("last-name-input").value = student.lastName || "";
+      if (el("dob-input")) el("dob-input").value = student.dob || "";
+      if (el("birth-place-input")) el("birth-place-input").value = student.birthPlace || "";
+
+      if (el("gear-father-name")) el("gear-father-name").value = parents.fatherName || "";
+      if (el("gear-mother-first")) el("gear-mother-first").value = parents.motherFirstName || "";
+      if (el("gear-mother-last")) el("gear-mother-last").value = parents.motherLastName || "";
+      if (el("father-name-input")) el("father-name-input").value = parents.fatherName || "";
+      if (el("mother-first-name-input")) el("mother-first-name-input").value = parents.motherFirstName || "";
+      if (el("mother-last-name-input")) el("mother-last-name-input").value = parents.motherLastName || "";
+
+      if (el("gear-blood-type")) el("gear-blood-type").value = medical.bloodType || "";
+      if (el("gear-allergy")) { el("gear-allergy").value = medical.allergy; autoGrowTextarea(el("gear-allergy")); }
+      if (el("gear-diseases")) { el("gear-diseases").value = medical.diseases; autoGrowTextarea(el("gear-diseases")); }
+      if (el("blood-type-input")) el("blood-type-input").value = medical.bloodType || "";
+      if (el("allergy-input")) { el("allergy-input").value = medical.allergy; autoGrowTextarea(el("allergy-input")); }
+      if (el("diseases-input")) { el("diseases-input").value = medical.diseases; autoGrowTextarea(el("diseases-input")); }
+
+      if (el("gear-phone-input")) el("gear-phone-input").value = contacts.phone || "";
+      if (el("gear-phone-owner")) el("gear-phone-owner").value = contacts.phoneOwner || "father";
+      if (el("gear-whatsapp-input")) el("gear-whatsapp-input").value = contacts.whatsapp || "";
+      if (el("gear-whatsapp-owner")) el("gear-whatsapp-owner").value = contacts.whatsappOwner || "father";
+      if (el("gear-email-input")) el("gear-email-input").value = contacts.email || "";
+      if (el("gear-email-owner")) el("gear-email-owner").value = contacts.emailOwner || "father";
+      if (el("gear-home-maps")) el("gear-home-maps").value = contacts.homeMaps || "";
+
+      savePrefsLocal({
+        studentNum,
+        guardianEmail: contacts.email || user.email || "",
+        contacts4: contacts,
+        homeMaps: contacts.homeMaps || ""
+      });
+      syncContactLinks();
       return true;
     }
 
-    function switchTab(mode) {
-      const isUpload = mode === "upload";
-      tabUpload.classList.toggle("active", isUpload);
-      tabManage.classList.toggle("active", !isUpload);
-      panelUpload.classList.toggle("active", isUpload);
-      panelManage.classList.toggle("active", !isUpload);
-      if (!isUpload) loadFilesList();
-    }
-    tabUpload.addEventListener("click", () => switchTab("upload"));
-    tabManage.addEventListener("click", () => switchTab("manage"));
-
-    function validateAnyFile(file) {
-      if (!file) return "لم يتم اختيار ملف.";
-      if (file.size > MAX_BYTES) return "حجم الملف يتجاوز 25 MB.";
-      return null;
-    }
-    function formatBytes(bytes) {
-      if (!bytes && bytes !== 0) return "";
-      if (bytes < 1024) return `${bytes} B`;
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-    }
-    function selectFile(file) {
-      const err = validateAnyFile(file);
-      resultCard.style.display = "none";
-      if (err) {
-        selectedFile = null;
-        uploadBtn.disabled = true;
-        dropzoneTitle.textContent = "اختر أو اسحب أي ملف هنا";
-        setFeedback(uploadFeedback, err, "err");
-        return;
-      }
-      selectedFile = file;
-      syncGreenLightUI();
-      dropzoneTitle.textContent = file.name;
-      dropzoneMeta.textContent = `${formatBytes(file.size)} • جاهز للرفع والتوقيع`;
-      setFeedback(uploadFeedback, "", "");
-    }
-
-    fileInput.addEventListener("change", (e) => selectFile(e.target.files?.[0] || null));
-    ["dragenter", "dragover"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("dragover"); }));
-    ["dragleave", "drop"].forEach((ev) => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); }));
-    dropzone.addEventListener("drop", (e) => selectFile(e.dataTransfer?.files?.[0] || null));
-
-    uploadBtn.addEventListener("click", async () => {
-      if (!selectedFile) return;
-      if (!canReadProtectedFiles()) return setFeedback(uploadFeedback, "فعّل الحساب المعتمد ورمز GitHub أولاً.", "err");
-      const token = getGhToken();
-      const schoolNum = schoolNumInput.value.trim();
-      const pin = pinCodeInput.value.trim();
-      const studentNum = studentNumInput.value.trim();
-      if (!schoolNum || !pin) return setFeedback(uploadFeedback, "أدخل رقم المدرسة ورمز PIN.", "err");
-      savePrefs();
-
-      const safeName = selectedFile.name.replace(/[^\w.\-]/g, "_");
-      const fullPath = `${FOLDER_PATH}/${schoolNum}_${pin}_${studentNum || "0"}_${Date.now()}_${safeName}`;
-      const pagesUrl = `${GH_PAGES_BASE}/${encodeRepoPath(fullPath)}`;
-
-      uploadBtn.disabled = true;
-      progressWrap.style.display = "block";
-      progressFill.style.width = "35%";
+    loginForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = (el("parent-login-email")?.value || "").trim().toLowerCase();
+      const password = el("parent-login-password")?.value || "";
       try {
-        await upsertGitHubFile(fullPath, selectedFile, `Upload ${safeName}`, token);
-        progressFill.style.width = "85%";
-        const signed = await signLocalAdapter({ url: pagesUrl, refLabel: studentNum || safeName, schoolNum, pin, studentNum });
-        if (studentNum && !lockStudentNumber) { studentNumInput.value = incrementStudentNumber(studentNum); savePrefs(); }
-        const metaCache = loadMetaCache();
-        metaCache[fullPath] = { name: selectedFile.name, size: selectedFile.size, schoolNum, pin, studentNum, cipher: signed.cipher, updated: new Date().toISOString() };
-        saveMetaCache(metaCache);
-        progressFill.style.width = "100%";
-        renderQrCard(signed.cipher);
-        resultName.textContent = selectedFile.name;
-        resultBadges.textContent = `مدرسة: ${schoolNum} • PIN: ${pin}${studentNum ? ` • تلميذ: ${studentNum}` : ""}`;
-        resultUrl.value = pagesUrl;
-        cipherOutput.value = signed.cipher;
-        openResultBtn.href = pagesUrl;
-        resultCard.style.display = "block";
-        setFeedback(uploadFeedback, `تم الرفع (${signed.modeLabel})`, "ok");
-        showToast("تم الرفع وتوقيع QR");
-      } catch (err) {
-        setFeedback(uploadFeedback, `فشل الرفع: ${err.message}`, "err");
-      } finally {
-        syncGreenLightUI();
-      }
-    });
-
-    function copyText(text, label = "تم النسخ") {
-      if (!text) return;
-      navigator.clipboard?.writeText(text).then(() => showToast(label)).catch(() => showToast(label));
-    }
-    copyResultBtn.addEventListener("click", () => copyText(resultUrl.value, "تم نسخ الرابط"));
-    copyCipherBtn.addEventListener("click", () => copyText(cipherOutput.value, "تم نسخ النص المشفّر"));
-    downloadQrBtn.addEventListener("click", () => {
-      if (!lastQrCanvas) return;
-      lastQrCanvas.toBlob((blob) => {
-        if (!blob) return;
-        const u = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = u; a.download = `${studentNumInput.value.trim() || "wadiaa-qr"}.png`;
-        a.click(); setTimeout(() => URL.revokeObjectURL(u), 1500);
-      }, "image/png");
-    });
-
-    function parsePathMeta(path) {
-      const parts = (path.split("/").pop() || path).split("_");
-      if (parts.length >= 4 && /^\d+$/.test(parts[0])) {
-        return { schoolNum: parts[0], pin: parts[1], studentNum: parts[2] === "0" ? "" : parts[2] };
-      }
-      return { schoolNum: "", pin: "", studentNum: "" };
-    }
-
-    async function loadFilesList() {
-      if (!canReadProtectedFiles()) {
-        cachedFiles = [];
-        fileListEl.innerHTML = `<div class="empty-state">لا يمكن قراءة الملفات حتى يفعّل الحساب المعتمد ورمز GitHub ويضيء الأخضر.</div>`;
-        setFeedback(manageFeedback, "القراءة مقفلة.", "err");
-        return;
-      }
-      fileListEl.innerHTML = `<div class="empty-state">جاري تحميل قائمة الملفات من GitHub...</div>`;
-      setFeedback(manageFeedback, "", "");
-      const metaCache = loadMetaCache();
-      const token = getGhToken();
-      try {
-        const contents = await ghRequest(`/contents/${encodeRepoPath(FOLDER_PATH)}?ref=${encodeURIComponent(GH_BRANCH)}`, { token });
-        const list = Array.isArray(contents) ? contents.filter((x) => x.type === "file") : [];
-        cachedFiles = list.map((f) => {
-          const cached = metaCache[f.path] || {};
-          const parsed = parsePathMeta(f.path);
-          return {
-            name: cached.name || f.name, fullPath: f.path, size: f.size || 0, updated: cached.updated || "",
-            schoolNum: cached.schoolNum || parsed.schoolNum, pin: cached.pin || parsed.pin,
-            studentNum: cached.studentNum || parsed.studentNum, cipher: cached.cipher || "",
-            url: `${GH_PAGES_BASE}/${encodeRepoPath(f.path)}`
-          };
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const verified = await finalizeVerificationAndGenerateNumber(cred.user);
+        await sendGuardianEmailNotification({
+          eventType: "parent_login",
+          eventLabelAr: "تسجيل دخول إلى الحساب",
+          extra: { email: cred.user.email || email }
         });
-        cachedFiles.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
-        renderFileList();
+        setMsg(
+          verified
+            ? "تم تسجيل الدخول وتأكيد الحساب وتوليد رقم التلميذ تلقائياً."
+            : "تم الدخول، يرجى تأكيد بريدك الإلكتروني لتوليد رقم التلميذ تلقائياً.",
+          !verified
+        );
       } catch (err) {
-        setFeedback(manageFeedback, `تعذر جلب الملفات: ${err.message}`, "err");
+        setMsg("فشل الدخول: " + (err.code || err.message), true);
       }
-    }
+    });
 
-    function renderFileList() {
-      if (!canReadProtectedFiles()) {
-        fileListEl.innerHTML = `<div class="empty-state">فعّل الحساب المعتمد ورمز GitHub لعرض الملفات.</div>`;
-        return;
+    el("parent-resend-verify-btn")?.addEventListener("click", async () => {
+      if (!auth.currentUser) return;
+      await sendEmailVerification(auth.currentUser);
+      setMsg("تمت إعادة إرسال رابط التفعيل.", false);
+    });
+    el("parent-check-verify-btn")?.addEventListener("click", async () => {
+      if (!auth.currentUser) return;
+      const ok = await finalizeVerificationAndGenerateNumber(auth.currentUser);
+      if (ok) {
+        el("parent-verify-alert").style.display = "none";
+        setMsg("تم تأكيد البريد الإلكتروني وتوليد رقم التلميذ تلقائياً.", false);
+      } else {
+        setMsg("لم يتم التأكيد بعد. افتح رابط التفعيل في إيميلك ثم أعد المحاولة.", true);
       }
-      const qSchool = filterSchoolInput.value.trim();
-      const qPin = filterPinInput.value.trim();
-      const qStudent = filterStudentInput.value.trim();
-      const filtered = cachedFiles.filter((f) =>
-        (!qSchool || String(f.schoolNum || "").includes(qSchool)) &&
-        (!qPin || String(f.pin || "").includes(qPin)) &&
-        (!qStudent || String(f.studentNum || "").includes(qStudent))
-      );
-      if (!filtered.length) {
-        fileListEl.innerHTML = `<div class="empty-state">لا توجد ملفات مطابقة.</div>`;
-        return;
-      }
-      fileListEl.innerHTML = "";
-      filtered.forEach((item) => {
-        const row = document.createElement("div");
-        row.className = "file-item";
-        const title = document.createElement("div");
-        title.className = "file-name"; title.textContent = item.name;
-        const meta = document.createElement("div");
-        meta.className = "file-meta";
-        meta.textContent = [item.schoolNum && `مدرسة: ${item.schoolNum}`, item.pin && `PIN: ${item.pin}`, item.studentNum && `تلميذ: ${item.studentNum}`, formatBytes(item.size)].filter(Boolean).join(" • ");
-        const btns = document.createElement("div");
-        btns.className = "file-btns";
-        const copyBtn = document.createElement("button");
-        copyBtn.type = "button"; copyBtn.className = "sec-btn"; copyBtn.textContent = item.cipher ? "QR" : "نسخ";
-        copyBtn.addEventListener("click", () => copyText(item.cipher || item.url, "تم النسخ"));
-        const editBtn = document.createElement("button");
-        editBtn.type = "button"; editBtn.className = "sec-btn navy"; editBtn.textContent = "تعديل";
-        editBtn.addEventListener("click", () => openEditModal(item));
-        const openBtn = document.createElement("button");
-        openBtn.type = "button"; openBtn.className = "sec-btn teal"; openBtn.textContent = "فتح";
-        openBtn.addEventListener("click", () => handleFileOpen(item.url));
-        const delBtn = document.createElement("button");
-        delBtn.type = "button"; delBtn.className = "sec-btn danger"; delBtn.textContent = "حذف";
-        delBtn.addEventListener("click", () => openDeleteModal(item));
-        btns.append(copyBtn, editBtn, openBtn, delBtn);
-        row.append(title, meta, btns);
-        fileListEl.appendChild(row);
+    });
+
+    el("parent-save-cloud-btn")?.addEventListener("click", async () => {
+      const user = auth.currentUser;
+      if (!user) return setMsg("سجّل الدخول أولاً.", true);
+      const pw = el("gear-confirm-password")?.value || "";
+      const check = await verifyAccountPassword(pw);
+      if (!check.ok) return setMsg(check.error, true);
+
+      const g = collectGearData(user.email || "");
+      const studentNum = await computeNextStudentNum(g.schoolNum, g.teacherPin, el("gear-student-num")?.value || "");
+      const newCardDocId = `${g.schoolNum}_${g.teacherPin}_${studentNum}_${user.uid}`;
+
+      await deleteOldParentCardsForUser(user.uid, "");
+
+      const cardPayload = {
+        parentUid: user.uid,
+        parentEmail: (user.email || "").toLowerCase(),
+        appRole: "parent",
+        schoolNum: g.schoolNum,
+        teacherPin: g.teacherPin,
+        studentNum,
+        emailVerified: true,
+        student: g.student,
+        parents: g.parents,
+        medical: g.medical,
+        contacts: g.contacts4,
+        updatedAtIso: new Date().toISOString()
+      };
+
+      await setDoc(doc(db, "parent_users", user.uid), {
+        uid: user.uid, email: (user.email || "").toLowerCase(), appRole: "parent",
+        schoolNum: g.schoolNum, teacherPin: g.teacherPin, studentNum, emailVerified: true,
+        cardDocId: newCardDocId, updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      await setDoc(doc(db, "parent_cards", newCardDocId), {
+        ...cardPayload,
+        updatedAt: serverTimestamp()
       });
-    }
 
-    function openDeleteModal(item) { pendingDeleteItem = item; deleteModalDesc.textContent = `حذف «${item.name}» نهائياً؟`; deleteModal.classList.add("open"); }
-    function closeDeleteModal() { pendingDeleteItem = null; deleteModal.classList.remove("open"); }
-    cancelDeleteBtn.addEventListener("click", closeDeleteModal);
-    confirmDeleteBtn.addEventListener("click", async () => {
-      if (!pendingDeleteItem || !canReadProtectedFiles()) return;
-      const target = pendingDeleteItem;
+      let ghPath = "";
+      let ghWarning = "";
       try {
-        await deleteGitHubFile(target.fullPath, `Delete ${target.name}`, getGhToken());
-        const metaCache = loadMetaCache();
-        delete metaCache[target.fullPath];
-        saveMetaCache(metaCache);
-        cachedFiles = cachedFiles.filter((x) => x.fullPath !== target.fullPath);
-        renderFileList(); closeDeleteModal(); showToast("تم حذف الملف");
-      } catch (err) { setFeedback(manageFeedback, err.message, "err"); closeDeleteModal(); }
+        ghPath = await uploadUnencryptedJsonToGitHub(cardPayload);
+      } catch (ghErr) {
+        ghWarning = ` (تنبيه GitHub: ${ghErr.message})`;
+      }
+
+      applyGearFieldsToMainView({ ...g, studentNum });
+      savePrefsLocal({ studentNum, guardianEmail: g.email, contacts4: g.contacts4, homeMaps: g.contacts4.homeMaps });
+      syncContactLinks();
+      if (el("gear-confirm-password")) el("gear-confirm-password").value = "";
+      setMsg(
+        ghPath
+          ? `تم التأكيد والحفظ ورفع الملف إلى GitHub (${ghPath}).`
+          : `تم التأكيد والحفظ في Firebase${ghWarning}.`,
+        false
+      );
+      showToast("تم التأكيد والحفظ");
     });
 
-    function openEditModal(item) {
-      pendingEditItem = item; editFileInput.value = "";
-      editQrPreview.value = item.cipher || item.url || "";
-      editModalDesc.textContent = `استبدال «${item.name}» مع الحفاظ على QR.`;
-      editModal.classList.add("open");
-    }
-    copyEditQrBtn.addEventListener("click", () => copyText(editQrPreview.value, "تم نسخ QR"));
-    function closeEditModal() { pendingEditItem = null; editModal.classList.remove("open"); }
-    cancelEditBtn.addEventListener("click", closeEditModal);
-    confirmEditBtn.addEventListener("click", async () => {
-      if (!pendingEditItem || !canReadProtectedFiles()) return;
-      const file = editFileInput.files?.[0];
-      const err = validateAnyFile(file);
-      if (err) return setFeedback(manageFeedback, err, "err");
-      const target = pendingEditItem;
-      const token = getGhToken();
-      try {
-        const oldExt = (target.fullPath.split(".").pop() || "").toLowerCase();
-        const newExt = (file.name.split(".").pop() || "").toLowerCase();
-        const sameExt = oldExt === newExt;
-        const targetPath = sameExt
-          ? target.fullPath
-          : `${target.fullPath.slice(0, target.fullPath.length - oldExt.length)}${newExt || "bin"}`;
-
-        await upsertGitHubFile(targetPath, file, `Replace ${target.name}`, token);
-        if (!sameExt && targetPath !== target.fullPath) {
-          await deleteGitHubFile(target.fullPath, `Remove old ${target.name}`, token);
-        }
-
-        const updatedAt = new Date().toISOString();
-        const metaCache = loadMetaCache();
-        if (targetPath !== target.fullPath) delete metaCache[targetPath];
-        metaCache[targetPath] = {
-          name: file.name, size: file.size, schoolNum: target.schoolNum || "",
-          pin: target.pin || "", studentNum: target.studentNum || "",
-          cipher: target.cipher || "", updated: updatedAt
-        };
-        saveMetaCache(metaCache);
-
-        cachedFiles = cachedFiles
-          .filter((x) => x.fullPath !== target.fullPath && x.fullPath !== targetPath)
-          .concat({
-            ...target, name: file.name, fullPath: targetPath,
-            url: `${GH_PAGES_BASE}/${encodeRepoPath(targetPath)}`, size: file.size, updated: updatedAt
-          });
-        cachedFiles.sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
-        renderFileList(); closeEditModal(); showToast("تم الاستبدال");
-      } catch (e) { setFeedback(manageFeedback, e.message, "err"); }
+    el("parent-logout-btn")?.addEventListener("click", async () => {
+      await sendGuardianEmailNotification({
+        eventType: "parent_logout",
+        eventLabelAr: "تسجيل خروج من الحساب",
+        extra: { email: auth.currentUser?.email || "" }
+      });
+      await signOut(auth);
+      setMsg("تم تسجيل الخروج.", false);
     });
 
-    refreshBtn.addEventListener("click", loadFilesList);
-    loadPrefs();
-    updateAuthUI(loadAuthSession());
+    onAuthStateChanged(auth, async (user) => {
+      const sessionBox = el("parent-session-box");
+      const chipBtn = el("open-parent-auth-modal-btn");
+      const chipLabel = el("parent-account-chip-label");
+      const verifyAlert = el("parent-verify-alert");
+      const storageChip = el("storage-chip");
+      const storageLabel = el("storage-chip-label");
+
+      if (user) {
+        placeAuthForms(true);
+        sessionBox?.classList.remove("hidden-view");
+        if (topGearBtn) topGearBtn.style.display = "inline-flex";
+        if (modalGearBtn) modalGearBtn.style.display = "inline-flex";
+
+        const verified = await finalizeVerificationAndGenerateNumber(user);
+        if (el("p-profile-email")) el("p-profile-email").textContent = user.email || "—";
+        if (el("gear-guardian-email")) el("gear-guardian-email").value = user.email || "";
+
+        if (verifyAlert) verifyAlert.style.display = verified ? "none" : "block";
+        chipBtn?.classList.toggle("verified", verified);
+        chipBtn?.classList.toggle("unverified", !verified);
+        if (chipLabel) chipLabel.textContent = verified ? "مؤكّد" : "غير مؤكّد";
+        if (storageChip) storageChip.classList.toggle("demo", !verified);
+        if (storageLabel) storageLabel.textContent = verified ? "مرتبط" : "بانتظار التفعيل";
+      } else {
+        placeAuthForms(false);
+        sessionBox?.classList.add("hidden-view");
+        if (topGearBtn) topGearBtn.style.display = "none";
+        if (modalGearBtn) modalGearBtn.style.display = "none";
+        chipBtn?.classList.remove("verified", "unverified");
+        if (chipLabel) chipLabel.textContent = "الحساب";
+        if (storageChip) storageChip.classList.add("demo");
+        if (storageLabel) storageLabel.textContent = "مقفل";
+      }
+      syncContactLinks();
+      document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea);
+    });
+
+    bindAutoGrowTextareas();
+    placeAuthForms(false);
   </script>
 </body>
 </html>
