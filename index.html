@@ -720,6 +720,21 @@
       return new Uint8Array(await res.arrayBuffer());
     }
 
+    function createHotspot(wrap, targetUrl, leftPct, topPct, widthPct, heightPct) {
+      const hotspot = document.createElement("a");
+      hotspot.className = "pdf-link-overlay";
+      hotspot.href = targetUrl;
+      hotspot.style.left = `${leftPct}%`;
+      hotspot.style.top = `${topPct}%`;
+      hotspot.style.width = `${Math.max(widthPct, 3)}%`;
+      hotspot.style.height = `${Math.max(heightPct, 2)}%`;
+      hotspot.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        launchAppIconDirect(targetUrl);
+      });
+      wrap.appendChild(hotspot);
+    }
+
     async function openFullscreenPdf(url) {
       if (!canReadProtectedFiles()) {
         showToast("فعّل الحساب المعتمد ورمز GitHub أولاً");
@@ -756,26 +771,56 @@
           wrap.appendChild(canvas);
 
           const annotations = await page.getAnnotations({ intent: "display" });
+          let hasRealLinks = false;
+
           for (const ann of annotations) {
             if (ann.subtype !== "Link" || !ann.url || !Array.isArray(ann.rect)) continue;
+            hasRealLinks = true;
             const [x1, y1, x2, y2] = window.pdfjsLib.Util.transform(viewport.transform, ann.rect);
-            const leftPct = (Math.min(x1, x2) / viewport.width) * 100;
-            const topPct = (Math.min(y1, y2) / viewport.height) * 100;
-            const widthPct = (Math.abs(x2 - x1) / viewport.width) * 100;
-            const heightPct = (Math.abs(y2 - y1) / viewport.height) * 100;
+            createHotspot(
+              wrap,
+              ann.url,
+              (Math.min(x1, x2) / viewport.width) * 100,
+              (Math.min(y1, y2) / viewport.height) * 100,
+              (Math.abs(x2 - x1) / viewport.width) * 100,
+              (Math.abs(y2 - y1) / viewport.height) * 100
+            );
+          }
 
-            const hotspot = document.createElement("a");
-            hotspot.className = "pdf-link-overlay";
-            hotspot.href = ann.url;
-            hotspot.style.left = `${leftPct}%`;
-            hotspot.style.top = `${topPct}%`;
-            hotspot.style.width = `${Math.max(widthPct, 2)}%`;
-            hotspot.style.height = `${Math.max(heightPct, 1.5)}%`;
-            hotspot.addEventListener("click", (ev) => {
-              ev.preventDefault();
-              launchAppIconDirect(ann.url);
-            });
-            wrap.appendChild(hotspot);
+          if (!hasRealLinks) {
+            const textContent = await page.getTextContent();
+            for (const item of textContent.items || []) {
+              const str = String(item.str || "").trim();
+              if (!str || !Array.isArray(item.transform)) continue;
+
+              const phoneMatch = str.match(/(?:\+?\d[\d\s-]{6,}\d)/);
+              let targetUrl = "";
+              if (phoneMatch) {
+                targetUrl = `tel:${phoneMatch[0].replace(/[^\d+]/g, "")}`;
+              } else if (/واتساب|whatsapp/i.test(str)) {
+                targetUrl = "https://wa.me/";
+              } else if (/خريطة|map/i.test(str)) {
+                targetUrl = "https://maps.google.com/";
+              } else if (/شرطة|police/i.test(str)) {
+                targetUrl = "tel:17";
+              }
+              if (!targetUrl) continue;
+
+              const tx = window.pdfjsLib.Util.transform(viewport.transform, item.transform);
+              const left = tx[4];
+              const fontH = Math.hypot(tx[2], tx[3]) || 14;
+              const top = tx[5] - fontH;
+              const width = Math.max((item.width || 60) * viewport.scale, 56);
+
+              createHotspot(
+                wrap,
+                targetUrl,
+                (left / viewport.width) * 100,
+                (top / viewport.height) * 100,
+                (width / viewport.width) * 100,
+                (Math.max(fontH, 26) / viewport.height) * 100
+              );
+            }
           }
 
           fullscreenViewerBody.appendChild(wrap);
