@@ -25,12 +25,14 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Write card JSON file
+        env:
+          RAW_SCHOOL: ${{ github.event.client_payload.schoolNum || inputs.school_num }}
+          RAW_PIN: ${{ github.event.client_payload.teacherPin || inputs.teacher_pin }}
+          RAW_STUDENT: ${{ github.event.client_payload.studentNum || '' }}
+          RAW_PAYLOAD: ${{ github.event.client_payload.payload_json || '' }}
         run: |
+          set -euo pipefail
           mkdir -p pdfs
-
-          RAW_SCHOOL="${{ github.event.client_payload.schoolNum || inputs.school_num }}"
-          RAW_PIN="${{ github.event.client_payload.teacherPin || inputs.teacher_pin }}"
-          RAW_STUDENT="${{ github.event.client_payload.studentNum || '' }}"
 
           SAFE_SCHOOL=$(printf '%s' "$RAW_SCHOOL" | tr -cd '0-9A-Za-z_-')
           SAFE_PIN=$(printf '%s' "$RAW_PIN" | tr -cd '0-9A-Za-z_-')
@@ -42,8 +44,8 @@ jobs:
             NEXT_STUDENT=$((10#$SAFE_STUDENT))
           else
             MAX_NUM=0
+            shopt -s nullglob
             for f in pdfs/card_${SAFE_SCHOOL}_${SAFE_PIN}_*.json; do
-              [ -e "$f" ] || continue
               base=$(basename "$f" .json)
               num=${base##*_}
               num=$(printf '%s' "$num" | tr -cd '0-9')
@@ -57,24 +59,43 @@ jobs:
             NEXT_STUDENT=$((MAX_NUM + 1))
           fi
 
-          FILE_NAME="card_${SAFE_SCHOOL}_${SAFE_PIN}_${NEXT_STUDENT}.json"
-          SAFE_NAME=$(basename "$FILE_NAME")
+          SAFE_NAME="card_${SAFE_SCHOOL}_${SAFE_PIN}_${NEXT_STUDENT}.json"
 
-          PAYLOAD="${{ github.event.client_payload.payload_json || '' }}"
-          if [ -z "$PAYLOAD" ]; then
-            PAYLOAD="{\"schoolNum\":\"${SAFE_SCHOOL}\",\"teacherPin\":\"${SAFE_PIN}\",\"studentNum\":\"${NEXT_STUDENT}\"}"
-          fi
+          python3 - <<'PY'
+import json, os, sys
+raw = os.environ.get("RAW_PAYLOAD", "").strip()
+school = os.environ["SAFE_SCHOOL"]
+pin = os.environ["SAFE_PIN"]
+student = os.environ["NEXT_STUDENT"]
+out_path = os.path.join("pdfs", os.environ["SAFE_NAME"])
 
-          printf '%s\n' "$PAYLOAD" > "pdfs/$SAFE_NAME"
+if raw:
+    data = json.loads(raw)
+    if not isinstance(data, dict):
+        data = {"data": data}
+else:
+    data = {}
+
+data["schoolNum"] = school
+data["teacherPin"] = pin
+data["studentNum"] = str(student)
+
+with open(out_path, "w", encoding="utf-8") as f:
+    json.dump(data, f, ensure_ascii=False, indent=2)
+    f.write("\n")
+PY
+
+          echo "CARD_KEY=${SAFE_SCHOOL}_${SAFE_PIN}_${NEXT_STUDENT}" >> "$GITHUB_ENV"
 
       - name: Commit and push
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add pdfs/
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore: save card JSON for ${SAFE_SCHOOL}_${SAFE_PIN}_${NEXT_STUDENT}"
+            git commit -m "chore: save card JSON for ${CARD_KEY}"
             git push
           fi
