@@ -486,7 +486,7 @@
           <button id="top-gear-settings-btn" class="gear-btn" type="button" title="الإعدادات" aria-label="الإعدادات">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
           </button>
           <a class="support-wa-pill" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer" title="واتساب الدعم" aria-label="واتساب الدعم">
@@ -1208,6 +1208,10 @@
       return "male";
     }
 
+    function normalizeEmail(v) {
+      return String(v || "").trim().toLowerCase();
+    }
+
     function applyCardRoleTitle(gender) {
       const sub = el("card-role-subtitle");
       if (!sub) return;
@@ -1357,10 +1361,7 @@
     }
     startLiveDayTicker();
 
-    async function verifyCardSignature(params) {
-      const { role, school, pin, student, id, sig } = params;
-      if (!sig || !school || !role) return false;
-      const payload = `${role}|${school}|${pin || ""}|${student || ""}|${id || ""}`;
+    async function hmacHex16(payload) {
       const enc = new TextEncoder();
       const key = await crypto.subtle.importKey(
         "raw",
@@ -1370,11 +1371,19 @@
         ["sign"]
       );
       const sigBuf = await crypto.subtle.sign("HMAC", key, enc.encode(payload));
-      const expectedHex = Array.from(new Uint8Array(sigBuf))
+      return Array.from(new Uint8Array(sigBuf))
         .map((b) => b.toString(16).padStart(2, "0"))
         .join("")
         .slice(0, 16);
-      return expectedHex === String(sig).toLowerCase();
+    }
+
+    async function verifyCardSignature(params) {
+      const { role, school, pin, student, parentEmail, id, sig } = params;
+      if (!sig || !school || !role) return false;
+      const expectedWithEmail = await hmacHex16(`${role}|${school}|${pin || ""}|${student || ""}|${parentEmail || ""}|${id || ""}`);
+      if (expectedWithEmail === String(sig).toLowerCase()) return true;
+      const expectedLegacy = await hmacHex16(`${role}|${school}|${pin || ""}|${student || ""}|${id || ""}`);
+      return expectedLegacy === String(sig).toLowerCase();
     }
 
     async function tryLoadPublicSignedCard() {
@@ -1383,6 +1392,7 @@
         school: cleanExactCode(sp.get("school")),
         pin: normalizePinNumber(sp.get("pin")),
         student: formatStudentNumber(parseStudentNumberInt(sp.get("student")) || 0),
+        parentEmail: normalizeEmail(sp.get("parentEmail")),
         role: (sp.get("role") || "student").trim(),
         id: (sp.get("id") || "").trim(),
         sig: (sp.get("sig") || "").trim()
@@ -1431,7 +1441,8 @@
         ...cardData,
         schoolNum: params.school || cardData.schoolNum,
         teacherPin: params.pin || normalizePinNumber(cardData.teacherPin),
-        studentNum: params.student || cardData.studentNum
+        studentNum: params.student || cardData.studentNum,
+        parentEmail: normalizeEmail(cardData.parentEmail || params.parentEmail)
       });
       return true;
     }
@@ -1571,7 +1582,7 @@
       const c = data.contacts || {};
       const phoneRaw = (c.phone || data.fatherPhone || data.phone || "").trim();
       const waRaw = (c.whatsapp || data.fatherWhatsapp || data.whatsapp || "").trim();
-      const mailRaw = (c.email || data.fatherEmail || data.parentEmail || data.email || "").trim().replace(/\s+/g, "");
+      const mailRaw = (c.email || data.parentEmail || data.fatherEmail || data.email || "").trim().replace(/\s+/g, "");
       const mapRaw = (c.homeMaps || data.mapsUrl || data.address || "").trim();
 
       const cleanPhone = phoneRaw.replace(/[^\d+]/g, "");
@@ -1745,7 +1756,7 @@
     });
 
     el("send-reset-btn")?.addEventListener("click", async () => {
-      const mail = (el("parent-login-email").value || "").trim().toLowerCase();
+      const mail = normalizeEmail(el("parent-login-email").value);
       if (!mail) return setMsg("أدخل البريد الإلكتروني أولاً.", true);
       try {
         await sendPasswordResetEmail(auth, mail);
@@ -1763,7 +1774,7 @@
       el("parent-signup-pin").value = teacherPin;
 
       const classNum = normalizeClassNum(el("signup-class-num")?.value);
-      const email = (el("parent-signup-email").value || "").trim().toLowerCase();
+      const email = normalizeEmail(el("parent-signup-email").value);
       const pw = el("parent-signup-password").value || "";
       const cpw = el("parent-signup-password-confirm").value || "";
       if (pw !== cpw) return setMsg("كلمتا المرور غير متطابقتين.", true);
@@ -1771,7 +1782,7 @@
       const gender = normalizeGender(el("signup-gender")?.value);
       const phonePrimary = el("signup-phone-input").value.trim();
       const waPrimary = el("signup-whatsapp-input").value.trim();
-      const mailPrimary = el("signup-email-input").value.trim() || email;
+      const mailPrimary = normalizeEmail(el("signup-email-input").value) || email;
 
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, pw);
@@ -1823,7 +1834,7 @@
 
         const cardDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(classNum || "0")}_pending_${cred.user.uid}`;
         await setDoc(doc(db, "parent_users", cred.user.uid), {
-          uid: cred.user.uid, email, appRole: "parent", schoolNum, teacherPin, classNum, studentNum: "", studentNumber: 0,
+          uid: cred.user.uid, email, parentEmail: email, appRole: "parent", schoolNum, teacherPin, classNum, studentNum: "", studentNumber: 0,
           emailVerified: false, cardDocId, updatedAt: serverTimestamp()
         }, { merge: true });
         await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
@@ -1839,7 +1850,7 @@
 
     el("parent-login-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = (el("parent-login-email").value || "").trim().toLowerCase();
+      const email = normalizeEmail(el("parent-login-email").value);
       const pw = el("parent-login-password").value || "";
       try {
         const cred = await signInWithEmailAndPassword(auth, email, pw);
@@ -1880,11 +1891,11 @@
       el("parent-teacher-pin").value = teacherPin;
 
       const classNum = normalizeClassNum(el("gear-class-num")?.value);
-      const email = (el("gear-guardian-email").value || user.email || "").trim().toLowerCase();
+      const email = normalizeEmail(el("gear-guardian-email").value || user.email);
       const gender = normalizeGender(el("gear-gender")?.value);
       const phonePrimary = el("gear-phone-input").value.trim();
       const waPrimary = el("gear-whatsapp-input").value.trim();
-      const mailPrimary = el("gear-email-input").value.trim();
+      const mailPrimary = normalizeEmail(el("gear-email-input").value) || email;
 
       try {
         const userSnap = await getDoc(doc(db, "parent_users", user.uid)).catch(() => null);
@@ -1963,7 +1974,7 @@
         const cardDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(nextClassKey)}_${studentNumberInt}_${user.uid}`;
 
         await setDoc(doc(db, "parent_users", user.uid), {
-          uid: user.uid, email, appRole: "parent", schoolNum, teacherPin, classNum, studentNum, studentNumber: studentNumberInt,
+          uid: user.uid, email, parentEmail: email, appRole: "parent", schoolNum, teacherPin, classNum, studentNum, studentNumber: studentNumberInt,
           emailVerified: true, cardDocId, updatedAt: serverTimestamp()
         }, { merge: true });
         await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
@@ -2067,6 +2078,7 @@
       const teacherPin = normalizePinNumber(pd.teacherPin || card.teacherPin) || "1";
       const classNum = normalizeClassNum(pd.classNum || card.classNum || card.student?.classNum || "");
       let studentNum = cleanExactCode(pd.studentNum || card.studentNum || "");
+      const parentEmail = normalizeEmail(user.email || pd.parentEmail || card.parentEmail);
 
       if (!studentNum) {
         studentNum = await allocateSequentialStudentNum(schoolNum, teacherPin, classNum || "0").catch(() => "");
@@ -2083,7 +2095,7 @@
       const mergedCard = {
         ...card,
         parentUid: user.uid,
-        parentEmail: user.email || "",
+        parentEmail,
         appRole: "parent",
         schoolNum,
         teacherPin,
@@ -2098,7 +2110,7 @@
           extraPhones: [],
           extraWhatsapps: [],
           extraEmails: [],
-          ...(card.contacts || { email: user.email || "" }),
+          ...(card.contacts || { email: parentEmail }),
           mapsOwner: "father"
         },
         updatedAtIso: new Date().toISOString()
@@ -2106,7 +2118,7 @@
 
       try {
         await setDoc(doc(db, "parent_users", user.uid), {
-          uid: user.uid, email: user.email || "", appRole: "parent", schoolNum, teacherPin, classNum, studentNum, studentNumber: studentNumberInt,
+          uid: user.uid, email: parentEmail, parentEmail, appRole: "parent", schoolNum, teacherPin, classNum, studentNum, studentNumber: studentNumberInt,
           emailVerified: true, cardDocId, updatedAt: serverTimestamp()
         }, { merge: true });
         await setDoc(doc(db, "parent_cards", cardDocId), { ...mergedCard, updatedAt: serverTimestamp() }, { merge: true });
@@ -2128,7 +2140,7 @@
       el("parent-teacher-pin").value = teacherPin;
       el("gear-student-num").value = studentNum;
       el("gear-class-num").value = classNum;
-      el("gear-guardian-email").value = user.email || "";
+      el("gear-guardian-email").value = parentEmail;
       el("gear-first-name").value = mergedCard.student.firstName || "";
       el("gear-last-name").value = mergedCard.student.lastName || "";
       el("gear-gender").value = gender;
@@ -2146,7 +2158,7 @@
       el("gear-whatsapp-input").value = mergedCard.contacts.whatsapp || "";
       el("gear-whatsapp-owner").value = normalizeOwner(mergedCard.contacts.whatsappOwner);
       renderExtraContactInputs("gear-whatsapp-extras", "whatsapp", mergedCard.contacts.extraWhatsapps || []);
-      el("gear-email-input").value = mergedCard.contacts.email || user.email || "";
+      el("gear-email-input").value = mergedCard.contacts.email || parentEmail;
       el("gear-email-owner").value = normalizeOwner(mergedCard.contacts.emailOwner);
       renderExtraContactInputs("gear-email-extras", "email", mergedCard.contacts.extraEmails || []);
       el("gear-home-maps").value = mergedCard.contacts.homeMaps || "";
