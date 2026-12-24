@@ -64,13 +64,16 @@
     .support-gear-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
     .support-gear-title { font-size: 11px; font-weight: 800; color: #0f766e; }
     .support-gear-text { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.45; }
+
     .support-wa-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; padding: 0;
       border-radius: 10px; background: #16a34a; color: #ffffff; text-decoration: none;
-      font-size: 12px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
-      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22);
+      flex-shrink: 0; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22);
+      transition: background-color 0.18s ease, transform 0.15s ease;
     }
     .support-wa-pill:hover { background: #15803d; }
+    .support-wa-pill svg { width: 19px; height: 19px; fill: currentColor; }
 
     .toast {
       position: fixed; top: 18px; left: 50%;
@@ -91,7 +94,7 @@
     }
 
     .top-banner {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: #f5f7fa; border: 1px solid var(--border); border-radius: 16px;
       padding: 12px 14px; margin-bottom: 14px; position: relative;
     }
@@ -100,11 +103,11 @@
     .banner-ar { font-size: 17px; font-weight: 800; color: var(--navy); line-height: 1.2; }
     .banner-sub { font-size: 12px; font-weight: 700; color: #475569; }
 
-    .banner-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .banner-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .state-led-dot {
       width: 14px; height: 14px; border-radius: 999px;
       background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22);
-      margin-left: 8px; flex-shrink: 0; transition: background-color 0.2s ease, box-shadow 0.2s ease;
+      margin-inline-end: 4px; flex-shrink: 0; transition: background-color 0.2s ease, box-shadow 0.2s ease;
     }
     .state-led-dot.verified { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22); }
     .state-led-dot.pending { background: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.24); }
@@ -153,13 +156,6 @@
       padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
       background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; white-space: nowrap;
     }
-    .name-inline-icons { display: inline-flex; align-items: center; gap: 4px; }
-    .mini-icon-link {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 20px; height: 20px; border-radius: 6px; text-decoration: none;
-      font-size: 11px; border: 1px solid var(--border); background: #fff; color: var(--navy);
-    }
-    .mini-icon-link.disabled { opacity: 0.35; pointer-events: none; }
 
     .medical-strip {
       display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start;
@@ -213,7 +209,7 @@
     }
     .auth-modal-backdrop.open { display: flex; }
     .auth-modal-card {
-      width: 100%; max-width: 480px; background: var(--card); border: 1px solid var(--border);
+      width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius-lg); padding: 18px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.25);
       max-height: 92vh; overflow-y: auto; min-width: 0;
     }
@@ -263,13 +259,15 @@
     .profile-grid > div, .profile-grid > input { min-width: 0; width: 100%; }
 
     .settings-repo-group {
-      background: #ffffff; border: 1px solid var(--border); border-radius: 11px;
-      padding: 10px 11px; margin-bottom: 9px; min-width: 0; max-width: 100%;
+      background: #f8fbfe; border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 10px 12px; margin-bottom: 10px; min-width: 0; max-width: 100%;
     }
     .settings-repo-head {
       font-size: 12px; font-weight: 800; color: var(--navy);
       padding-bottom: 6px; margin-bottom: 8px; border-bottom: 1px dashed var(--border);
     }
+    .settings-repo-group.medical { background: #fff8f8; border-color: #fecaca; }
+    .settings-repo-group.medical .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
     .settings-repo-group.danger { background: #fef2f2; border-color: #fca5a5; }
     .settings-repo-group.danger .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
     .settings-row-inline { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start; min-width: 0; }
@@ -277,7 +275,7 @@
 
     .four-contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
     .contact-slot-card {
-      background: #ffffff; border: 1px solid var(--border); border-radius: 11px;
+      background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm);
       padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
     }
     .contact-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -333,6 +331,7 @@
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- بوابة الدخول: لا تظهر البطاقة إلا بعد إنشاء حساب وتأكيد البريد -->
   <div id="auth-gate-screen" class="auth-gate-screen">
     <div class="auth-gate-card">
       <div class="auth-gate-brand">
@@ -340,7 +339,12 @@
           <strong>وديعة | WADIAA</strong>
           <span>بوابة ولي الأمر</span>
         </div>
-        <span id="gate-status-led" class="state-led-dot" aria-hidden="true"></span>
+        <div class="banner-right">
+          <span id="gate-status-led" class="state-led-dot" aria-hidden="true"></span>
+          <a class="support-wa-pill" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer" title="واتساب الدعم" aria-label="واتساب الدعم">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>
+          </a>
+        </div>
       </div>
 
       <div class="support-gear-box">
@@ -348,7 +352,6 @@
           <span class="support-gear-title">المساعدة والدعم</span>
           <span class="support-gear-text">لحَلِّ أي مشكلة أو استفسار، تواصل معنا عبر واتساب.</span>
         </div>
-        <a class="support-wa-pill" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer">واتساب</a>
       </div>
 
       <div id="auth-gate-slot"></div>
@@ -366,6 +369,7 @@
     </div>
   </div>
 
+  <!-- الواجهة الرئيسية: قراءة فقط وروابط مباشرة -->
   <div id="app-main-screen" class="app-screen hidden-view">
     <main class="app-card">
       <header class="top-banner">
@@ -382,7 +386,9 @@
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
           </button>
-          <a class="support-wa-pill" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer">واتساب</a>
+          <a class="support-wa-pill" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer" title="واتساب الدعم" aria-label="واتساب الدعم">
+            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>
+          </a>
         </div>
       </header>
 
@@ -405,14 +411,7 @@
 
       <section class="identity-strip">
         <div class="id-field">
-          <label for="first-name-input">
-            <span>الاسم</span>
-            <span class="name-inline-icons">
-              <a id="inline-phone-link" class="mini-icon-link disabled" href="#" title="اتصال">📞</a>
-              <a id="inline-wa-link" class="mini-icon-link disabled" href="#" target="_blank" rel="noopener noreferrer" title="واتساب">💬</a>
-              <a id="inline-map-link" class="mini-icon-link disabled" href="#" target="_blank" rel="noopener noreferrer" title="خرائط جوجل">📍</a>
-            </span>
-          </label>
+          <label for="first-name-input">الاسم</label>
           <input id="first-name-input" type="text" readonly tabindex="-1" placeholder="الاسم" />
         </div>
         <div class="id-field">
@@ -467,7 +466,7 @@
       <hr class="section-divider" />
 
       <section class="social-contact-strip">
-        <span class="social-contact-title">بيانات التواصل والموقع</span>
+        <span class="social-contact-title">تواصل</span>
         <div class="social-icons-grid">
           <a id="phone-tel-link" class="social-icon-btn disabled" href="tel:" rel="nofollow">
             <svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>
@@ -490,6 +489,7 @@
     </main>
   </div>
 
+  <!-- نافذة الإعدادات والنماذج -->
   <div id="parent-auth-modal" class="auth-modal-backdrop" role="dialog" aria-modal="true">
     <div class="auth-modal-card">
       <div class="auth-modal-head">
@@ -569,7 +569,7 @@
             </div>
           </div>
 
-          <div class="settings-repo-group">
+          <div class="settings-repo-group medical">
             <div class="settings-repo-head">البيانات الطبية</div>
             <div class="settings-row-inline">
               <div>
@@ -594,7 +594,7 @@
           </div>
 
           <div class="settings-repo-group">
-            <div class="settings-repo-head">بيانات التواصل والموقع</div>
+            <div class="settings-repo-head">تواصل</div>
             <div class="four-contacts-grid">
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
@@ -774,9 +774,9 @@
             </div>
           </div>
 
-          <div class="settings-repo-group">
-            <div class="settings-repo-head">البيانات الطبية والتواصل</div>
-            <div class="settings-row-inline" style="margin-bottom:8px;">
+          <div class="settings-repo-group medical">
+            <div class="settings-repo-head">البيانات الطبية</div>
+            <div class="settings-row-inline">
               <div>
                 <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">فصيلة الدم</label>
                 <select id="signup-blood-type" class="blood-compact" dir="ltr">
@@ -796,22 +796,50 @@
                 <textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea>
               </div>
             </div>
+          </div>
+
+          <div class="settings-repo-group">
+            <div class="settings-repo-head">تواصل</div>
             <div class="four-contacts-grid">
-              <div>
-                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم هاتف</label>
-                <input id="signup-phone-input" type="tel" dir="ltr" placeholder="رقم هاتف" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);" />
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label">رقم هاتف</span>
+                  <select id="signup-phone-owner" class="contact-slot-owner-sel">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="signup-phone-input" type="tel" dir="ltr" placeholder="رقم هاتف" />
               </div>
-              <div>
-                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم واتساب</label>
-                <input id="signup-whatsapp-input" type="text" dir="ltr" placeholder="رقم واتساب" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);" />
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label">رقم واتساب</span>
+                  <select id="signup-whatsapp-owner" class="contact-slot-owner-sel">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="signup-whatsapp-input" type="text" dir="ltr" placeholder="رقم واتساب" />
               </div>
-              <div>
-                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">إيميل</label>
-                <input id="signup-email-input" type="email" dir="ltr" placeholder="إيميل" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);" />
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label">إيميل</span>
+                  <select id="signup-email-owner" class="contact-slot-owner-sel">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="signup-email-input" type="email" dir="ltr" placeholder="إيميل" />
               </div>
-              <div>
-                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">خرائط جوجل</label>
-                <input id="signup-home-maps" type="url" dir="ltr" placeholder="خرائط جوجل" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border);" />
+              <div class="contact-slot-card">
+                <div class="contact-slot-head">
+                  <span class="contact-slot-label">خرائط جوجل</span>
+                  <select id="signup-maps-owner" class="contact-slot-owner-sel">
+                    <option value="father">الأب</option>
+                    <option value="mother">الأم</option>
+                  </select>
+                </div>
+                <input id="signup-home-maps" type="url" dir="ltr" placeholder="خرائط جوجل" />
               </div>
             </div>
           </div>
@@ -865,10 +893,9 @@
 
     const GH_OWNER = "wadiaawadiaa930-png";
     const GH_REPO = "wadiaa-server-files";
-    const GH_BRANCH = "main";
     const GH_FOLDER_PATH = "pdfs";
-    // يُفضَّل نقل التوكن إلى خادم وسيط أو GitHub Actions secret في الإنتاج
-    const GH_DISPATCH_TOKEN = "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";
+    // ضع هنا رابط دالة/خادم وسيط يملك GITHUB_TOKEN في متغيرات البيئة (ولا تضع التوكن في الواجهة)
+    const GH_SYNC_PROXY_URL = "";
     const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
 
     const existingApp = getApps().find((a) => a.name === "wadiaa-parent-app");
@@ -948,7 +975,6 @@
 
     function syncReadonlyCardAndLinks(data) {
       const c = data.contacts || {};
-      const owner = c.phoneOwner === "mother" ? "mother" : "father";
       const phoneRaw = (c.phone || "").trim();
       const waRaw = (c.whatsapp || "").trim();
       const mailRaw = (c.email || data.parentEmail || "").trim();
@@ -970,13 +996,6 @@
       setLink("social-wa-btn", waHref, Boolean(waHref));
       setLink("guardian-mail-link", `mailto:${mailRaw}`, Boolean(mailRaw));
       setLink("home-maps-link", mapHref, Boolean(mapHref));
-
-      setLink("inline-phone-link", `tel:${cleanPhone}`, Boolean(cleanPhone));
-      setLink("inline-wa-link", waHref, Boolean(waHref));
-      setLink("inline-map-link", mapHref, Boolean(mapHref));
-      if (el("inline-phone-link")) el("inline-phone-link").title = owner === "mother" ? "هاتف الأم" : "هاتف الأب";
-      if (el("inline-wa-link")) el("inline-wa-link").title = owner === "mother" ? "واتساب الأم" : "واتساب الأب";
-      if (el("inline-map-link")) el("inline-map-link").title = c.mapsOwner === "mother" ? "خرائط جوجل - الأم" : "خرائط جوجل - الأب";
 
       const age = calcAgeFromDob(data.student?.dob || "");
       if (el("auto-age-badge")) el("auto-age-badge").textContent = formatAgeLabel(age);
@@ -1005,108 +1024,46 @@
       syncReadonlyCardAndLinks(data);
     }
 
-    async function syncGitHubJson(payload) {
-      if (!GH_DISPATCH_TOKEN) return false;
+    async function callGitHubSyncProxy(action, payload) {
+      if (!GH_SYNC_PROXY_URL) return false;
+      const user = auth.currentUser;
+      const idToken = user ? await user.getIdToken().catch(() => "") : "";
       const school = cleanExactCode(payload.schoolNum || "0") || "0";
       const pin = cleanExactCode(payload.teacherPin || "0") || "0";
       const st = cleanExactCode(payload.studentNum || "");
       const fileName = st
         ? `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_${encodeURIComponent(st)}.json`
-        : `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_pending_${payload.parentUid}.json`;
-      const path = `${GH_FOLDER_PATH}/${fileName}`;
+        : `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_pending_${payload.parentUid || ""}.json`;
 
-      const dispatchRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/dispatches`, {
+      const res = await fetch(GH_SYNC_PROXY_URL, {
         method: "POST",
         headers: {
-          Accept: "application/vnd.github+json",
-          Authorization: `Bearer ${GH_DISPATCH_TOKEN}`,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {})
         },
         body: JSON.stringify({
-          event_type: "save_parent_card",
-          client_payload: {
-            schoolNum: school,
-            teacherPin: pin,
-            studentNum: st,
-            parentUid: payload.parentUid || "",
-            file_name: fileName,
-            payload_json: JSON.stringify(payload)
-          }
+          action,
+          owner: GH_OWNER,
+          repo: GH_REPO,
+          path: `${GH_FOLDER_PATH}/${fileName}`,
+          fileName,
+          schoolNum: school,
+          teacherPin: pin,
+          studentNum: st,
+          parentUid: payload.parentUid || "",
+          payload
         })
       }).catch(() => null);
-      if (dispatchRes && (dispatchRes.status === 204 || dispatchRes.ok)) return true;
 
-      const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`;
-      let sha = "";
-      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(GH_BRANCH)}`).catch(() => null);
-      if (getRes && getRes.ok) {
-        const j = await getRes.json().catch(() => ({}));
-        sha = j.sha || "";
-      }
-      const bytes = new TextEncoder().encode(JSON.stringify(payload, null, 2));
-      let bin = "";
-      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-      const putBody = { message: `Sync ${fileName}`, content: btoa(bin), branch: GH_BRANCH };
-      if (sha) putBody.sha = sha;
-      const putRes = await fetch(apiUrl, {
-        method: "PUT",
-        headers: {
-          Accept: "application/vnd.github+json",
-          Authorization: `Bearer ${GH_DISPATCH_TOKEN}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(putBody)
-      }).catch(() => null);
-      return Boolean(putRes && putRes.ok);
+      return Boolean(res && res.ok);
+    }
+
+    async function syncGitHubJson(payload) {
+      return callGitHubSyncProxy("save_parent_card", payload);
     }
 
     async function deleteGitHubJson(payload) {
-      if (!GH_DISPATCH_TOKEN) return false;
-      const school = cleanExactCode(payload.schoolNum || "0") || "0";
-      const pin = cleanExactCode(payload.teacherPin || "0") || "0";
-      const st = cleanExactCode(payload.studentNum || "");
-
-      const dispatchRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/dispatches`, {
-        method: "POST",
-        headers: {
-          Accept: "application/vnd.github+json",
-          Authorization: `Bearer ${GH_DISPATCH_TOKEN}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          event_type: "delete_parent_card",
-          client_payload: {
-            schoolNum: school,
-            teacherPin: pin,
-            studentNum: st,
-            parentUid: payload.parentUid || ""
-          }
-        })
-      }).catch(() => null);
-
-      const candidates = st
-        ? [`card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_${encodeURIComponent(st)}.json`, `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_pending_${payload.parentUid}.json`]
-        : [`card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_pending_${payload.parentUid}.json`];
-
-      let deletedAny = Boolean(dispatchRes && (dispatchRes.status === 204 || dispatchRes.ok));
-      for (const name of candidates) {
-        const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FOLDER_PATH}/${name}`;
-        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(GH_BRANCH)}`).catch(() => null);
-        if (!getRes || !getRes.ok) continue;
-        const j = await getRes.json().catch(() => ({}));
-        if (!j.sha) continue;
-        const delRes = await fetch(apiUrl, {
-          method: "DELETE",
-          headers: {
-            Accept: "application/vnd.github+json",
-            Authorization: `Bearer ${GH_DISPATCH_TOKEN}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ message: `Delete ${name}`, sha: j.sha, branch: GH_BRANCH })
-        }).catch(() => null);
-        if (delRes && delRes.ok) deletedAny = true;
-      }
-      return deletedAny;
+      return callGitHubSyncProxy("delete_parent_card", payload);
     }
 
     function openSettingsModal() {
@@ -1236,13 +1193,13 @@
           },
           contacts: {
             phone: el("signup-phone-input").value.trim(),
-            phoneOwner: "father",
+            phoneOwner: el("signup-phone-owner").value,
             whatsapp: el("signup-whatsapp-input").value.trim(),
-            whatsappOwner: "father",
+            whatsappOwner: el("signup-whatsapp-owner").value,
             email: el("signup-email-input").value.trim() || email,
-            emailOwner: "father",
+            emailOwner: el("signup-email-owner").value,
             homeMaps: el("signup-home-maps").value.trim(),
-            mapsOwner: "father"
+            mapsOwner: el("signup-maps-owner").value
           },
           updatedAtIso: new Date().toISOString()
         };
@@ -1297,13 +1254,18 @@
     el("parent-save-cloud-btn")?.addEventListener("click", async () => {
       const user = auth.currentUser;
       if (!user) return;
+      const schoolNum = cleanExactCode(el("parent-school-num").value) || "0";
+      const teacherPin = cleanExactCode(el("parent-teacher-pin").value) || "0";
+      const studentNum = cleanExactCode(el("gear-student-num").value);
+      const email = (el("gear-guardian-email").value || user.email || "").trim().toLowerCase();
+
       const cardPayload = {
         parentUid: user.uid,
-        parentEmail: (el("gear-guardian-email").value || user.email || "").trim().toLowerCase(),
+        parentEmail: email,
         appRole: "parent",
-        schoolNum: cleanExactCode(el("parent-school-num").value) || "0",
-        teacherPin: cleanExactCode(el("parent-teacher-pin").value) || "0",
-        studentNum: cleanExactCode(el("gear-student-num").value),
+        schoolNum,
+        teacherPin,
+        studentNum,
         emailVerified: true,
         student: {
           firstName: el("gear-first-name").value.trim(),
@@ -1334,13 +1296,25 @@
         updatedAtIso: new Date().toISOString()
       };
 
-      applyCardToMainView(cardPayload);
-      const ok = await syncGitHubJson(cardPayload).catch(() => false);
-      if (ok) {
-        setMsg("تم تأكيد الإعدادات وحدها", false);
-        showToast("تم تأكيد الإعدادات وحدها");
-      } else {
-        setMsg("لم تكتب تأكد الإعدادات وحدها", true);
+      try {
+        const cardDocId = `${schoolNum}_${teacherPin}_${studentNum || "pending"}_${user.uid}`;
+        await setDoc(doc(db, "parent_users", user.uid), {
+          uid: user.uid, email, appRole: "parent", schoolNum, teacherPin, studentNum,
+          emailVerified: true, cardDocId, updatedAt: serverTimestamp()
+        }, { merge: true });
+        await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
+
+        applyCardToMainView(cardPayload);
+        const synced = await syncGitHubJson(cardPayload).catch(() => false);
+        if (synced) {
+          setMsg("تم حفظ الإعدادات ومزامنتها.", false);
+          showToast("تم حفظ الإعدادات ومزامنتها");
+        } else {
+          setMsg("تم حفظ الإعدادات في Firebase (ربط GitHub الوسيط غير مفعّل بعد).", false);
+          showToast("تم حفظ الإعدادات في Firebase");
+        }
+      } catch (err) {
+        setMsg("تعذر حفظ الإعدادات: " + (err.code || err.message), true);
       }
     });
 
