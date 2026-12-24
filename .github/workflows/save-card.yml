@@ -1,119 +1,48 @@
-name: Save Parent Card JSON
+name: Sync Parent Card JSON
 
 on:
   repository_dispatch:
     types: [save_parent_card, delete_parent_card]
-  workflow_dispatch:
-    inputs:
-      school_num:
-        description: "رقم المدرسة (School Num)"
-        required: true
-        default: "1"
-      teacher_pin:
-        description: "رقم البين (Teacher PIN)"
-        required: true
-        default: "1"
 
 permissions:
   contents: write
 
 jobs:
-  save-card:
+  sync-card:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Write or delete card JSON file
+      - name: Save or delete card JSON
         env:
-          EVENT_ACTION: ${{ github.event.action || 'save_parent_card' }}
-          RAW_SCHOOL: ${{ github.event.client_payload.schoolNum || inputs.school_num }}
-          RAW_PIN: ${{ github.event.client_payload.teacherPin || inputs.teacher_pin }}
-          RAW_STUDENT: ${{ github.event.client_payload.studentNum || '' }}
-          RAW_UID: ${{ github.event.client_payload.parentUid || '' }}
-          RAW_PAYLOAD: ${{ github.event.client_payload.payload_json || '' }}
+          GH_TOKEN: ${{ secrets.MY_TOKEN }}
+          EVENT_ACTION: ${{ github.event.action }}
+          PAYLOAD_JSON: ${{ toJson(github.event.client_payload) }}
         run: |
-          set -euo pipefail
-          mkdir -p pdfs
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const data = JSON.parse(process.env.PAYLOAD_JSON || "{}");
+            const relPath = (data.path || "").replace(/^\/+/, "");
+            if (!relPath.startsWith("pdfs/") || !relPath.endsWith(".json")) {
+              throw new Error("Invalid target path");
+            }
+            const fullPath = path.resolve(relPath);
+            if (process.env.EVENT_ACTION === "delete_parent_card") {
+              if (fs.existsSync(fullPath)) fs.unlinkSync(fullPath);
+            } else {
+              fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+              fs.writeFileSync(fullPath, JSON.stringify(data.payload || {}, null, 2), "utf8");
+            }
+          '
 
-          SAFE_SCHOOL=$(printf '%s' "$RAW_SCHOOL" | tr -cd '0-9A-Za-z_-')
-          SAFE_PIN=$(printf '%s' "$RAW_PIN" | tr -cd '0-9A-Za-z_-')
-          SAFE_STUDENT=$(printf '%s' "$RAW_STUDENT" | tr -cd '0-9A-Za-z_-')
-          SAFE_UID=$(printf '%s' "$RAW_UID" | tr -cd '0-9A-Za-z_-')
-          [ -n "$SAFE_SCHOOL" ] || SAFE_SCHOOL="0"
-          [ -n "$SAFE_PIN" ] || SAFE_PIN="0"
-
-          if [ "$EVENT_ACTION" = "delete_parent_card" ]; then
-            rm -f "pdfs/card_${SAFE_SCHOOL}_${SAFE_PIN}_${SAFE_STUDENT}.json"
-            if [ -n "$SAFE_UID" ]; then
-              rm -f "pdfs/card_${SAFE_SCHOOL}_${SAFE_PIN}_pending_${SAFE_UID}.json"
-            fi
-            echo "CARD_KEY=delete_${SAFE_SCHOOL}_${SAFE_PIN}_${SAFE_STUDENT}" >> "$GITHUB_ENV"
-            exit 0
-          fi
-
-          if [ -n "$SAFE_STUDENT" ]; then
-            NEXT_STUDENT="$SAFE_STUDENT"
-          else
-            MAX_NUM=0
-            shopt -s nullglob
-            for f in pdfs/card_${SAFE_SCHOOL}_${SAFE_PIN}_*.json; do
-              base=$(basename "$f" .json)
-              num=${base##*_}
-              num=$(printf '%s' "$num" | tr -cd '0-9')
-              if [ -n "$num" ]; then
-                val=$((10#$num))
-                if [ "$val" -gt "$MAX_NUM" ]; then
-                  MAX_NUM="$val"
-                fi
-              fi
-            done
-            NEXT_STUDENT=$((MAX_NUM + 1))
-          fi
-
-          SAFE_NAME="card_${SAFE_SCHOOL}_${SAFE_PIN}_${NEXT_STUDENT}.json"
-          export SAFE_SCHOOL SAFE_PIN NEXT_STUDENT SAFE_NAME
-
-          python3 - <<'PY'
-          import json, os
-
-          raw = os.environ.get("RAW_PAYLOAD", "").strip()
-          school = os.environ["SAFE_SCHOOL"]
-          pin = os.environ["SAFE_PIN"]
-          student = os.environ["NEXT_STUDENT"]
-          out_path = os.path.join("pdfs", os.environ["SAFE_NAME"])
-
-          if raw:
-              parsed = json.loads(raw)
-              if isinstance(parsed, dict) and isinstance(parsed.get("payload_json"), str):
-                  data = json.loads(parsed["payload_json"])
-              elif isinstance(parsed, dict):
-                  data = parsed
-              else:
-                  data = {"data": parsed}
-          else:
-              data = {}
-
-          data["schoolNum"] = school
-          data["teacherPin"] = pin
-          data["studentNum"] = str(student)
-
-          with open(out_path, "w", encoding="utf-8") as f:
-              json.dump(data, f, ensure_ascii=False, indent=2)
-              f.write("\n")
-          PY
-
-          echo "CARD_KEY=${SAFE_SCHOOL}_${SAFE_PIN}_${NEXT_STUDENT}" >> "$GITHUB_ENV"
-
-      - name: Commit and push
+      - name: Commit and push changes
         run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A pdfs/
-          if git diff --staged --quiet; then
-            echo "No changes to commit"
-          else
-            git commit -m "chore: sync card JSON (${CARD_KEY})"
-            git push
+          git config user.name "wadiaa-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add pdfs/
+          if ! git diff --cached --quiet; then
+            git commit -m "sync parent card (${{ github.event.action }})"
+            git push https://x-access-token:${{ secrets.MY_TOKEN }}@github.com/${{ github.repository }}.git HEAD:${{ github.ref_name || 'main' }}
           fi
