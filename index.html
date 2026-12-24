@@ -969,11 +969,11 @@
     const PREFS_KEY = "wadiaa_label_server_prefs_v1";
     const ADMIN_LOGS_KEY = "wadiaa_admin_access_logs_v1";
     const WELCOME_SEEN_PREFIX = "wadiaa_welcome_seen_v1_";
+    const PENDING_GH_QUEUE_KEY = "wadiaa_pending_gh_uploads_v1";
     const el = (id) => document.getElementById(id);
 
     const authFormsWrapper = el("parent-auth-forms-wrapper");
     const authGateSlot = el("auth-gate-slot");
-    const modalCardInner = el("parent-auth-modal")?.querySelector(".auth-modal-card");
     const modalMsgEl = el("parent-modal-msg");
 
     function autoGrowTextarea(ta) {
@@ -1093,16 +1093,16 @@
     }
 
     function buildCardRepoPath(payload) {
-      const safeSchool = encodeURIComponent(cleanExactCode(payload.schoolNum || "0"));
-      const safePin = encodeURIComponent(cleanExactCode(payload.teacherPin || "0"));
-      const safeStudent = encodeURIComponent(cleanExactCode(payload.studentNum || "0"));
+      const safeSchool = encodeURIComponent(cleanExactCode(payload.schoolNum || "0") || "0");
+      const safePin = encodeURIComponent(cleanExactCode(payload.teacherPin || "0") || "0");
+      const safeStudent = encodeURIComponent(cleanExactCode(payload.studentNum || "0") || "0");
       return `${GH_FOLDER_PATH}/card_${safeSchool}_${safePin}_${safeStudent}_${payload.parentUid}.json`;
     }
 
     async function fetchGitHubPairMaxStudentNum(schoolNum, teacherPin) {
       const s = cleanExactCode(schoolNum);
       const p = cleanExactCode(teacherPin);
-      if (!s || !p) return 0;
+      if (!s || !p || s === "0" || p === "0") return 0;
       let maxNum = 0;
       try {
         const url = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${encodeURIComponent(GH_FOLDER_PATH)}?ref=${encodeURIComponent(GH_BRANCH)}`;
@@ -1160,6 +1160,27 @@
         throw new Error(errData.message || `GitHub HTTP ${putRes.status}`);
       }
       return fullPath;
+    }
+
+    // الدالة الجديدة: رفع مباشر مع حفظ نسخة احتياطية في localStorage إذا رفض GitHub المصادقة
+    async function syncCardToGitHubWithFallback(payload) {
+      const path = buildCardRepoPath(payload);
+      try {
+        await uploadUnencryptedJsonToGitHub(payload);
+        return { uploaded: true, path, queued: false };
+      } catch (err) {
+        try {
+          const queue = JSON.parse(localStorage.getItem(PENDING_GH_QUEUE_KEY) || "{}");
+          queue[payload.parentUid || "guest"] = {
+            path,
+            payload,
+            error: err?.message || "auth_required",
+            savedAt: new Date().toISOString()
+          };
+          localStorage.setItem(PENDING_GH_QUEUE_KEY, JSON.stringify(queue));
+        } catch (_) {}
+        return { uploaded: false, path, queued: true, error: err?.message || "auth_required" };
+      }
     }
 
     async function deleteCardJsonFromGitHub(payload) {
@@ -1226,6 +1247,8 @@
         localStorage.removeItem(PREFS_KEY);
         localStorage.removeItem(ADMIN_LOGS_KEY);
         if (uid) localStorage.removeItem(WELCOME_SEEN_PREFIX + uid);
+        const q = JSON.parse(localStorage.getItem(PENDING_GH_QUEUE_KEY) || "{}");
+        if (uid && q[uid]) { delete q[uid]; localStorage.setItem(PENDING_GH_QUEUE_KEY, JSON.stringify(q)); }
       } catch (_) {}
       [
         "school-num-input", "pin-code-input", "student-num-input",
@@ -1253,9 +1276,9 @@
       const recipients = resolveGuardianEmails();
       const timestampIso = new Date().toISOString();
       const timestampAr = formatTimestampAr(new Date());
-      const schoolNum = cleanExactCode(el("school-num-input")?.value || "");
-      const teacherPin = cleanExactCode(el("pin-code-input")?.value || "");
-      const studentNum = String(el("student-num-input")?.value || "");
+      const schoolNum = cleanExactCode(el("school-num-input")?.value || "0") || "0";
+      const teacherPin = cleanExactCode(el("pin-code-input")?.value || "0") || "0";
+      const studentNum = String(el("student-num-input")?.value || "0") || "0";
       const studentName = `${el("first-name-input")?.value || ""} ${el("last-name-input")?.value || ""}`.trim();
       const logEntry = { eventType, eventLabelAr, recipients, schoolNum, teacherPin, studentNum, studentName, timestampIso, timestampAr, ...extra };
 
@@ -1266,7 +1289,7 @@
       } catch (_) {}
 
       const uid = auth.currentUser?.uid || "guest";
-      const notifId = `${schoolNum || "0"}_${teacherPin || "0"}_${studentNum || "0"}_${uid}_${Date.now()}`;
+      const notifId = `${schoolNum}_${teacherPin}_${studentNum}_${uid}_${Date.now()}`;
       try {
         await setDoc(doc(db, "parent_notifications", notifId), {
           ...logEntry,
@@ -1282,7 +1305,7 @@
     async function computeNextStudentNum(schoolNum, pin, prevSchool = "", prevPin = "", existingStudentNum = "") {
       const s = cleanExactCode(schoolNum);
       const p = cleanExactCode(pin);
-      if (!s || !p) return "";
+      if (!s || !p || s === "0" || p === "0") return "";
 
       const pairChanged = (prevSchool && prevSchool !== s) || (prevPin && prevPin !== p);
       if (!pairChanged && existingStudentNum) return String(existingStudentNum);
@@ -1557,20 +1580,48 @@
       const prevPin = cleanExactCode(prevData.teacherPin || "");
       const prevStudentNum = String(prevData.studentNum || "");
 
+      const existingCard = await loadBestParentCard(user.uid, prevData.cardDocId || "");
       const g = collectGearData(user.email || "");
-      const schoolNum = g.schoolNum || prevSchool;
-      const teacherPin = g.teacherPin || prevPin;
+
+      const schoolNum = cleanExactCode(g.schoolNum || prevSchool || existingCard.schoolNum || "0") || "0";
+      const teacherPin = cleanExactCode(g.teacherPin || prevPin || existingCard.teacherPin || "0") || "0";
       const verified = Boolean(forceVerified || user.emailVerified || prevData.emailVerified);
 
-      let studentNum = prevStudentNum;
-      if (verified && schoolNum && teacherPin) {
-        studentNum = await computeNextStudentNum(schoolNum, teacherPin, prevSchool, prevPin, prevStudentNum);
+      const student = {
+        firstName: g.student.firstName || existingCard.student?.firstName || "",
+        lastName: g.student.lastName || existingCard.student?.lastName || "",
+        dob: g.student.dob || existingCard.student?.dob || "",
+        birthPlace: g.student.birthPlace || existingCard.student?.birthPlace || ""
+      };
+      const parents = {
+        fatherName: g.parents.fatherName || existingCard.parents?.fatherName || "",
+        motherFirstName: g.parents.motherFirstName || existingCard.parents?.motherFirstName || "",
+        motherLastName: g.parents.motherLastName || existingCard.parents?.motherLastName || ""
+      };
+      const medical = {
+        bloodType: g.medical.bloodType || existingCard.medical?.bloodType || "",
+        allergy: g.medical.allergy || existingCard.medical?.allergy || DEFAULT_MEDICAL_TEXT,
+        diseases: g.medical.diseases || existingCard.medical?.diseases || DEFAULT_MEDICAL_TEXT
+      };
+      const contacts = {
+        phone: g.contacts4.phone || existingCard.contacts?.phone || "",
+        phoneOwner: g.contacts4.phoneOwner || existingCard.contacts?.phoneOwner || "father",
+        whatsapp: g.contacts4.whatsapp || existingCard.contacts?.whatsapp || "",
+        whatsappOwner: g.contacts4.whatsappOwner || existingCard.contacts?.whatsappOwner || "father",
+        email: g.contacts4.email || existingCard.contacts?.email || (user.email || "").toLowerCase(),
+        emailOwner: g.contacts4.emailOwner || existingCard.contacts?.emailOwner || "father",
+        homeMaps: g.contacts4.homeMaps || existingCard.contacts?.homeMaps || ""
+      };
+
+      let studentNum = prevStudentNum || String(existingCard.studentNum || "");
+      if (verified && schoolNum !== "0" && teacherPin !== "0" && !studentNum) {
+        studentNum = await computeNextStudentNum(schoolNum, teacherPin, prevSchool, prevPin, "");
       }
 
       if (prevStudentNum && (prevSchool !== schoolNum || prevPin !== teacherPin)) {
         deleteCardJsonFromGitHub({
-          schoolNum: prevSchool,
-          teacherPin: prevPin,
+          schoolNum: prevSchool || "0",
+          teacherPin: prevPin || "0",
           studentNum: prevStudentNum,
           parentUid: user.uid
         }).catch(() => {});
@@ -1578,7 +1629,7 @@
 
       const cardDocId = studentNum
         ? `${schoolNum}_${teacherPin}_${studentNum}_${user.uid}`
-        : (prevData.cardDocId || `${schoolNum || "0"}_${teacherPin || "0"}_pending_${user.uid}`);
+        : `${schoolNum}_${teacherPin}_pending_${user.uid}`;
 
       const cardPayload = {
         parentUid: user.uid,
@@ -1588,12 +1639,19 @@
         teacherPin,
         studentNum,
         emailVerified: verified,
-        student: g.student,
-        parents: g.parents,
-        medical: g.medical,
-        contacts: g.contacts4,
+        student,
+        parents,
+        medical,
+        contacts,
         updatedAtIso: new Date().toISOString()
       };
+
+      await setDoc(doc(db, "parent_cards", cardDocId), {
+        ...cardPayload,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      await deleteOldParentCardsForUser(user.uid, cardDocId);
 
       await setDoc(userRef, {
         uid: user.uid,
@@ -1607,43 +1665,33 @@
         updatedAt: serverTimestamp()
       }, { merge: true });
 
-      await deleteOldParentCardsForUser(user.uid, cardDocId);
-      await setDoc(doc(db, "parent_cards", cardDocId), {
-        ...cardPayload,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+      const ghSync = await syncCardToGitHubWithFallback(cardPayload);
 
-      let ghUploaded = false;
-      try {
-        await uploadUnencryptedJsonToGitHub(cardPayload);
-        ghUploaded = true;
-      } catch (_) {}
-
-      applyGearFieldsToMainView({ ...g, schoolNum, teacherPin, studentNum });
-      if (el("parent-school-num")) el("parent-school-num").value = schoolNum;
-      if (el("parent-teacher-pin")) el("parent-teacher-pin").value = teacherPin;
-      if (el("gear-guardian-email")) el("gear-guardian-email").value = g.email || user.email || "";
+      applyGearFieldsToMainView({ schoolNum, teacherPin, studentNum, student, parents, medical });
+      if (el("parent-school-num")) el("parent-school-num").value = schoolNum === "0" ? "" : schoolNum;
+      if (el("parent-teacher-pin")) el("parent-teacher-pin").value = teacherPin === "0" ? "" : teacherPin;
+      if (el("gear-guardian-email")) el("gear-guardian-email").value = contacts.email || user.email || "";
 
       savePrefsLocal({
         studentNum,
-        guardianEmail: g.email || user.email || "",
-        contacts4: g.contacts4,
-        homeMaps: g.contacts4.homeMaps
+        guardianEmail: contacts.email || user.email || "",
+        contacts4: contacts,
+        homeMaps: contacts.homeMaps
       });
       syncContactLinks();
       setGearVerificationState(verified);
-      return { ok: true, verified, studentNum, ghUploaded };
+      return { ok: true, verified, studentNum, ghUploaded: ghSync.uploaded, ghQueued: ghSync.queued };
     }
 
     signupForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const schoolNum = cleanExactCode(el("parent-signup-school")?.value || "");
-      const teacherPin = cleanExactCode(el("parent-signup-pin")?.value || "");
+      const schoolNum = cleanExactCode(el("parent-signup-school")?.value || "") || "0";
+      const teacherPin = cleanExactCode(el("parent-signup-pin")?.value || "") || "0";
       const email = (el("parent-signup-email")?.value || "").trim().toLowerCase();
       const password = el("parent-signup-password")?.value || "";
       const confirm = el("parent-signup-password-confirm")?.value || "";
 
-      if (!schoolNum || !teacherPin) return setMsg("أدخل رقم المدرسة ورقم PIN.", true);
+      if (schoolNum === "0" || teacherPin === "0") return setMsg("أدخل رقم المدرسة ورقم PIN.", true);
       if (password !== confirm) return setMsg("كلمتا المرور غير متطابقتين.", true);
 
       const student = {
@@ -1724,9 +1772,14 @@
           ...cardPayload, updatedAt: serverTimestamp()
         }, { merge: true });
 
-        uploadUnencryptedJsonToGitHub(cardPayload).catch(() => {});
+        const ghSync = await syncCardToGitHubWithFallback(cardPayload);
         showOneTimeWelcomeIfNeeded(cred.user.uid);
-        setMsg("تم إنشاء الحساب وحفظ البيانات. يمكنك تفعيل الحساب بضغطة زر من الإعدادات.", false);
+        setMsg(
+          ghSync.uploaded
+            ? "تم إنشاء الحساب وحفظ البيانات ورفع الملف إلى GitHub."
+            : "تم إنشاء الحساب وحفظ البيانات. (GitHub يتطلب صلاحية/توكن للرفع المباشر).",
+          false
+        );
       } catch (err) {
         setMsg("تعذر إنشاء الحساب: " + (err.code || err.message), true);
       }
@@ -1744,7 +1797,7 @@
       const studentNum = String(pd.studentNum || "").trim();
 
       const cardDocId = studentNum
-        ? `${schoolNum}_${teacherPin}_${studentNum}_${user.uid}`
+        ? `${schoolNum || "0"}_${teacherPin || "0"}_${studentNum}_${user.uid}`
         : (pd.cardDocId || `${schoolNum || "0"}_${teacherPin || "0"}_pending_${user.uid}`);
 
       const cardData = await loadBestParentCard(user.uid, cardDocId);
@@ -1843,7 +1896,12 @@
         el("open-parent-auth-modal-btn")?.classList.remove("unverified");
         el("open-parent-auth-modal-btn")?.classList.add("verified");
         el("storage-chip")?.classList.remove("demo");
-        setMsg("تم تفعيل الحساب وحفظ المعلومات ورفعها إلى GitHub.", false);
+        setMsg(
+          res.ghUploaded
+            ? "تم تفعيل الحساب وحفظ المعلومات ورفعها إلى GitHub."
+            : "تم تفعيل الحساب وحفظ المعلومات في Firebase.",
+          false
+        );
         showToast("تم التفعيل والحفظ");
       }
     });
