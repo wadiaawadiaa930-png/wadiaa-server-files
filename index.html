@@ -333,7 +333,6 @@
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- بوابة الدخول: لا تظهر البطاقة إلا بعد إنشاء حساب وتأكيد البريد -->
   <div id="auth-gate-screen" class="auth-gate-screen">
     <div class="auth-gate-card">
       <div class="auth-gate-brand">
@@ -367,7 +366,6 @@
     </div>
   </div>
 
-  <!-- الواجهة الرئيسية: قراءة فقط وروابط مباشرة -->
   <div id="app-main-screen" class="app-screen hidden-view">
     <main class="app-card">
       <header class="top-banner">
@@ -492,7 +490,6 @@
     </main>
   </div>
 
-  <!-- نافذة الإعدادات والنماذج -->
   <div id="parent-auth-modal" class="auth-modal-backdrop" role="dialog" aria-modal="true">
     <div class="auth-modal-card">
       <div class="auth-modal-head">
@@ -895,6 +892,11 @@
       ta.style.height = `${Math.max(36, ta.scrollHeight)}px`;
     }
 
+    document.querySelectorAll(".auto-grow-textarea").forEach((ta) => {
+      autoGrowTextarea(ta);
+      ta.addEventListener("input", () => autoGrowTextarea(ta));
+    });
+
     function showToast(msg) {
       const t = el("toast");
       if (!t) return;
@@ -1005,10 +1007,12 @@
 
     async function syncGitHubJson(payload) {
       if (!GH_DISPATCH_TOKEN) return false;
-      const s = encodeURIComponent(cleanExactCode(payload.schoolNum || "0") || "0");
-      const p = encodeURIComponent(cleanExactCode(payload.teacherPin || "0") || "0");
+      const school = cleanExactCode(payload.schoolNum || "0") || "0";
+      const pin = cleanExactCode(payload.teacherPin || "0") || "0";
       const st = cleanExactCode(payload.studentNum || "");
-      const fileName = st ? `card_${s}_${p}_${encodeURIComponent(st)}.json` : `card_${s}_${p}_pending_${payload.parentUid}.json`;
+      const fileName = st
+        ? `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_${encodeURIComponent(st)}.json`
+        : `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_pending_${payload.parentUid}.json`;
       const path = `${GH_FOLDER_PATH}/${fileName}`;
 
       const dispatchRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/dispatches`, {
@@ -1021,9 +1025,10 @@
         body: JSON.stringify({
           event_type: "save_parent_card",
           client_payload: {
-            schoolNum: payload.schoolNum || "0",
-            teacherPin: payload.teacherPin || "0",
+            schoolNum: school,
+            teacherPin: pin,
             studentNum: st,
+            parentUid: payload.parentUid || "",
             file_name: fileName,
             payload_json: JSON.stringify(payload)
           }
@@ -1057,14 +1062,33 @@
 
     async function deleteGitHubJson(payload) {
       if (!GH_DISPATCH_TOKEN) return false;
-      const s = encodeURIComponent(cleanExactCode(payload.schoolNum || "0") || "0");
-      const p = encodeURIComponent(cleanExactCode(payload.teacherPin || "0") || "0");
+      const school = cleanExactCode(payload.schoolNum || "0") || "0";
+      const pin = cleanExactCode(payload.teacherPin || "0") || "0";
       const st = cleanExactCode(payload.studentNum || "");
-      const candidates = st
-        ? [`card_${s}_${p}_${encodeURIComponent(st)}.json`, `card_${s}_${p}_pending_${payload.parentUid}.json`]
-        : [`card_${s}_${p}_pending_${payload.parentUid}.json`];
 
-      let deletedAny = false;
+      const dispatchRes = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/dispatches`, {
+        method: "POST",
+        headers: {
+          Accept: "application/vnd.github+json",
+          Authorization: `Bearer ${GH_DISPATCH_TOKEN}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          event_type: "delete_parent_card",
+          client_payload: {
+            schoolNum: school,
+            teacherPin: pin,
+            studentNum: st,
+            parentUid: payload.parentUid || ""
+          }
+        })
+      }).catch(() => null);
+
+      const candidates = st
+        ? [`card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_${encodeURIComponent(st)}.json`, `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_pending_${payload.parentUid}.json`]
+        : [`card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_pending_${payload.parentUid}.json`];
+
+      let deletedAny = Boolean(dispatchRes && (dispatchRes.status === 204 || dispatchRes.ok));
       for (const name of candidates) {
         const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${GH_FOLDER_PATH}/${name}`;
         const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(GH_BRANCH)}`).catch(() => null);
@@ -1429,6 +1453,7 @@
       el("gear-email-owner").value = data.contacts.emailOwner || "father";
       el("gear-home-maps").value = data.contacts.homeMaps || "";
       el("gear-maps-owner").value = data.contacts.mapsOwner || "father";
+      document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea);
     }
 
     onAuthStateChanged(auth, async (user) => {
