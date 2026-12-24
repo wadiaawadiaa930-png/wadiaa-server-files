@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 
   <style>
     :root {
@@ -242,6 +243,33 @@
       border-color: #f9a8d4;
     }
 
+    .qr-card-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px; border-radius: var(--radius-md);
+      background: #f0fdf9; border: 1px solid #99f6e4;
+    }
+    .qr-meta { flex: 1; min-width: 190px; }
+    .qr-meta strong { display: block; font-size: 13px; color: var(--navy); margin-bottom: 4px; }
+    .qr-link-preview {
+      font-family: 'Inter', monospace; font-size: 11px; color: #0f766e;
+      word-break: break-all; margin-bottom: 8px;
+    }
+    .qr-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .qr-mini-btn {
+      border: 1px solid var(--border); background: #ffffff; color: var(--navy);
+      border-radius: 8px; padding: 6px 10px; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .qr-canvas-box {
+      background: #ffffff; padding: 8px; border-radius: 12px; border: 1px solid #cbd5e1;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .fixed-home-badge {
+      display: inline-block; padding: 6px 10px; border-radius: 8px;
+      background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc;
+      font-size: 12px; font-weight: 800; width: 100%; text-align: center;
+    }
+
     .auth-modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 10000;
       background: rgba(7, 31, 54, 0.58); backdrop-filter: blur(3px);
@@ -397,7 +425,7 @@
       <div id="auth-gate-slot"></div>
 
       <div id="gate-verify-box" class="hidden-view" style="margin-top:12px; padding:12px; border-radius:12px; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; font-size:12.5px; font-weight:700;">
-        تم إرسال رابط التفعيل إلى بريدك الإلكتروني. اضغط على الرابط في الإيميل وسيتم تفعيل الحساب تلقائياً.
+        تم إرسال رابط التفعيل إلى بريدك الإلكتروني. اضغط على الرابط في الإيميل وسيتم تفعيل الحساب وتوليد رقم التلميذ تلقائياً.
         <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
           <button id="gate-check-now-btn" type="button" class="auth-submit-btn green" style="width:auto; padding:7px 14px; font-size:12px;">تحقق من التفعيل الآن</button>
           <button id="gate-resend-btn" type="button" class="auth-close-btn" style="padding:7px 12px;">إعادة إرسال الرابط</button>
@@ -409,7 +437,7 @@
     </div>
   </div>
 
-  <!-- الواجهة الرئيسية: قراءة فقط وروابط مباشرة -->
+  <!-- الواجهة الرئيسية: قراءة فقط وروابط مباشرة + QR -->
   <div id="app-main-screen" class="app-screen hidden-view">
     <main class="app-card">
       <header class="top-banner">
@@ -526,8 +554,22 @@
           <a id="home-maps-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
             <span>خرائط جوجل</span>
-            <span id="maps-owner-badge" class="owner-tag father">الأب</span>
+            <span id="maps-owner-badge" class="owner-tag father">منزل</span>
           </a>
+        </div>
+      </section>
+
+      <section class="qr-card-strip" aria-label="رمز QR للتلميذ">
+        <div class="qr-meta">
+          <strong>رمز QR الخاص بالتلميذ (للمعلم / المدير)</strong>
+          <div id="student-qr-link-text" class="qr-link-preview">يتم التوليد تلقائياً بعد تأكيد الحساب...</div>
+          <div class="qr-actions">
+            <button id="copy-student-qr-link-btn" type="button" class="qr-mini-btn">نسخ الرابط</button>
+            <a id="open-student-qr-link-btn" href="#" target="_blank" rel="noopener noreferrer" class="qr-mini-btn" style="text-decoration:none;">فتح صفحة التلميذ</a>
+          </div>
+        </div>
+        <div class="qr-canvas-box">
+          <canvas id="student-qr-canvas" width="112" height="112"></canvas>
         </div>
       </section>
     </main>
@@ -674,12 +716,10 @@
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <span class="contact-slot-label">خرائط جوجل</span>
-                  <select id="gear-maps-owner" class="contact-slot-owner-sel">
-                    <option value="father">الأب</option>
-                    <option value="mother">الأم</option>
-                  </select>
+                  <span class="owner-tag father">منزل</span>
                 </div>
-                <input id="gear-home-maps" type="url" dir="ltr" placeholder="خرائط جوجل" />
+                <div class="fixed-home-badge">منزل (ثابت — الأب)</div>
+                <input id="gear-home-maps" type="url" dir="ltr" placeholder="رابط أو إحداثيات المنزل" />
               </div>
             </div>
 
@@ -692,7 +732,7 @@
           </div>
 
           <button id="parent-save-cloud-btn" type="button" class="auth-submit-btn green">
-            تأكيد الإعدادات وحدها
+            تأكيد الإعدادات وحفظها
           </button>
         </div>
 
@@ -758,7 +798,7 @@
               </div>
               <div>
                 <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ</label>
-                <input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي" />
+                <input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي بعد التفعيل" readonly />
               </div>
             </div>
             <div class="auth-field">
@@ -880,12 +920,10 @@
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <span class="contact-slot-label">خرائط جوجل</span>
-                  <select id="signup-maps-owner" class="contact-slot-owner-sel">
-                    <option value="father">الأب</option>
-                    <option value="mother">الأم</option>
-                  </select>
+                  <span class="owner-tag father">منزل</span>
                 </div>
-                <input id="signup-home-maps" type="url" dir="ltr" placeholder="خرائط جوجل" />
+                <div class="fixed-home-badge">منزل (ثابت — الأب)</div>
+                <input id="signup-home-maps" type="url" dir="ltr" placeholder="رابط أو إحداثيات المنزل" />
               </div>
             </div>
           </div>
@@ -924,6 +962,7 @@
       query,
       where,
       getDocs,
+      runTransaction,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
@@ -940,8 +979,8 @@
     const GH_OWNER = "wadiaawadiaa930-png";
     const GH_REPO = "wadiaa-server-files";
     const GH_FOLDER_PATH = "pdfs";
-    // ضع هنا رابط دالة/خادم وسيط يملك GITHUB_TOKEN في متغيرات البيئة (ولا تضع التوكن في الواجهة)
     const GH_SYNC_PROXY_URL = "";
+    const DIRECTOR_APP_BASE_URL = new URL("./director.html", window.location.href).href;
     const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
 
     const existingApp = getApps().find((a) => a.name === "wadiaa-parent-app");
@@ -959,6 +998,7 @@
     let gearUnlockedForSession = false;
     let verifyPollTimer = null;
     let lastDayKey = "";
+    let currentStudentQrUrl = "";
 
     function autoGrowTextarea(ta) {
       if (!ta) return;
@@ -1000,6 +1040,10 @@
       return String(v || "").trim().replace(/\s+/g, "");
     }
 
+    function sanitizeCounterPart(v) {
+      return String(v || "0").trim().replace(/[^A-Za-z0-9_-]/g, "_") || "0";
+    }
+
     function normalizeOwner(owner) {
       return owner === "mother" ? "mother" : "father";
     }
@@ -1032,11 +1076,7 @@
       if (!y || !m || !d) return null;
 
       const birth = new Date(y, m - 1, d);
-      if (
-        birth.getFullYear() !== y ||
-        birth.getMonth() !== m - 1 ||
-        birth.getDate() !== d
-      ) return null;
+      if (birth.getFullYear() !== y || birth.getMonth() !== m - 1 || birth.getDate() !== d) return null;
 
       const today = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
       if (birth > today) return null;
@@ -1050,12 +1090,10 @@
         const daysInPrevMonth = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
         days += daysInPrevMonth;
       }
-
       if (months < 0) {
         years -= 1;
         months += 12;
       }
-
       return { years, months, days };
     }
 
@@ -1066,7 +1104,6 @@
       if (n >= 3 && n <= 10) return `${n} سنوات`;
       return `${n} سنة`;
     }
-
     function pluralMonthAr(n) {
       if (n === 0) return "";
       if (n === 1) return "شهر واحد";
@@ -1074,7 +1111,6 @@
       if (n >= 3 && n <= 10) return `${n} أشهر`;
       return `${n} شهراً`;
     }
-
     function pluralDayAr(n) {
       if (n === 0) return "";
       if (n === 1) return "يوم واحد";
@@ -1082,28 +1118,18 @@
       if (n >= 3 && n <= 10) return `${n} أيام`;
       return `${n} يوماً`;
     }
-
     function formatAgeYMDLabel(ymd) {
       if (!ymd) return "—";
-      const parts = [
-        pluralYearAr(ymd.years),
-        pluralMonthAr(ymd.months),
-        pluralDayAr(ymd.days)
-      ].filter(Boolean);
+      const parts = [pluralYearAr(ymd.years), pluralMonthAr(ymd.months), pluralDayAr(ymd.days)].filter(Boolean);
       return parts.length ? parts.join(" و ") : "يوم الميلاد";
     }
 
     function refreshAgeDisplays() {
-      const mainDob = el("dob-input")?.value || "";
-      const mainYmd = calcAgeYMD(mainDob);
+      const mainYmd = calcAgeYMD(el("dob-input")?.value || "");
       if (el("auto-age-badge")) el("auto-age-badge").textContent = formatAgeYMDLabel(mainYmd);
-
-      const gearDob = el("gear-dob")?.value || "";
-      const gearYmd = calcAgeYMD(gearDob);
+      const gearYmd = calcAgeYMD(el("gear-dob")?.value || "");
       if (el("gear-age-preview")) el("gear-age-preview").textContent = formatAgeYMDLabel(gearYmd);
-
-      const signupDob = el("signup-dob")?.value || "";
-      const signupYmd = calcAgeYMD(signupDob);
+      const signupYmd = calcAgeYMD(el("signup-dob")?.value || "");
       if (el("signup-age-preview")) el("signup-age-preview").textContent = formatAgeYMDLabel(signupYmd);
     }
 
@@ -1130,6 +1156,62 @@
       });
     }
     startLiveDayTicker();
+
+    async function allocateSequentialStudentNum(schoolNum, teacherPin) {
+      const sKey = sanitizeCounterPart(schoolNum);
+      const pKey = sanitizeCounterPart(teacherPin);
+      const counterRef = doc(db, "counters", `student_seq_${sKey}_${pKey}`);
+      const nextSeq = await runTransaction(db, async (tx) => {
+        const snap = await tx.get(counterRef);
+        const current = snap.exists() ? Number(snap.data()?.lastSeq || 0) : 0;
+        const next = current + 1;
+        tx.set(counterRef, {
+          schoolNum: cleanExactCode(schoolNum),
+          teacherPin: cleanExactCode(teacherPin),
+          lastSeq: next,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        return next;
+      });
+      return String(nextSeq).padStart(4, "0");
+    }
+
+    function buildStudentLookupUrl(data) {
+      const url = new URL(DIRECTOR_APP_BASE_URL);
+      url.searchParams.set("school", cleanExactCode(data.schoolNum || ""));
+      url.searchParams.set("pin", cleanExactCode(data.teacherPin || ""));
+      url.searchParams.set("student", cleanExactCode(data.studentNum || ""));
+      return url.toString();
+    }
+
+    function renderStudentQr(data) {
+      const canvas = el("student-qr-canvas");
+      const textEl = el("student-qr-link-text");
+      const openBtn = el("open-student-qr-link-btn");
+      if (!data.studentNum) {
+        currentStudentQrUrl = "";
+        if (textEl) textEl.textContent = "بانتظار توليد رقم التلميذ بعد التفعيل...";
+        if (openBtn) openBtn.href = "#";
+        return;
+      }
+      const lookupUrl = buildStudentLookupUrl(data);
+      currentStudentQrUrl = lookupUrl;
+      if (textEl) textEl.textContent = lookupUrl;
+      if (openBtn) openBtn.href = lookupUrl;
+      if (canvas && window.QRCode) {
+        window.QRCode.toCanvas(canvas, lookupUrl, { width: 112, margin: 1 }, () => {});
+      }
+    }
+
+    el("copy-student-qr-link-btn")?.addEventListener("click", async () => {
+      if (!currentStudentQrUrl) return showToast("الرابط غير جاهز بعد");
+      try {
+        await navigator.clipboard.writeText(currentStudentQrUrl);
+        showToast("تم نسخ رابط التلميذ");
+      } catch (_) {
+        showToast("تعذر النسخ التلقائي");
+      }
+    });
 
     function syncReadonlyCardAndLinks(data) {
       const c = data.contacts || {};
@@ -1162,10 +1244,11 @@
       applyOwnerBadge("phone-owner-badge", c.phoneOwner);
       applyOwnerBadge("whatsapp-owner-badge", c.whatsappOwner);
       applyOwnerBadge("email-owner-badge", c.emailOwner);
-      applyOwnerBadge("maps-owner-badge", c.mapsOwner);
 
       const ymd = calcAgeYMD(data.student?.dob || "");
       if (el("auto-age-badge")) el("auto-age-badge").textContent = formatAgeYMDLabel(ymd);
+
+      renderStudentQr(data);
     }
 
     function applyCardToMainView(data) {
@@ -1335,7 +1418,6 @@
       e.preventDefault();
       const schoolNum = cleanExactCode(el("parent-signup-school").value) || "0";
       const teacherPin = cleanExactCode(el("parent-signup-pin").value) || "0";
-      const studentNum = cleanExactCode(el("parent-signup-student").value);
       const email = (el("parent-signup-email").value || "").trim().toLowerCase();
       const pw = el("parent-signup-password").value || "";
       const cpw = el("parent-signup-password-confirm").value || "";
@@ -1351,7 +1433,7 @@
           appRole: "parent",
           schoolNum,
           teacherPin,
-          studentNum,
+          studentNum: "",
           emailVerified: false,
           student: {
             firstName: el("signup-first-name").value.trim(),
@@ -1377,20 +1459,19 @@
             email: el("signup-email-input").value.trim() || email,
             emailOwner: normalizeOwner(el("signup-email-owner").value),
             homeMaps: el("signup-home-maps").value.trim(),
-            mapsOwner: normalizeOwner(el("signup-maps-owner").value)
+            mapsOwner: "father"
           },
           updatedAtIso: new Date().toISOString()
         };
 
-        const cardDocId = `${schoolNum}_${teacherPin}_${studentNum || "pending"}_${cred.user.uid}`;
+        const cardDocId = `${schoolNum}_${teacherPin}_pending_${cred.user.uid}`;
         await setDoc(doc(db, "parent_users", cred.user.uid), {
-          uid: cred.user.uid, email, appRole: "parent", schoolNum, teacherPin, studentNum,
+          uid: cred.user.uid, email, appRole: "parent", schoolNum, teacherPin, studentNum: "",
           emailVerified: false, cardDocId, updatedAt: serverTimestamp()
         }, { merge: true });
         await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
-        await syncGitHubJson(cardPayload).catch(() => {});
 
-        setMsg("تم إنشاء الحساب. فعّله عبر الرابط المرسل إلى بريدك للدخول تلقائياً.", false);
+        setMsg("تم إنشاء الحساب. فعّله عبر الرابط المرسل إلى بريدك ليتم توليد رقم التلميذ تلقائياً.", false);
       } catch (err) {
         setMsg("تعذر إنشاء الحساب: " + (err.code || err.message), true);
       }
@@ -1435,48 +1516,53 @@
       if (!user) return;
       const schoolNum = cleanExactCode(el("parent-school-num").value) || "0";
       const teacherPin = cleanExactCode(el("parent-teacher-pin").value) || "0";
-      const studentNum = cleanExactCode(el("gear-student-num").value);
+      let studentNum = cleanExactCode(el("gear-student-num").value);
       const email = (el("gear-guardian-email").value || user.email || "").trim().toLowerCase();
 
-      const cardPayload = {
-        parentUid: user.uid,
-        parentEmail: email,
-        appRole: "parent",
-        schoolNum,
-        teacherPin,
-        studentNum,
-        emailVerified: true,
-        student: {
-          firstName: el("gear-first-name").value.trim(),
-          lastName: el("gear-last-name").value.trim(),
-          dob: el("gear-dob").value.trim(),
-          birthPlace: el("gear-birth-place").value.trim()
-        },
-        parents: {
-          fatherName: el("gear-father-name").value.trim(),
-          motherFirstName: el("gear-mother-first").value.trim(),
-          motherLastName: el("gear-mother-last").value.trim()
-        },
-        medical: {
-          bloodType: el("gear-blood-type").value.trim(),
-          allergy: el("gear-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
-          diseases: el("gear-diseases").value.trim() || DEFAULT_MEDICAL_TEXT
-        },
-        contacts: {
-          phone: el("gear-phone-input").value.trim(),
-          phoneOwner: normalizeOwner(el("gear-phone-owner").value),
-          whatsapp: el("gear-whatsapp-input").value.trim(),
-          whatsappOwner: normalizeOwner(el("gear-whatsapp-owner").value),
-          email: el("gear-email-input").value.trim(),
-          emailOwner: normalizeOwner(el("gear-email-owner").value),
-          homeMaps: el("gear-home-maps").value.trim(),
-          mapsOwner: normalizeOwner(el("gear-maps-owner").value)
-        },
-        updatedAtIso: new Date().toISOString()
-      };
-
       try {
-        const cardDocId = `${schoolNum}_${teacherPin}_${studentNum || "pending"}_${user.uid}`;
+        if (!studentNum) {
+          studentNum = await allocateSequentialStudentNum(schoolNum, teacherPin);
+          el("gear-student-num").value = studentNum;
+        }
+
+        const cardPayload = {
+          parentUid: user.uid,
+          parentEmail: email,
+          appRole: "parent",
+          schoolNum,
+          teacherPin,
+          studentNum,
+          emailVerified: true,
+          student: {
+            firstName: el("gear-first-name").value.trim(),
+            lastName: el("gear-last-name").value.trim(),
+            dob: el("gear-dob").value.trim(),
+            birthPlace: el("gear-birth-place").value.trim()
+          },
+          parents: {
+            fatherName: el("gear-father-name").value.trim(),
+            motherFirstName: el("gear-mother-first").value.trim(),
+            motherLastName: el("gear-mother-last").value.trim()
+          },
+          medical: {
+            bloodType: el("gear-blood-type").value.trim(),
+            allergy: el("gear-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
+            diseases: el("gear-diseases").value.trim() || DEFAULT_MEDICAL_TEXT
+          },
+          contacts: {
+            phone: el("gear-phone-input").value.trim(),
+            phoneOwner: normalizeOwner(el("gear-phone-owner").value),
+            whatsapp: el("gear-whatsapp-input").value.trim(),
+            whatsappOwner: normalizeOwner(el("gear-whatsapp-owner").value),
+            email: el("gear-email-input").value.trim(),
+            emailOwner: normalizeOwner(el("gear-email-owner").value),
+            homeMaps: el("gear-home-maps").value.trim(),
+            mapsOwner: "father"
+          },
+          updatedAtIso: new Date().toISOString()
+        };
+
+        const cardDocId = `${schoolNum}_${teacherPin}_${studentNum}_${user.uid}`;
         await setDoc(doc(db, "parent_users", user.uid), {
           uid: user.uid, email, appRole: "parent", schoolNum, teacherPin, studentNum,
           emailVerified: true, cardDocId, updatedAt: serverTimestamp()
@@ -1484,14 +1570,9 @@
         await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
 
         applyCardToMainView(cardPayload);
-        const synced = await syncGitHubJson(cardPayload).catch(() => false);
-        if (synced) {
-          setMsg("تم حفظ الإعدادات ومزامنتها.", false);
-          showToast("تم حفظ الإعدادات ومزامنتها");
-        } else {
-          setMsg("تم حفظ الإعدادات في Firebase (ربط GitHub الوسيط غير مفعّل بعد).", false);
-          showToast("تم حفظ الإعدادات في Firebase");
-        }
+        await syncGitHubJson(cardPayload).catch(() => false);
+        setMsg("تم حفظ الإعدادات وتحديث رمز QR.", false);
+        showToast("تم حفظ الإعدادات");
       } catch (err) {
         setMsg("تعذر حفظ الإعدادات: " + (err.code || err.message), true);
       }
@@ -1500,7 +1581,7 @@
     el("parent-delete-account-btn")?.addEventListener("click", async () => {
       const user = auth.currentUser;
       if (!user || !gearUnlockedForSession) return setMsg("أكّد كلمة السر أولاً.", true);
-      if (!window.confirm("سيتم حذف الحساب وملفاته من Firebase وGitHub نهائياً. هل تريد المتابعة؟")) return;
+      if (!window.confirm("سيتم حذف الحساب وملفاته من Firebase نهائياً. هل تريد المتابعة؟")) return;
 
       const uid = user.uid;
       const schoolNum = cleanExactCode(el("parent-school-num").value || el("school-num-input").value || "0");
@@ -1563,49 +1644,64 @@
 
       const userSnap = await getDoc(doc(db, "parent_users", user.uid)).catch(() => null);
       const pd = userSnap?.exists() ? (userSnap.data() || {}) : {};
-      if (!pd.emailVerified) {
-        await setDoc(doc(db, "parent_users", user.uid), { emailVerified: true, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
+      const cardsSnap = await getDocs(query(collection(db, "parent_cards"), where("parentUid", "==", user.uid))).catch(() => null);
+      const cardDoc = cardsSnap && !cardsSnap.empty ? cardsSnap.docs[0] : null;
+      const card = cardDoc ? (cardDoc.data() || {}) : {};
+
+      const schoolNum = cleanExactCode(pd.schoolNum || card.schoolNum || "0") || "0";
+      const teacherPin = cleanExactCode(pd.teacherPin || card.teacherPin || "0") || "0";
+      let studentNum = cleanExactCode(pd.studentNum || card.studentNum || "");
+
+      if (!studentNum) {
+        studentNum = await allocateSequentialStudentNum(schoolNum, teacherPin).catch(() => "");
       }
 
-      const cardsSnap = await getDocs(query(collection(db, "parent_cards"), where("parentUid", "==", user.uid))).catch(() => null);
-      const card = cardsSnap && !cardsSnap.empty ? (cardsSnap.docs[0].data() || {}) : {};
-
-      const data = {
+      const cardDocId = `${schoolNum}_${teacherPin}_${studentNum || "pending"}_${user.uid}`;
+      const mergedCard = {
+        ...card,
         parentUid: user.uid,
         parentEmail: user.email || "",
-        schoolNum: pd.schoolNum || card.schoolNum || "",
-        teacherPin: pd.teacherPin || card.teacherPin || "",
-        studentNum: pd.studentNum || card.studentNum || "",
+        appRole: "parent",
+        schoolNum,
+        teacherPin,
+        studentNum,
+        emailVerified: true,
         student: card.student || {},
         parents: card.parents || {},
         medical: card.medical || { allergy: DEFAULT_MEDICAL_TEXT, diseases: DEFAULT_MEDICAL_TEXT },
-        contacts: card.contacts || { email: user.email || "" }
+        contacts: { ...(card.contacts || { email: user.email || "" }), mapsOwner: "father" },
+        updatedAtIso: new Date().toISOString()
       };
 
-      applyCardToMainView(data);
+      await setDoc(doc(db, "parent_users", user.uid), {
+        uid: user.uid, email: user.email || "", appRole: "parent", schoolNum, teacherPin, studentNum,
+        emailVerified: true, cardDocId, updatedAt: serverTimestamp()
+      }, { merge: true }).catch(() => {});
+      await setDoc(doc(db, "parent_cards", cardDocId), { ...mergedCard, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {});
 
-      el("parent-school-num").value = data.schoolNum;
-      el("parent-teacher-pin").value = data.teacherPin;
-      el("gear-student-num").value = data.studentNum;
-      el("gear-guardian-email").value = data.parentEmail;
-      el("gear-first-name").value = data.student.firstName || "";
-      el("gear-last-name").value = data.student.lastName || "";
-      el("gear-dob").value = data.student.dob || "";
-      el("gear-birth-place").value = data.student.birthPlace || "";
-      el("gear-father-name").value = data.parents.fatherName || "";
-      el("gear-mother-first").value = data.parents.motherFirstName || "";
-      el("gear-mother-last").value = data.parents.motherLastName || "";
-      el("gear-blood-type").value = data.medical.bloodType || "";
-      el("gear-allergy").value = data.medical.allergy || DEFAULT_MEDICAL_TEXT;
-      el("gear-diseases").value = data.medical.diseases || DEFAULT_MEDICAL_TEXT;
-      el("gear-phone-input").value = data.contacts.phone || "";
-      el("gear-phone-owner").value = normalizeOwner(data.contacts.phoneOwner);
-      el("gear-whatsapp-input").value = data.contacts.whatsapp || "";
-      el("gear-whatsapp-owner").value = normalizeOwner(data.contacts.whatsappOwner);
-      el("gear-email-input").value = data.contacts.email || data.parentEmail;
-      el("gear-email-owner").value = normalizeOwner(data.contacts.emailOwner);
-      el("gear-home-maps").value = data.contacts.homeMaps || "";
-      el("gear-maps-owner").value = normalizeOwner(data.contacts.mapsOwner);
+      applyCardToMainView(mergedCard);
+
+      el("parent-school-num").value = schoolNum;
+      el("parent-teacher-pin").value = teacherPin;
+      el("gear-student-num").value = studentNum;
+      el("gear-guardian-email").value = user.email || "";
+      el("gear-first-name").value = mergedCard.student.firstName || "";
+      el("gear-last-name").value = mergedCard.student.lastName || "";
+      el("gear-dob").value = mergedCard.student.dob || "";
+      el("gear-birth-place").value = mergedCard.student.birthPlace || "";
+      el("gear-father-name").value = mergedCard.parents.fatherName || "";
+      el("gear-mother-first").value = mergedCard.parents.motherFirstName || "";
+      el("gear-mother-last").value = mergedCard.parents.motherLastName || "";
+      el("gear-blood-type").value = mergedCard.medical.bloodType || "";
+      el("gear-allergy").value = mergedCard.medical.allergy || DEFAULT_MEDICAL_TEXT;
+      el("gear-diseases").value = mergedCard.medical.diseases || DEFAULT_MEDICAL_TEXT;
+      el("gear-phone-input").value = mergedCard.contacts.phone || "";
+      el("gear-phone-owner").value = normalizeOwner(mergedCard.contacts.phoneOwner);
+      el("gear-whatsapp-input").value = mergedCard.contacts.whatsapp || "";
+      el("gear-whatsapp-owner").value = normalizeOwner(mergedCard.contacts.whatsappOwner);
+      el("gear-email-input").value = mergedCard.contacts.email || user.email || "";
+      el("gear-email-owner").value = normalizeOwner(mergedCard.contacts.emailOwner);
+      el("gear-home-maps").value = mergedCard.contacts.homeMaps || "";
       refreshAgeDisplays();
       document.querySelectorAll(".auto-grow-textarea").forEach(autoGrowTextarea);
     }
@@ -1632,7 +1728,7 @@
           if (auth.currentUser.emailVerified) {
             clearInterval(verifyPollTimer);
             await hydrateAndEnter(auth.currentUser);
-            showToast("تم تفعيل الحساب تلقائياً");
+            showToast("تم تفعيل الحساب وتوليد رقم التلميذ");
           }
         }, 4000);
       }
