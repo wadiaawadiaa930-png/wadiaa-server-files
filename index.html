@@ -957,7 +957,7 @@
     const GH_REPO = "wadiaa-server-files";
     const GH_BRANCH = "main";
     const GH_FOLDER_PATH = "pdfs";
-    const GH_DISPATCH_TOKEN = ""; // ضع Fine-grained token بصلاحية Actions: Read and write فقط إذا قبلت كشفه في الواجهة
+    const GH_DISPATCH_TOKEN = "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";
     const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
 
     const existingApp = getApps().find((a) => a.name === "wadiaa-parent-app");
@@ -1207,7 +1207,6 @@
       return fullPath;
     }
 
-    // إرسال عبر GitHub Actions (repository_dispatch) أولاً، ثم حفظ نسخة احتياطية محلياً إذا تعذّر
     async function syncCardToGitHubWithFallback(payload) {
       const path = buildCardRepoPath(payload);
       try {
@@ -1828,7 +1827,7 @@
         setMsg(
           ghSync.uploaded
             ? "تم إنشاء الحساب وحفظ البيانات وإرسال الطلب إلى GitHub Actions."
-            : "تم إنشاء الحساب وحفظ البيانات محلياً وفي Firestore (أضف GH_DISPATCH_TOKEN للإرسال التلقائي).",
+            : "تم إنشاء الحساب وحفظ البيانات محلياً وفي Firestore (تعذر الإرسال إلى GitHub).",
           false
         );
       } catch (err) {
