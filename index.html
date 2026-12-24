@@ -57,6 +57,23 @@
     .auth-gate-brand strong { font-size: 18px; color: var(--navy); display: block; }
     .auth-gate-brand span { font-size: 12px; color: var(--muted); font-weight: 700; }
 
+    /* خانة الدعم الصغيرة في الإعدادات (متاحة قبل وبعد تسجيل الدخول) */
+    .support-gear-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #f0fdf9; border: 1px solid #99f6e4;
+    }
+    .support-gear-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .support-gear-title { font-size: 11px; font-weight: 800; color: #0f766e; }
+    .support-gear-text { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.45; }
+    .support-wa-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border-radius: 10px; background: #16a34a; color: #ffffff; text-decoration: none;
+      font-size: 12px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22);
+    }
+    .support-wa-pill:hover { background: #15803d; }
+
     .toast {
       position: fixed; top: 18px; left: 50%;
       transform: translateX(-50%) translateY(-16px); z-index: 20000;
@@ -348,6 +365,18 @@
         </div>
         <span class="auto-pill">مقفل</span>
       </div>
+
+      <!-- خانة الدعم الصغيرة داخل الإعدادات: متاحة حتى قبل تسجيل الدخول -->
+      <div class="support-gear-box" aria-label="الدعم الفني عبر واتساب">
+        <div class="support-gear-copy">
+          <span class="support-gear-title">إعدادات الدعم</span>
+          <span class="support-gear-text">لحَلِّ أي مشكلة أو استفسار، تواصل معنا عبر واتساب.</span>
+        </div>
+        <a class="support-wa-pill" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer">
+          واتساب
+        </a>
+      </div>
+
       <div id="auth-gate-slot"></div>
       <div id="gate-modal-msg"></div>
     </div>
@@ -356,7 +385,7 @@
   <div id="app-main-screen" class="app-screen hidden-view">
     <main class="app-card">
       <div id="one-time-welcome-banner" class="welcome-banner-once hidden-view" role="status">
-        <strong>مرحباً بك في وديعة!</strong>
+        <strong>مرحباً بك في وديعة، نحن دائما في خدمتك.</strong>
         هذه هي بطاقتك الرقمية الموثقة. نسعى دائماً لتوفير الأمان والسهولة لمتابعة رحلة طفلك المدرسية خطوة بخطوة، وفريقنا هنا لدعمك دائماً في كل ما تحتاج.
       </div>
 
@@ -527,6 +556,17 @@
 
         <div id="parent-gear-settings-panel" class="gear-settings-panel open">
           <div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:8px;">إعدادات الحساب والربط</div>
+
+          <!-- خانة الدعم الصغيرة داخل لوحة الإعدادات -->
+          <div class="support-gear-box" aria-label="الدعم الفني عبر واتساب">
+            <div class="support-gear-copy">
+              <span class="support-gear-title">المساعدة والدعم</span>
+              <span class="support-gear-text">لحَلِّ أي مشكلة أو استفسار، تواصل معنا عبر واتساب.</span>
+            </div>
+            <a class="support-wa-pill" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer">
+              واتساب
+            </a>
+          </div>
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">
@@ -1654,8 +1694,8 @@
         });
         setMsg(
           verified
-            ? "تم تسجيل الدخول وتأكيد الحساب وتوليد رقم التلميذ تلقائياً."
-            : "تم الدخول، يرجى تأكيد بريدك الإلكتروني لتوليد رقم التلميذ تلقائياً.",
+            ? "مرحباً بك في وديعة، نحن دائما في خدمتك. تم تأكيد الحساب وتوليد رقم التلميذ تلقائياً."
+            : "مرحباً بك في وديعة، نحن دائما في خدمتك. يرجى تأكيد بريدك الإلكتروني لتوليد رقم التلميذ تلقائياً.",
           !verified
         );
       } catch (err) {
