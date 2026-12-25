@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>وديعة | WADIAA — بطاقة التلميذ</title>
+  <title>وديعة | WADIAA</title>
 
   <meta name="theme-color" content="#0c3559" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -54,26 +54,6 @@
       padding: 12px 14px; border-radius: 16px; background: #f5f7fa; border: 1px solid var(--border); margin-bottom: 14px;
     }
     .auth-gate-brand strong { font-size: 18px; color: var(--navy); display: block; }
-    .auth-gate-brand span { font-size: 12px; color: var(--muted); font-weight: 700; }
-
-    .support-gear-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
-      background: #f0fdf9; border: 1px solid #99f6e4;
-    }
-    .support-gear-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-    .support-gear-title { font-size: 11px; font-weight: 800; color: #0f766e; }
-    .support-gear-text { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.45; }
-
-    .support-wa-pill {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 36px; height: 36px; padding: 0;
-      border-radius: 10px; background: #16a34a; color: #ffffff; text-decoration: none;
-      flex-shrink: 0; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22);
-      transition: background-color 0.18s ease, transform 0.15s ease;
-    }
-    .support-wa-pill:hover { background: #15803d; }
-    .support-wa-pill svg { width: 19px; height: 19px; fill: currentColor; }
 
     .signup-help-banner {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -82,7 +62,7 @@
     }
     .signup-help-copy { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
     .signup-help-title { font-size: 12px; font-weight: 800; color: #9d174d; }
-    .signup-help-desc { font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.45; }
+    .signup-help-desc { font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.5; }
     .signup-insta-btn {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 8px 12px; border-radius: 10px;
@@ -137,6 +117,14 @@
       cursor: pointer; padding: 0; flex-shrink: 0; transition: all 0.18s ease;
     }
     .gear-btn.active { background: var(--navy); color: #ffffff; }
+
+    .support-wa-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; padding: 0;
+      border-radius: 10px; background: #16a34a; color: #ffffff; text-decoration: none;
+      flex-shrink: 0; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22);
+    }
+    .support-wa-pill svg { width: 19px; height: 19px; fill: currentColor; }
 
     .app-card input[readonly],
     .app-card textarea[readonly] {
@@ -228,76 +216,25 @@
       padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border);
       background: #ffffff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800;
       text-decoration: none; cursor: pointer; min-width: 0;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-    }
-    .social-icon-btn:not(.disabled):hover {
-      transform: translateY(-1px);
-      border-color: var(--teal);
-      box-shadow: 0 6px 14px rgba(11, 45, 77, 0.08);
     }
     .social-icon-btn.disabled { opacity: 0.45; pointer-events: none; cursor: default; }
     .social-icon-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
     .owner-tag {
-      display: inline-block;
-      padding: 1px 7px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 800;
-      line-height: 1.4;
-      background: #e2e8f0;
-      color: #334155;
-      border: 1px solid #cbd5e1;
-      white-space: nowrap;
+      display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap;
     }
-    .owner-tag.father {
-      background: #e0f2fe;
-      color: #0369a1;
-      border-color: #7dd3fc;
-    }
-    .owner-tag.mother {
-      background: #fce7f3;
-      color: #be185d;
-      border-color: #f9a8d4;
-    }
+    .owner-tag.father { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+    .owner-tag.mother { background: #fce7f3; color: #be185d; border-color: #f9a8d4; }
 
-    .extra-contacts-list {
-      margin-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .extra-contacts-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
     .extra-contact-chip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 10px;
-      border-radius: 10px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      text-decoration: none;
-      color: var(--navy);
-      font-size: 12px;
-      font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 10px; background: #ffffff; border: 1px solid var(--border);
+      text-decoration: none; color: var(--navy); font-size: 12px; font-weight: 700;
     }
-    .extra-contact-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .extra-contact-left svg {
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
-    }
-    .extra-contact-val {
-      direction: ltr;
-      unicode-bidi: isolate;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .extra-contact-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .extra-contact-left svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .extra-contact-val { direction: ltr; unicode-bidi: isolate; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .auth-modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 10000;
@@ -389,9 +326,7 @@
       font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .extra-slots-wrap { display: flex; flex-direction: column; gap: 6px; }
-    .extra-slot-row {
-      display: grid; grid-template-columns: auto 1fr auto auto; gap: 4px; align-items: center;
-    }
+    .extra-slot-row { display: grid; grid-template-columns: auto 1fr auto auto; gap: 4px; align-items: center; }
     .extra-slot-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; }
     .extra-slot-icon svg { width: 16px; height: 16px; }
     .extra-slot-row input {
@@ -408,22 +343,11 @@
     }
 
     @media (max-width: 600px) {
-      .school-pin-strip,
-      .identity-strip,
-      .parents-strip,
-      .medical-strip,
-      .profile-grid,
-      .four-contacts-grid,
-      .settings-row-inline {
+      .school-pin-strip, .identity-strip, .parents-strip, .medical-strip, .profile-grid, .four-contacts-grid, .settings-row-inline {
         grid-template-columns: 1fr !important;
       }
-      .social-icons-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
-      }
-      .blood-compact {
-        width: 100% !important;
-        max-width: 110px;
-      }
+      .social-icons-grid { grid-template-columns: repeat(2, 1fr) !important; }
+      .blood-compact { width: 100% !important; max-width: 110px; }
     }
 
     .recovery-box {
@@ -454,20 +378,9 @@
       <div class="auth-gate-brand">
         <div>
           <strong>وديعة | WADIAA</strong>
-          <span>بوابة التلميذ / التلميذة</span>
         </div>
         <div class="banner-right">
           <span id="gate-status-led" class="state-led-dot" aria-hidden="true"></span>
-          <a class="support-wa-pill" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer" title="واتساب الدعم" aria-label="واتساب الدعم">
-            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>
-          </a>
-        </div>
-      </div>
-
-      <div class="support-gear-box">
-        <div class="support-gear-copy">
-          <span class="support-gear-title">المساعدة والدعم</span>
-          <span class="support-gear-text">لحَلِّ أي مشكلة أو استفسار، تواصل معنا عبر واتساب.</span>
         </div>
       </div>
 
@@ -829,17 +742,13 @@
           <button id="parent-login-submit" class="auth-submit-btn" type="submit">دخول</button>
 
           <div class="recovery-box">
-            <button id="toggle-recovery-btn" class="recovery-toggle-btn" type="button">نسيت كلمة المرور؟ أو حذف حساب قديم وحجز رقم التلميذ</button>
+            <button id="toggle-recovery-btn" class="recovery-toggle-btn" type="button">نسيت كلمة المرور؟ أو نسيان البريد وحذف/استبدال الحساب</button>
             <div id="recovery-fields" class="recovery-fields">
               <button id="send-reset-btn" type="button" class="auth-submit-btn" style="padding:9px; font-size:12.5px; margin-bottom:10px;">إرسال رابط تغيير كلمة المرور</button>
 
               <div class="settings-repo-group danger" style="margin-bottom:0;">
-                <div class="settings-repo-head">حذف حساب قديم (نسيان البريد) وحجز رقم التلميذ</div>
+                <div class="settings-repo-head">نسيان البريد: حذف الحساب القديم وحجز رقم التلميذ</div>
                 <div class="profile-grid">
-                  <div>
-                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">البريد القديم</label>
-                    <input id="forgot-old-email" type="email" dir="ltr" placeholder="old@email.com" />
-                  </div>
                   <div>
                     <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم المدرسة</label>
                     <input id="forgot-school-num" type="text" dir="ltr" />
@@ -847,6 +756,10 @@
                   <div>
                     <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم PIN</label>
                     <input id="forgot-teacher-pin" type="text" inputmode="numeric" dir="ltr" placeholder="1" />
+                  </div>
+                  <div>
+                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ</label>
+                    <input id="forgot-student-num" type="text" dir="ltr" placeholder="مثال: 1" />
                   </div>
                 </div>
                 <div class="profile-grid">
@@ -861,18 +774,20 @@
                       <option value="السنة الخامسة">السنة الخامسة</option>
                     </select>
                   </div>
-                  <div>
-                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">الاسم</label>
-                    <input id="forgot-first-name" type="text" placeholder="الاسم" />
-                  </div>
-                  <div>
-                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">اللقب</label>
-                    <input id="forgot-last-name" type="text" placeholder="اللقب" />
+                  <div style="grid-column: span 2;">
+                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">سؤال الأمان</label>
+                    <select id="forgot-security-question">
+                      <option value="">اختر سؤال الأمان</option>
+                      <option value="ما اسم جدك؟">ما اسم جدك؟</option>
+                      <option value="ما اسم أول معلم؟">ما اسم أول معلم؟</option>
+                      <option value="ما اسم الحي أو القرية؟">ما اسم الحي أو القرية؟</option>
+                      <option value="ما لونك المفضل؟">ما لونك المفضل؟</option>
+                    </select>
                   </div>
                 </div>
                 <div class="auth-field" style="margin-bottom:8px;">
-                  <label style="font-size:11px;font-weight:800;">رقم التلميذ (اختياري للتأكيد)</label>
-                  <input id="forgot-student-num" type="text" dir="ltr" placeholder="مثال: 1" />
+                  <label style="font-size:11px;font-weight:800;">إجابة سؤال الأمان</label>
+                  <input id="forgot-security-answer" type="text" placeholder="أدخل الإجابة بدقة" />
                 </div>
                 <button id="forgot-email-delete-btn" type="button" class="auth-delete-btn">
                   حذف الحساب القديم وحجز رقم التلميذ
@@ -886,7 +801,7 @@
           <div class="signup-help-banner">
             <div class="signup-help-copy">
               <span class="signup-help-title">لا تعرف كيف تسجل؟</span>
-              <span class="signup-help-desc">أدخل رقم المدرسة ورقم PIN واختر المستوى الدراسي، ثم فعّل حسابك عبر رابط الإيميل ليُولَّد رقم التلميذ تلقائياً. وإن احتجت مساعدة راسل صفحة التواصل.</span>
+              <span class="signup-help-desc">أدخل رقم المدرسة الصحيح ورقم PIN الخاص بالمعلم، اختر المستوى الدراسي، ثم اكتب البريد الإلكتروني وكلمة المرور. بعد تفعيل الرابط من الإيميل يُولَّد رقم التلميذ تلقائياً.</span>
             </div>
             <a class="signup-insta-btn" href="https://www.instagram.com/wadiaawadiaa930?knvt=MWNmdWFwa2puNjd2eg==" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
@@ -941,6 +856,23 @@
                   <input id="parent-signup-password-confirm" type="password" required minlength="6" />
                   <button type="button" class="toggle-pass-btn" data-target="parent-signup-password-confirm">إظهار</button>
                 </div>
+              </div>
+            </div>
+
+            <div class="profile-grid" style="grid-template-columns:1fr 1fr; margin-top:6px;">
+              <div>
+                <label for="signup-security-question" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">سؤال أمان (اختياري لاستبدال البريد)</label>
+                <select id="signup-security-question">
+                  <option value="">بدون سؤال أمان</option>
+                  <option value="ما اسم جدك؟">ما اسم جدك؟</option>
+                  <option value="ما اسم أول معلم؟">ما اسم أول معلم؟</option>
+                  <option value="ما اسم الحي أو القرية؟">ما اسم الحي أو القرية؟</option>
+                  <option value="ما لونك المفضل؟">ما لونك المفضل؟</option>
+                </select>
+              </div>
+              <div>
+                <label for="signup-security-answer" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">إجابة سؤال الأمان</label>
+                <input id="signup-security-answer" type="text" placeholder="اختياري" />
               </div>
             </div>
           </div>
@@ -1329,6 +1261,17 @@
       return String(v || "").trim().toLowerCase();
     }
 
+    function normalizeSecurityAnswer(v) {
+      return String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    async function sha256Hex(text) {
+      const normalized = normalizeSecurityAnswer(text);
+      if (!normalized) return "";
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalized));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
     function applyCardRoleTitle(gender) {
       const sub = el("card-role-subtitle");
       if (!sub) return;
@@ -1513,6 +1456,45 @@
       return expectedLegacy === String(sig).toLowerCase();
     }
 
+    function buildPublicCardPayload(cardPayload) {
+      const c = cardPayload.contacts || {};
+      return {
+        schoolNum: cardPayload.schoolNum,
+        teacherPin: cardPayload.teacherPin,
+        studyLevel: cardPayload.studyLevel,
+        classNum: cardPayload.classNum,
+        studentNum: cardPayload.studentNum,
+        studentNumber: cardPayload.studentNumber,
+        student: cardPayload.student || {},
+        parents: cardPayload.parents || {},
+        medical: cardPayload.medical || {},
+        contacts: {
+          phone: c.phone || "",
+          phoneOwner: normalizeOwner(c.phoneOwner),
+          extraPhones: c.extraPhones || [],
+          whatsapp: c.whatsapp || "",
+          whatsappOwner: normalizeOwner(c.whatsappOwner),
+          extraWhatsapps: c.extraWhatsapps || [],
+          email: c.email || "",
+          emailOwner: normalizeOwner(c.emailOwner),
+          extraEmails: c.extraEmails || [],
+          homeMaps: c.homeMaps || "",
+          mapsOwner: "father"
+        },
+        updatedAt: serverTimestamp()
+      };
+    }
+
+    async function syncPublicCardDoc(cardDocId, cardPayload) {
+      if (!cardDocId || cardDocId.includes("_pending_")) return;
+      await setDoc(doc(db, "public_cards", cardDocId), buildPublicCardPayload(cardPayload), { merge: true }).catch(() => {});
+    }
+
+    async function deletePublicCardDoc(cardDocId) {
+      if (!cardDocId) return;
+      await deleteDoc(doc(db, "public_cards", cardDocId)).catch(() => {});
+    }
+
     async function tryLoadPublicSignedCard() {
       const sp = new URLSearchParams(window.location.search);
       const params = {
@@ -1537,14 +1519,14 @@
       let cardData = null;
 
       if (params.id) {
-        const snap = await getDoc(doc(db, "parent_cards", params.id)).catch(() => null);
+        const snap = await getDoc(doc(db, "public_cards", params.id)).catch(() => null);
         if (snap && snap.exists()) cardData = snap.data();
       }
 
       if (!cardData && params.school) {
         const constraints = [where("schoolNum", "==", params.school)];
         if (params.pin) constraints.push(where("teacherPin", "==", params.pin));
-        const qSnap = await getDocs(query(collection(db, "parent_cards"), ...constraints)).catch(() => null);
+        const qSnap = await getDocs(query(collection(db, "public_cards"), ...constraints)).catch(() => null);
         qSnap?.forEach((d) => {
           if (cardData) return;
           const row = d.data() || {};
@@ -1556,7 +1538,7 @@
       }
 
       if (!cardData) {
-        setMsg("لم يتم العثور على بيانات البطاقة في قاعدة البيانات.", true);
+        setMsg("لم يتم العثور على بيانات البطاقة العامة.", true);
         return false;
       }
 
@@ -1570,7 +1552,7 @@
         teacherPin: params.pin || normalizePinNumber(cardData.teacherPin),
         studentNum: params.student || cardData.studentNum,
         studyLevel: normalizeStudyLevel(cardData.studyLevel ?? cardData.classNum ?? cardData.student?.studyLevel),
-        parentEmail: normalizeEmail(cardData.parentEmail || params.parentEmail)
+        parentEmail: normalizeEmail(cardData.contacts?.email || params.parentEmail)
       });
       return true;
     }
@@ -1636,7 +1618,7 @@
       return formatStudentNumber(allocatedInt);
     }
 
-    async function reserveStudentNumberOnForgotDelete({ uid = "", oldEmail = "", schoolNum, teacherPin, studyLevel = "تحضيري", studentNum }) {
+    async function reserveStudentNumberOnForgotDelete({ uid = "", schoolNum, teacherPin, studyLevel = "تحضيري", studentNum }) {
       const cleanSchool = cleanExactCode(schoolNum) || "0";
       const cleanPin = normalizePinNumber(teacherPin) || "1";
       const cleanLevel = normalizeStudyLevel(studyLevel);
@@ -1650,7 +1632,6 @@
         studyLevel: cleanLevel,
         studentNumber: numInt,
         releasedByUid: uid || "forgot_email_flow",
-        releasedFromEmail: normalizeEmail(oldEmail),
         reason: "forgot_email_delete",
         createdAt: serverTimestamp()
       }).catch(() => {});
@@ -1826,13 +1807,15 @@
     }
 
     async function callAccountPurgeEndpoint(payload) {
-      if (!ACCOUNT_PURGE_ENDPOINT) return false;
+      if (!ACCOUNT_PURGE_ENDPOINT) return null;
       const res = await fetch(ACCOUNT_PURGE_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       }).catch(() => null);
-      return Boolean(res && res.ok);
+      if (!res) return { ok: false, error: "network" };
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, ...data };
     }
 
     function openSettingsModal() {
@@ -1911,89 +1894,49 @@
 
     el("forgot-email-delete-btn")?.addEventListener("click", async () => {
       clearMsgs();
-      const oldEmail = normalizeEmail(el("forgot-old-email")?.value);
       const schoolNum = cleanExactCode(el("forgot-school-num")?.value);
       const teacherPin = normalizePinNumber(el("forgot-teacher-pin")?.value);
-      const studyLevel = normalizeStudyLevel(el("forgot-study-level")?.value);
-      const firstName = (el("forgot-first-name")?.value || "").trim();
-      const lastName = (el("forgot-last-name")?.value || "").trim();
       const studentNumInput = parseStudentNumberInt(el("forgot-student-num")?.value);
+      const studyLevel = normalizeStudyLevel(el("forgot-study-level")?.value);
+      const secQuestion = (el("forgot-security-question")?.value || "").trim();
+      const secAnswer = (el("forgot-security-answer")?.value || "").trim();
 
-      if (!oldEmail || !schoolNum || !teacherPin || !firstName || !lastName) {
-        return setMsg("أدخل البريد القديم، رقم المدرسة، رقم PIN، المستوى الدراسي، الاسم واللقب.", true);
+      if (!schoolNum || !teacherPin || !studentNumInput) {
+        return setMsg("أدخل رقم المدرسة، رقم PIN، ورقم التلميذ.", true);
+      }
+      if (!secQuestion || !secAnswer) {
+        return setMsg("اختر سؤال الأمان وأدخل إجابته لتأكيد الاستبدال.", true);
       }
 
       if (!window.confirm("سيتم حذف بيانات الحساب القديم وحجز رقم التلميذ لإعادة استخدامه. هل تريد المتابعة؟")) return;
 
       try {
-        const qSnap = await getDocs(
-          query(
-            collection(db, "parent_cards"),
-            where("schoolNum", "==", schoolNum),
-            where("teacherPin", "==", teacherPin)
-          )
-        );
+        const ansHash = await sha256Hex(secAnswer);
 
-        const matchedDocs = (qSnap?.docs || []).filter((d) => {
-          const row = d.data() || {};
-          const rowEmail = normalizeEmail(row.parentEmail || row.contacts?.email || "");
-          const rowLevel = normalizeStudyLevel(row.studyLevel ?? row.classNum ?? row.student?.studyLevel);
-          const rowFirst = (row.student?.firstName || "").trim();
-          const rowLast = (row.student?.lastName || "").trim();
-          const rowStudentNum = parseStudentNumberInt(row.studentNumber ?? row.studentNum);
-
-          const emailMatch = rowEmail === oldEmail;
-          const levelMatch = rowLevel === studyLevel;
-          const nameMatch = rowFirst === firstName && rowLast === lastName;
-          const studentMatch = studentNumInput ? rowStudentNum === studentNumInput : true;
-          return emailMatch && levelMatch && nameMatch && studentMatch;
-        });
-
-        if (!matchedDocs.length) {
-          return setMsg("لم يتم العثور على حساب مطابق للبيانات المدخلة.", true);
-        }
-
-        const firstRow = matchedDocs[0].data() || {};
-        const resolvedStudentNum = studentNumInput || parseStudentNumberInt(firstRow.studentNumber ?? firstRow.studentNum);
-        const targetUid = firstRow.parentUid || "";
-
-        if (resolvedStudentNum >= 1) {
-          await reserveStudentNumberOnForgotDelete({
-            uid: targetUid,
-            oldEmail,
+        if (ACCOUNT_PURGE_ENDPOINT) {
+          const purgeRes = await callAccountPurgeEndpoint({
+            mode: "forgot_email_delete",
             schoolNum,
             teacherPin,
             studyLevel,
-            studentNum: resolvedStudentNum
+            studentNumber: studentNumInput,
+            securityQuestion: secQuestion,
+            securityAnswerHash: ansHash
           });
+          if (purgeRes?.ok) {
+            setMsg("تم التحقق وحذف الحساب القديم وحجز رقم التلميذ بنجاح.", false);
+            showToast("تم حجز رقم التلميذ");
+            return;
+          }
+          return setMsg(purgeRes?.message || "تعذر التحقق أو حذف الحساب القديم من الخادم.", true);
         }
 
-        await Promise.allSettled(matchedDocs.map((d) => deleteDoc(doc(db, "parent_cards", d.id))));
-        await deleteGitHubJson({
-          schoolNum,
-          teacherPin,
-          studyLevel,
-          studentNum: resolvedStudentNum ? String(resolvedStudentNum) : "",
-          parentUid: targetUid
-        }).catch(() => {});
-
-        const purgedAuth = await callAccountPurgeEndpoint({
-          mode: "forgot_email_delete",
-          oldEmail,
-          schoolNum,
-          teacherPin,
-          studyLevel,
-          studentNumber: resolvedStudentNum,
-          parentUid: targetUid
-        });
-
+        const publicDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(studyLevel)}_${studentNumInput}`;
+        await deletePublicCardDoc(publicDocId);
         setMsg(
-          purgedAuth
-            ? "تم حذف الحساب القديم وحجز رقم التلميذ بنجاح."
-            : "تم حذف بطاقة التلميذ وحجز رقمه. (لحذف حساب Auth القديم نهائياً، اربط ACCOUNT_PURGE_ENDPOINT بـ Cloud Function).",
-          false
+          "قواعد Firestore تمنع حذف parent_cards وحجز الرقم بدون تسجيل دخول. اربط ACCOUNT_PURGE_ENDPOINT بدالة Cloud Function للتحقق من سؤال الأمان وحذف الحساب نهائياً.",
+          true
         );
-        showToast("تم حجز رقم التلميذ");
       } catch (err) {
         setMsg("تعذر تنفيذ الحذف: " + (err.code || err.message), true);
       }
@@ -2011,6 +1954,11 @@
       const pw = el("parent-signup-password").value || "";
       const cpw = el("parent-signup-password-confirm").value || "";
       if (pw !== cpw) return setMsg("كلمتا المرور غير متطابقتين.", true);
+
+      const secQuestion = (el("signup-security-question")?.value || "").trim();
+      const secAnswer = (el("signup-security-answer")?.value || "").trim();
+      if (secQuestion && !secAnswer) return setMsg("أدخل إجابة سؤال الأمان أو اتركه فارغاً.", true);
+      const securityAnswerHash = secQuestion && secAnswer ? await sha256Hex(secAnswer) : "";
 
       const gender = normalizeGender(el("signup-gender")?.value);
       const phonePrimary = el("signup-phone-input").value.trim();
@@ -2032,6 +1980,8 @@
           studentNum: "",
           studentNumber: 0,
           emailVerified: false,
+          securityQuestion: secQuestion,
+          securityAnswerHash,
           student: {
             firstName: el("signup-first-name").value.trim(),
             lastName: el("signup-last-name").value.trim(),
@@ -2141,10 +2091,12 @@
         const prevLevel = normalizeStudyLevel(prevUserData.studyLevel ?? prevUserData.classNum ?? "تحضيري");
         let studentNum = cleanExactCode(el("gear-student-num").value);
 
+        const cardsSnap = await getDocs(query(collection(db, "parent_cards"), where("parentUid", "==", user.uid))).catch(() => null);
+        const existingCard = cardsSnap && !cardsSnap.empty ? (cardsSnap.docs[0].data() || {}) : {};
+
         if (studentNum && (prevSchool !== schoolNum || prevPin !== teacherPin || prevLevel !== studyLevel)) {
           await reserveStudentNumberOnForgotDelete({
             uid: user.uid,
-            oldEmail: email,
             schoolNum: prevSchool,
             teacherPin: prevPin,
             studyLevel: prevLevel,
@@ -2174,6 +2126,8 @@
           studentNum,
           studentNumber: studentNumberInt,
           emailVerified: true,
+          securityQuestion: existingCard.securityQuestion || "",
+          securityAnswerHash: existingCard.securityAnswerHash || "",
           student: {
             firstName: el("gear-first-name").value.trim(),
             lastName: el("gear-last-name").value.trim(),
@@ -2210,17 +2164,23 @@
         };
 
         const cardDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(studyLevel)}_${studentNumberInt}_${user.uid}`;
+        const publicDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(studyLevel)}_${studentNumberInt}`;
 
         await setDoc(doc(db, "parent_users", user.uid), {
           uid: user.uid, email, parentEmail: email, appRole: "parent", schoolNum, teacherPin, studyLevel, classNum: studyLevel, studentNum, studentNumber: studentNumberInt,
           emailVerified: true, cardDocId, updatedAt: serverTimestamp()
         }, { merge: true });
         await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
+        await syncPublicCardDoc(publicDocId, cardPayload);
 
-        const oldCardsSnap = await getDocs(query(collection(db, "parent_cards"), where("parentUid", "==", user.uid))).catch(() => null);
-        if (oldCardsSnap) {
+        if (prevUserData.cardDocId && prevUserData.cardDocId !== cardDocId) {
+          const prevPublicId = prevUserData.cardDocId.replace(new RegExp(`_${user.uid}$`), "");
+          if (prevPublicId !== publicDocId) await deletePublicCardDoc(prevPublicId);
+        }
+
+        if (cardsSnap) {
           await Promise.allSettled(
-            oldCardsSnap.docs
+            cardsSnap.docs
               .filter((d) => d.id !== cardDocId)
               .map((d) => deleteDoc(doc(db, "parent_cards", d.id)))
           );
@@ -2248,11 +2208,16 @@
       const teacherPin = normalizePinNumber(el("parent-teacher-pin").value || el("pin-code-input").value) || "1";
       const studyLevel = normalizeStudyLevel(el("gear-class-num")?.value || el("class-num-input")?.value || "تحضيري");
       const studentNum = cleanExactCode(el("gear-student-num").value || el("student-num-input").value || "");
+      const numInt = parseStudentNumberInt(studentNum);
 
       try {
         await deleteGitHubJson({ schoolNum, teacherPin, studyLevel, studentNum, parentUid: uid }).catch(() => {});
         const snap = await getDocs(query(collection(db, "parent_cards"), where("parentUid", "==", uid))).catch(() => null);
         if (snap) await Promise.allSettled(snap.docs.map((d) => deleteDoc(doc(db, "parent_cards", d.id))));
+        if (numInt >= 1) {
+          const publicDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(studyLevel)}_${numInt}`;
+          await deletePublicCardDoc(publicDocId);
+        }
         await deleteDoc(doc(db, "parent_users", uid)).catch(() => {});
         await deleteUser(user);
         gearUnlockedForSession = false;
@@ -2375,6 +2340,11 @@
         } catch (err) {
           setMsg("تعذر حفظ البطاقة في Firestore: " + (err.code || err.message), true);
         }
+      }
+
+      if (studentNumberInt >= 1) {
+        const publicDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(studyLevel)}_${studentNumberInt}`;
+        await syncPublicCardDoc(publicDocId, mergedCard);
       }
 
       if (cardsSnap) {
