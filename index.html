@@ -1188,7 +1188,7 @@
     async function allocateUniqueStudentNumber(schoolNum, teacherPin, classNum, uid) {
       const counterId = buildStudentCounterId(schoolNum, teacherPin, classNum);
       const counterRef = doc(db, "student_counters", counterId);
-      const assigned = await runTransaction(db, async (tx) => {
+      return runTransaction(db, async (tx) => {
         const snap = await tx.get(counterRef);
         const data = snap.exists() ? snap.data() : {};
         const assignments = { ...(data.assignments || {}) };
@@ -1222,7 +1222,6 @@
         );
         return nextNum;
       });
-      return assigned;
     }
 
     function stripSecurityFields(obj = {}) {
@@ -1776,9 +1775,11 @@
       }
 
       if (btn) btn.disabled = true;
+      let createdUser = null;
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
-        const uid = cred.user.uid;
+        createdUser = cred.user;
+        const uid = createdUser.uid;
         const cardId = buildCardId(schoolNum, teacherPin, uid);
         const studentNumber = await allocateUniqueStudentNumber(schoolNum, teacherPin, classNum, uid);
         el("parent-signup-student").value = String(studentNumber);
@@ -1829,10 +1830,14 @@
         if (cardId) {
           await setDoc(doc(db, "parent_cards", cardId), stripSecurityFields(cardData), { merge: true });
         }
-        await sendEmailVerification(cred.user);
+        await sendEmailVerification(createdUser);
         setMsg("تم إنشاء الحساب وإرسال رابط التفعيل إلى بريدك (تفقد Spam).", false);
       } catch (err) {
-        setMsg("تعذر إنشاء الحساب: " + (err?.code || err?.message || ""), true);
+        const code = err?.code || "";
+        if (createdUser && code === "permission-denied") {
+          await deleteUser(createdUser).catch(() => {});
+        }
+        setMsg("تعذر إنشاء الحساب: " + (code || err?.message || ""), true);
       } finally {
         if (btn) btn.disabled = false;
       }
