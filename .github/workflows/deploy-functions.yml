@@ -19,10 +19,24 @@ jobs:
 
       - name: Prepare Functions Directory
         run: |
+          mkdir -p functions
+          if [ -f package.json ] && [ ! -f functions/package.json ]; then
+            cp package.json functions/package.json
+          fi
+          if [ -f index.js ] && [ ! -f functions/index.js ]; then
+            cp index.js functions/index.js
+          fi
           if [ ! -f functions/package.json ]; then
-            mkdir -p functions
-            [ -f package.json ] && cp package.json functions/package.json
-            [ -f index.js ] && cp index.js functions/index.js
+            cat <<'EOF' > functions/package.json
+          {
+            "name": "functions",
+            "engines": { "node": "20" },
+            "dependencies": {
+              "firebase-admin": "^12.0.0",
+              "firebase-functions": "^5.0.0"
+            }
+          }
+          EOF
           fi
 
       - name: Install Dependencies
