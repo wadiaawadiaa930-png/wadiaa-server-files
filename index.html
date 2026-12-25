@@ -337,6 +337,9 @@
       margin-top: 10px; width: 100%; padding: 11px; border: none; border-radius: 10px;
       background: #475569; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
     }
+    .auth-submit-btn:disabled, .auth-delete-btn:disabled, .auth-logout-btn:disabled, .auth-close-btn:disabled {
+      opacity: 0.6; cursor: not-allowed;
+    }
 
     .profile-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; min-width: 0; }
     .profile-grid > div, .profile-grid > input { min-width: 0; width: 100%; }
@@ -1131,6 +1134,40 @@
     let isPublicCardMode = false;
     let lastDayKey = "";
 
+    function buildCardId(schoolNum, teacherPin, uid) {
+      const s = String(schoolNum || "").trim();
+      const p = String(teacherPin || "").trim();
+      return s && p && uid ? `${s}_${p}_${uid}` : "";
+    }
+
+    function stripSecurityFields(obj = {}) {
+      const copy = { ...obj };
+      delete copy.securityQuestion;
+      delete copy.securityAnswerHash;
+      return copy;
+    }
+
+    async function safeDeleteDoc(collectionName, docId) {
+      if (!docId) return;
+      try {
+        await deleteDoc(doc(db, collectionName, docId));
+      } catch (err) {
+        if (err?.code !== "permission-denied" && err?.code !== "not-found") {
+          throw err;
+        }
+      }
+    }
+
+    async function hashSecurityAnswer(answer = "") {
+      const normalized = String(answer || "").trim().toLowerCase();
+      if (!normalized || !crypto?.subtle) return "";
+      const buf = new TextEncoder().encode(normalized);
+      const digest = await crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
     function showToast(msg) {
       const t = el("toast");
       if (!t) return;
@@ -1553,12 +1590,14 @@
 
     el("gear-unlock-btn")?.addEventListener("click", async () => {
       const user = auth.currentUser;
+      const btn = el("gear-unlock-btn");
       const pass = el("gear-unlock-password")?.value || "";
-      if (!user || !user.email) return;
+      if (!user || !user.email || !btn) return;
       if (!pass) {
         setMsg("أدخل كلمة السر أولاً.", true);
         return;
       }
+      btn.disabled = true;
       try {
         const cred = EmailAuthProvider.credential(user.email, pass);
         await reauthenticateWithCredential(user, cred);
@@ -1569,13 +1608,17 @@
         setMsg("تم فتح الإعدادات.");
       } catch {
         setMsg("كلمة السر غير صحيحة.", true);
+      } finally {
+        btn.disabled = false;
       }
     });
 
     el("parent-login-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = el("parent-login-submit");
       const email = el("parent-login-email").value.trim();
       const pass = el("parent-login-password").value;
+      if (btn) btn.disabled = true;
       try {
         const res = await signInWithEmailAndPassword(auth, email, pass);
         const userSnap = await getDoc(doc(db, "parent_users", res.user.uid));
@@ -1586,13 +1629,19 @@
         }
         setMsg("تم تسجيل الدخول.", false);
         modal.classList.remove("open");
-      } catch {
-        setMsg("تعذر تسجيل الدخول: تحقق من البريد وكلمة المرور.", true);
+      } catch (err) {
+        const msg = err?.code === "permission-denied"
+          ? "تعذر قراءة بيانات الحساب بسبب صلاحيات Firestore."
+          : "تعذر تسجيل الدخول: تحقق من البريد وكلمة المرور.";
+        setMsg(msg, true);
+      } finally {
+        if (btn) btn.disabled = false;
       }
     });
 
     el("parent-signup-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const btn = el("parent-signup-submit");
       const schoolNum = el("parent-signup-school").value.trim();
       const teacherPin = el("parent-signup-pin").value.trim();
       const classNum = el("signup-class-num").value;
@@ -1609,9 +1658,13 @@
         return;
       }
 
+      if (btn) btn.disabled = true;
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
         const uid = cred.user.uid;
+        const cardId = buildCardId(schoolNum, teacherPin, uid);
+        const securityQuestion = (el("signup-security-question")?.value || "").trim();
+        const securityAnswerHash = await hashSecurityAnswer(el("signup-security-answer")?.value || "");
         const extraContacts = collectExtraContacts([
           "signup-phone-extras",
           "signup-whatsapp-extras",
@@ -1622,6 +1675,8 @@
           parentUid: uid,
           schoolNum,
           teacherPin,
+          cardId,
+          studentNumber: 0,
           classNum,
           email,
           guardianEmail: el("signup-email-input").value.trim() || email,
@@ -1643,24 +1698,41 @@
           emailOwner: el("signup-email-owner").value,
           homeMaps: el("signup-home-maps").value.trim(),
           extraContacts,
+          securityQuestion,
+          securityAnswerHash,
           subscriptionSuspended: false,
           accountStatus: "active",
           createdAt: serverTimestamp()
         };
 
         await setDoc(doc(db, "parent_users", uid), cardData);
+        if (cardId) {
+          await setDoc(doc(db, "parent_cards", cardId), stripSecurityFields(cardData), { merge: true });
+        }
         await sendEmailVerification(cred.user);
         setMsg("تم إنشاء الحساب وإرسال رابط التفعيل إلى بريدك (تفقد Spam).", false);
       } catch (err) {
-        setMsg("تعذر إنشاء الحساب: " + (err?.message || ""), true);
+        setMsg("تعذر إنشاء الحساب: " + (err?.code || err?.message || ""), true);
+      } finally {
+        if (btn) btn.disabled = false;
       }
     });
 
     el("parent-save-cloud-btn")?.addEventListener("click", async () => {
       const user = auth.currentUser;
-      if (!user) return;
+      const btn = el("parent-save-cloud-btn");
+      if (!user || !btn) return;
+
+      const schoolNum = el("parent-school-num").value.trim();
+      const teacherPin = el("parent-teacher-pin").value.trim();
+      if (!schoolNum || !teacherPin) {
+        setMsg("يرجى إدخال رقم المدرسة ورقم PIN.", true);
+        return;
+      }
+
       const uid = user.uid;
-      const cardId = `${el("parent-school-num").value.trim()}_${el("parent-teacher-pin").value.trim()}_${uid}`;
+      const newCardId = buildCardId(schoolNum, teacherPin, uid);
+      const studentNumber = Math.max(0, parseInt(el("gear-student-num").value || "0", 10) || 0);
       const extraContacts = collectExtraContacts([
         "gear-phone-extras",
         "gear-whatsapp-extras",
@@ -1669,11 +1741,12 @@
       const payload = {
         uid,
         parentUid: uid,
-        schoolNum: el("parent-school-num").value.trim(),
-        teacherPin: el("parent-teacher-pin").value.trim(),
-        studentNumber: Number(el("gear-student-num").value || 0),
+        schoolNum,
+        teacherPin,
+        cardId: newCardId,
+        studentNumber,
         classNum: el("gear-class-num").value,
-        email: user.email,
+        email: user.email || "",
         guardianEmail: el("gear-guardian-email").value.trim(),
         firstName: el("gear-first-name").value.trim(),
         lastName: el("gear-last-name").value.trim(),
@@ -1693,20 +1766,38 @@
         emailOwner: el("gear-email-owner").value,
         homeMaps: el("gear-home-maps").value.trim(),
         extraContacts,
+        subscriptionSuspended: false,
+        accountStatus: "active",
         updatedAt: serverTimestamp()
       };
 
+      btn.disabled = true;
       try {
+        const prevSnap = await getDoc(doc(db, "parent_users", uid));
+        const prevData = prevSnap.exists() ? prevSnap.data() : {};
+        const prevCardId = prevData.cardId || buildCardId(prevData.schoolNum, prevData.teacherPin, uid);
+        const cleanCardPayload = stripSecurityFields(payload);
+
         await setDoc(doc(db, "parent_users", uid), payload, { merge: true });
-        await setDoc(doc(db, "parent_cards", cardId), payload, { merge: true });
+        await setDoc(doc(db, "parent_cards", newCardId), cleanCardPayload, { merge: true });
+
+        await user.reload();
         if (user.emailVerified) {
-          await setDoc(doc(db, "public_cards", cardId), payload, { merge: true });
+          await setDoc(doc(db, "public_cards", newCardId), cleanCardPayload, { merge: true });
         }
+
+        if (prevCardId && prevCardId !== newCardId) {
+          await safeDeleteDoc("parent_cards", prevCardId);
+          await safeDeleteDoc("public_cards", prevCardId);
+        }
+
         applyCardDataToUI(payload);
         setMsg("تم حفظ الإعدادات بنجاح.", false);
         showToast("تم الحفظ");
       } catch (err) {
-        setMsg("تعذر حفظ الإعدادات: " + (err?.message || ""), true);
+        setMsg("تعذر حفظ الإعدادات: " + (err?.code || err?.message || ""), true);
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -1751,17 +1842,47 @@
       el("recovery-fields")?.classList.toggle("open");
     });
 
+    el("forgot-email-delete-btn")?.addEventListener("click", () => {
+      setMsg("حذف حساب Auth القديم وحجز رقم التلميذ يتطلب Cloud Function آمنة؛ تواصل مع الإدارة أو استخدم تسجيل الدخول ثم حذف الحساب.", true);
+    });
+
     el("parent-delete-account-btn")?.addEventListener("click", async () => {
       const user = auth.currentUser;
-      if (!user) return;
+      const btn = el("parent-delete-account-btn");
+      if (!user || !btn) return;
+
+      btn.disabled = true;
       try {
-        await deleteDoc(doc(db, "parent_users", user.uid));
+        const uid = user.uid;
+        const userSnap = await getDoc(doc(db, "parent_users", uid));
+        const userData = userSnap.exists() ? userSnap.data() : {};
+        const cardId =
+          userData.cardId ||
+          buildCardId(
+            el("parent-school-num").value || userData.schoolNum,
+            el("parent-teacher-pin").value || userData.teacherPin,
+            uid
+          );
+
+        if (cardId) {
+          await safeDeleteDoc("parent_cards", cardId);
+          await safeDeleteDoc("public_cards", cardId);
+        }
+
+        await safeDeleteDoc("parent_users", uid);
         await deleteUser(user);
+
         gearUnlockedForSession = false;
         modal.classList.remove("open");
         showToast("تم حذف الحساب");
-      } catch {
-        setMsg("أعد تسجيل الدخول ثم حاول حذف الحساب.", true);
+      } catch (err) {
+        if (err?.code === "auth/requires-recent-login") {
+          setMsg("أعد تسجيل الدخول ثم حاول حذف الحساب.", true);
+        } else {
+          setMsg("تعذر حذف الحساب: " + (err?.code || err?.message || ""), true);
+        }
+      } finally {
+        btn.disabled = false;
       }
     });
 
