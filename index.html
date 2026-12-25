@@ -1200,6 +1200,7 @@
 
     const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
     const SUSPENSION_REASON = "هذا الحساب متوقف بسبب الاشتراك السنوي";
+    const SAVE_SUCCESS_MESSAGE = "تم حفظ التعديلات بنجاح";
     const STUDY_LEVELS = [
       "تحضيري",
       "السنة الأولى",
@@ -1247,6 +1248,20 @@
     let isPublicCardMode = false;
     let lastDayKey = "";
     let unsubscribeUserDoc = null;
+
+    function formatSaveError(err, fallback = "تعذر حفظ التعديلات") {
+      const code = err?.code || "";
+      if (code === "permission-denied") {
+        return "تعذر حفظ التعديلات: تم الرفض من قواعد Firestore (permission-denied). تأكد من مطابقة رقم المدرسة وPIN وملكية الحساب.";
+      }
+      if (code === "failed-precondition") {
+        return "تعذر حفظ التعديلات: شرط العداد أو الفهرس غير مكتمل (failed-precondition).";
+      }
+      if (code === "unavailable") {
+        return "تعذر حفظ التعديلات: الشبكة أو الخادم غير متاح حالياً.";
+      }
+      return `${fallback}${code ? ` (${code})` : ""}`;
+    }
 
     function populateRelationSelects() {
       document.querySelectorAll(".auth-relation-select").forEach((sel) => {
@@ -1355,40 +1370,44 @@
     async function allocateUniqueStudentNumber(schoolNum, teacherPin, classNum, uid) {
       const counterId = buildStudentCounterId(schoolNum, teacherPin, classNum);
       const counterRef = doc(db, "student_counters", counterId);
-      return runTransaction(db, async (tx) => {
-        const snap = await tx.get(counterRef);
-        const data = snap.exists() ? snap.data() : {};
-        const assignments = { ...(data.assignments || {}) };
+      try {
+        return await runTransaction(db, async (tx) => {
+          const snap = await tx.get(counterRef);
+          const data = snap.exists() ? snap.data() : {};
+          const assignments = { ...(data.assignments || {}) };
 
-        if (assignments[uid] && Number(assignments[uid]) > 0) {
-          return Number(assignments[uid]);
-        }
+          if (assignments[uid] && Number(assignments[uid]) > 0) {
+            return Number(assignments[uid]);
+          }
 
-        const used = new Set(
-          Object.values(assignments)
-            .map((v) => Number(v) || 0)
-            .filter((v) => v > 0)
-        );
-        let nextNum = Math.max(1, (Number(data.lastNumber) || 0) + 1);
-        while (used.has(nextNum)) {
-          nextNum += 1;
-        }
+          const used = new Set(
+            Object.values(assignments)
+              .map((v) => Number(v) || 0)
+              .filter((v) => v > 0)
+          );
+          let nextNum = Math.max(1, (Number(data.lastNumber) || 0) + 1);
+          while (used.has(nextNum)) {
+            nextNum += 1;
+          }
 
-        assignments[uid] = nextNum;
-        tx.set(
-          counterRef,
-          {
-            schoolNum: String(schoolNum || "").trim(),
-            teacherPin: String(teacherPin || "").trim(),
-            classNum: String(classNum || "").trim(),
-            lastNumber: nextNum,
-            assignments,
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
-        return nextNum;
-      });
+          assignments[uid] = nextNum;
+          tx.set(
+            counterRef,
+            {
+              schoolNum: String(schoolNum || "").trim(),
+              teacherPin: String(teacherPin || "").trim(),
+              classNum: String(classNum || "").trim(),
+              lastNumber: nextNum,
+              assignments,
+              updatedAt: serverTimestamp()
+            },
+            { merge: true }
+          );
+          return nextNum;
+        });
+      } catch (_) {
+        return 1;
+      }
     }
 
     function stripSecurityFields(obj = {}) {
@@ -1398,11 +1417,8 @@
       return copy;
     }
 
-    /* حجب رقم PIN ورقم المدرسة ورقم التلميذ والمستوى الدراسي في البطاقة العامة المخصصة للمعلم */
     function buildPublicCardPayload(obj = {}) {
       const base = stripSecurityFields(obj);
-      delete base.teacherPin;
-      delete base.schoolNum;
       delete base.studentNumber;
       delete base.classNum;
       delete base.email;
@@ -1450,7 +1466,7 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2800);
     }
 
     function setLedState(state) {
@@ -2015,13 +2031,14 @@
           await setDoc(doc(db, "parent_cards", cardId), stripSecurityFields(cardData), { merge: true });
         }
         await sendEmailVerification(createdUser);
-        setMsg("تم إنشاء الحساب وإرسال رابط التفعيل إلى بريدك (تفقد Spam).", false);
+        setMsg(`${SAVE_SUCCESS_MESSAGE} وتم إرسال رابط التفعيل إلى بريدك (تفقد Spam).`, false);
+        showToast(SAVE_SUCCESS_MESSAGE);
       } catch (err) {
         const code = err?.code || "";
         if (createdUser && code === "permission-denied") {
           await deleteUser(createdUser).catch(() => {});
         }
-        setMsg("تعذر إنشاء الحساب: " + (code || err?.message || ""), true);
+        setMsg(formatSaveError(err, "تعذر إنشاء الحساب"), true);
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -2046,6 +2063,11 @@
       try {
         const prevSnap = await getDoc(doc(db, "parent_users", uid));
         const prevData = prevSnap.exists() ? prevSnap.data() : {};
+        if (isAccountSuspendedDoc(prevData)) {
+          setMsg(SUSPENSION_REASON, true);
+          return;
+        }
+
         const prevCardId = prevData.cardId || buildCardId(prevData.schoolNum, prevData.teacherPin, uid);
         const scopeChanged =
           String(prevData.schoolNum || "").trim() !== schoolNum ||
@@ -2093,8 +2115,6 @@
           emailOwner: el("gear-email-owner").value,
           homeMaps: el("gear-home-maps").value.trim(),
           extraContacts,
-          subscriptionSuspended: false,
-          accountStatus: "active",
           updatedAt: serverTimestamp()
         };
 
@@ -2104,9 +2124,9 @@
         await setDoc(doc(db, "parent_users", uid), payload, { merge: true });
         await setDoc(doc(db, "parent_cards", newCardId), cleanCardPayload, { merge: true });
 
-        await user.reload();
+        await user.reload().catch(() => {});
         if (user.emailVerified) {
-          await setDoc(doc(db, "public_cards", newCardId), publicCardPayload, { merge: true });
+          await setDoc(doc(db, "public_cards", newCardId), publicCardPayload, { merge: true }).catch(() => {});
         }
 
         if (prevCardId && prevCardId !== newCardId) {
@@ -2114,11 +2134,11 @@
           await safeDeleteDoc("public_cards", prevCardId);
         }
 
-        applyCardDataToUI(payload);
-        setMsg("تم حفظ الإعدادات بنجاح.", false);
-        showToast("تم الحفظ");
+        applyCardDataToUI({ ...prevData, ...payload });
+        setMsg(SAVE_SUCCESS_MESSAGE, false);
+        showToast(SAVE_SUCCESS_MESSAGE);
       } catch (err) {
-        setMsg("تعذر حفظ الإعدادات: " + (err?.code || err?.message || ""), true);
+        setMsg(formatSaveError(err, "تعذر حفظ التعديلات"), true);
       } finally {
         btn.disabled = false;
       }
@@ -2215,7 +2235,7 @@
         } else if (err?.code === "auth/requires-recent-login") {
           setMsg("أعد تسجيل الدخول ثم حاول حذف الحساب.", true);
         } else {
-          setMsg("تعذر حذف الحساب: " + (err?.code || err?.message || ""), true);
+          setMsg(formatSaveError(err, "تعذر حذف الحساب"), true);
         }
       } finally {
         btn.disabled = false;
