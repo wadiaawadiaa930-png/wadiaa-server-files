@@ -12,20 +12,99 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Install Dependencies
-        working-directory: functions
-        run: npm install --no-audit --no-fund
-
-      - name: Deploy purgeParentAccountOnForgotEmail
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Ensure Firebase Functions Files Exist
         run: |
-          echo "$FIREBASE_SERVICE_ACCOUNT" > service-account.json
-          export GOOGLE_APPLICATION_CREDENTIALS="$PWD/service-account.json"
-          npx firebase-tools deploy --only functions:purgeParentAccountOnForgotEmail --project wadiaa-cloud --non-interactive
-          rm -f service-account.json
+          mkdir -p functions
+
+          if [ ! -f firebase.json ]; then
+            cat <<'EOF' > firebase.json
+          {
+            "functions": [
+              {
+                "source": "functions",
+                "codebase": "default",
+                "runtime": "nodejs20"
+              }
+            ]
+          }
+          EOF
+          fi
+
+          if [ ! -f functions/package.json ]; then
+            cat <<'EOF' > functions/package.json
+          {
+            "name": "functions",
+            "engines": { "node": "20" },
+            "dependencies": {
+              "firebase-admin": "^12.0.0",
+              "firebase-functions": "^5.0.0"
+            }
+          }
+          EOF
+          fi
+
+          if [ ! -f functions/index.js ]; then
+            cat <<'EOF' > functions/index.js
+          const { onRequest } = require("firebase-functions/v2/https");
+          const { initializeApp } = require("firebase-admin/app");
+          const { getAuth } = require("firebase-admin/auth");
+          const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+
+          initializeApp();
+
+          const STUDY_LEVEL_MAP = {
+            "تحضيري": "prep",
+            "السنة الأولى": "y1",
+            "السنة الثانية": "y2",
+            "السنة الثالثة": "y3",
+            "السنة الرابعة": "y4",
+            "السنة الخامسة": "y5"
+          };
+
+          function sanitizePart(val) {
+            const raw = String(val || "0").trim();
+            if (STUDY_LEVEL_MAP[raw]) return STUDY_LEVEL_MAP[raw];
+            return raw.replace(/[^A-Za-z0-9_-]/g, "_") || "0";
+          }
+
+          function normalizePin(val) {
+            const digits = String(val || "").trim().replace(/\D/g, "");
+            if (!digits) return "";
+            const n = parseInt(digits, 10);
+            return Number.isFinite(n) && n >= 1 ? String(n) : "";
+          }
+
+          function parsePositiveInt(val) {
+            const n = parseInt(String(val || "").trim(), 10);
+            return Number.isFinite(n) && n >= 1 ? n : 0;
+          }
+
+          exports.purgeParentAccountOnForgotEmail = onRequest(
+            { region: "us-central1", cors: true },
+            async (req, res) => {
+              if (req.method === "OPTIONS") {
+                res.status(204).send("");
+                return;
+              }
+              if (req.method !== "POST") {
+                res.status(405).json({ ok: false, message: "Method not allowed." });
+                return;
+              }
+
+              const body = req.body && req.body.data ? req.body.data : (req.body || {});
+              const mode = String(body.mode || "").trim();
+              const auth = getAuth();
+              const db = getFirestore();
+
+              try {
+                if (mode === "forgot_email_delete") {
+                  const schoolNum = String(body.schoolNum || "").trim();
+                  const teacherPin = normalizePin(body.teacherPin);
+                  const studyLevel = String(body.studyLevel || "تحضيري").trim();
+                  const studentNumber = parsePositiveInt(body.studentNumber);
+                  const securityQuestion = String(body.securityQuestion || "").trim();
+                  const securityAnswerHash = String(body.securityAnswerHash || "").trim().toLowerCase();
+
+                  if (!schoolNum || !teacherPin || !studentNumber || !securityQuestion || !securityAnswerHash) {
+                    res.status(400).json({ ok: false, message: "بيانات التحقق أو سؤال الأمان ناقصة." });
+                    return
