@@ -164,22 +164,6 @@
       color: var(--text);
     }
 
-    .school-pin-strip {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
-      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
-      background: #f4f8fc; border: 1px solid var(--border);
-    }
-    .school-pin-field { min-width: 0; }
-    .school-pin-field label {
-      display: flex; align-items: center; justify-content: space-between; gap: 4px;
-      font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px;
-    }
-    .school-pin-field input {
-      width: 100%; min-width: 0; padding: 8px 9px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #f8fbfe; color: var(--text);
-      font-family: 'Inter', 'Tajawal', monospace; font-size: 12.5px; font-weight: 700; outline: none;
-    }
-
     .section-divider { height: 1px; background: #cbd5e1; margin: 0 0 12px; border: 0; }
 
     .identity-strip {
@@ -231,6 +215,38 @@
       width: 100%; min-width: 0; padding: 8px 9px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
       font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
+    }
+
+    /* خانة الأشخاص المخولين المستقلة (شخصان فقط بنفس حجم مربعات الكونتاكت) */
+    .authorized-persons-strip {
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #f3faf8; border: 1px solid #99f6e4;
+    }
+    .authorized-persons-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    }
+    .auth-person-tile {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      min-height: 88px; padding: 11px 8px; border-radius: var(--radius-sm);
+      border: 1px solid #5eead4; background: #ffffff; color: var(--navy);
+      text-decoration: none; text-align: center; min-width: 0;
+      pointer-events: auto; user-select: none; -webkit-user-select: none;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .auth-person-tile:hover:not(.disabled) {
+      transform: translateY(-1px);
+      border-color: var(--teal);
+      box-shadow: 0 6px 14px rgba(11, 138, 116, 0.12);
+    }
+    .auth-person-tile.disabled { opacity: 0.55; pointer-events: none; background: #f8fafc; border-color: var(--border); }
+    .auth-person-rel {
+      display: inline-block; padding: 1px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; background: #ccfbf1; color: #0f766e;
+    }
+    .auth-person-name { font-size: 12.5px; font-weight: 800; color: var(--navy); line-height: 1.25; }
+    .auth-person-nid {
+      font-family: 'Inter', monospace; font-size: 11px; font-weight: 800;
+      color: #475569; letter-spacing: 1px;
     }
 
     .social-contact-strip {
@@ -368,19 +384,26 @@
       border-color: var(--teal);
       box-shadow: 0 0 0 3px rgba(11, 138, 116, 0.12);
     }
-    .settings-repo-group input[readonly] {
-      background: #f1f5f9; color: #334155;
-    }
+    .settings-repo-group input[readonly] { background: #f1f5f9; color: #334155; }
     .settings-repo-group.medical { background: #fff8f8; border-color: #fecaca; }
     .settings-repo-group.medical .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
     .settings-repo-group.medical input,
     .settings-repo-group.medical select,
     .settings-repo-group.medical textarea { border-color: #fca5a5; }
+    .settings-repo-group.authorized { background: #f3faf8; border-color: #99f6e4; }
+    .settings-repo-group.authorized .settings-repo-head { color: #0f766e; border-bottom-color: #5eead4; }
     .settings-repo-group.danger { background: #fef2f2; border-color: #fca5a5; }
     .settings-repo-group.danger .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
     .settings-repo-group.danger input { border-color: #fca5a5; }
     .settings-row-inline { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start; min-width: 0; }
     .settings-row-inline > div, .settings-row-inline > select, .settings-row-inline > textarea { min-width: 0; }
+
+    .auth-persons-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .auth-person-card {
+      background: #ffffff; border: 1px solid #99f6e4; border-radius: var(--radius-sm);
+      padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    }
+    .auth-person-card-title { font-size: 11.5px; font-weight: 800; color: #0f766e; }
 
     .four-contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
     .contact-slot-card {
@@ -418,10 +441,12 @@
     }
 
     @media (max-width: 600px) {
-      .school-pin-strip, .identity-strip, .parents-strip, .medical-strip, .profile-grid, .four-contacts-grid, .settings-row-inline, .signup-help-actions {
+      .identity-strip, .parents-strip, .medical-strip, .profile-grid,
+      .four-contacts-grid, .settings-row-inline, .signup-help-actions, .auth-persons-form-grid {
         grid-template-columns: 1fr !important;
       }
       .social-icons-grid { grid-template-columns: repeat(2, 1fr) !important; }
+      .authorized-persons-grid { grid-template-columns: 1fr 1fr; }
       .blood-compact { width: 100% !important; max-width: 110px; }
     }
 
@@ -490,27 +515,6 @@
         </div>
       </header>
 
-      <hr class="section-divider" />
-
-      <section class="school-pin-strip">
-        <div class="school-pin-field">
-          <label for="school-num-input">رقم المدرسة</label>
-          <input id="school-num-input" type="text" dir="ltr" readonly tabindex="-1" />
-        </div>
-        <div class="school-pin-field">
-          <label for="pin-code-input">رقم PIN</label>
-          <input id="pin-code-input" type="text" dir="ltr" readonly tabindex="-1" />
-        </div>
-        <div class="school-pin-field">
-          <label for="student-num-input">رقم التلميذ</label>
-          <input id="student-num-input" type="text" dir="ltr" readonly tabindex="-1" />
-          <label for="class-num-input" style="margin-top:6px;">المستوى الدراسي</label>
-          <input id="class-num-input" type="text" readonly tabindex="-1" placeholder="—" />
-        </div>
-      </section>
-
-      <hr class="section-divider" />
-
       <section class="identity-strip">
         <div class="id-field">
           <label for="first-name-input">الاسم</label>
@@ -562,6 +566,25 @@
         <div class="med-field">
           <label for="diseases-input">الأمراض</label>
           <textarea id="diseases-input" class="auto-grow-textarea" rows="1" readonly tabindex="-1">لا شيء، الحمد لله</textarea>
+        </div>
+      </section>
+
+      <hr class="section-divider" />
+
+      <!-- خانة الأشخاص المخولين المستقلة (شخصان فقط) -->
+      <section id="authorized-persons-strip" class="authorized-persons-strip">
+        <span class="social-contact-title">الأشخاص المخولون (2 كحد أقصى)</span>
+        <div class="authorized-persons-grid">
+          <a id="auth-person-0-tile" class="auth-person-tile disabled" href="#" tabindex="-1" aria-disabled="true">
+            <span id="auth-person-0-rel" class="auth-person-rel">مخول 1</span>
+            <span id="auth-person-0-name" class="auth-person-name">—</span>
+            <span id="auth-person-0-nid" class="auth-person-nid">ID: ----</span>
+          </a>
+          <a id="auth-person-1-tile" class="auth-person-tile disabled" href="#" tabindex="-1" aria-disabled="true">
+            <span id="auth-person-1-rel" class="auth-person-rel">مخول 2</span>
+            <span id="auth-person-1-name" class="auth-person-name">—</span>
+            <span id="auth-person-1-nid" class="auth-person-nid">ID: ----</span>
+          </a>
         </div>
       </section>
 
@@ -718,6 +741,26 @@
               <div>
                 <label for="gear-diseases" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الأمراض</label>
                 <textarea id="gear-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-repo-group authorized">
+            <div class="settings-repo-head">الأشخاص المخولون (2 كحد أقصى)</div>
+            <div class="auth-persons-form-grid">
+              <div class="auth-person-card">
+                <span class="auth-person-card-title">الشخص المخول 1</span>
+                <select id="gear-auth1-relation" class="auth-relation-select"></select>
+                <input id="gear-auth1-name" type="text" placeholder="الاسم واللقب" />
+                <input id="gear-auth1-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
+                <input id="gear-auth1-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
+              </div>
+              <div class="auth-person-card">
+                <span class="auth-person-card-title">الشخص المخول 2</span>
+                <select id="gear-auth2-relation" class="auth-relation-select"></select>
+                <input id="gear-auth2-name" type="text" placeholder="الاسم واللقب" />
+                <input id="gear-auth2-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
+                <input id="gear-auth2-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
               </div>
             </div>
           </div>
@@ -1037,6 +1080,26 @@
             </div>
           </div>
 
+          <div class="settings-repo-group authorized">
+            <div class="settings-repo-head">الأشخاص المخولون (2 كحد أقصى)</div>
+            <div class="auth-persons-form-grid">
+              <div class="auth-person-card">
+                <span class="auth-person-card-title">الشخص المخول 1</span>
+                <select id="signup-auth1-relation" class="auth-relation-select"></select>
+                <input id="signup-auth1-name" type="text" placeholder="الاسم واللقب" />
+                <input id="signup-auth1-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
+                <input id="signup-auth1-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
+              </div>
+              <div class="auth-person-card">
+                <span class="auth-person-card-title">الشخص المخول 2</span>
+                <select id="signup-auth2-relation" class="auth-relation-select"></select>
+                <input id="signup-auth2-name" type="text" placeholder="الاسم واللقب" />
+                <input id="signup-auth2-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
+                <input id="signup-auth2-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
+              </div>
+            </div>
+          </div>
+
           <div class="settings-repo-group">
             <div class="settings-repo-head">Contact</div>
             <div class="four-contacts-grid">
@@ -1148,6 +1211,26 @@
       "السنة الخامسة"
     ];
 
+    const RELATION_OPTIONS = [
+      "",
+      "الجد",
+      "الجدة",
+      "الخال",
+      "الخالة",
+      "العم",
+      "العمة",
+      "الأخ الأكبر",
+      "الأخت الكبرى",
+      "زوج الخالة",
+      "زوج العمة",
+      "زوجة الخال",
+      "زوجة العم",
+      "ابن العم",
+      "ابن الخال",
+      "قريب عائلة",
+      "مرافق معتمد"
+    ];
+
     const existingApp = getApps().find((a) => a.name === "wadiaa-parent-app");
     const app = existingApp || initializeApp(firebaseConfig, "wadiaa-parent-app");
     const auth = getAuth(app);
@@ -1166,6 +1249,92 @@
     let isPublicCardMode = false;
     let lastDayKey = "";
     let unsubscribeUserDoc = null;
+
+    function populateRelationSelects() {
+      document.querySelectorAll(".auth-relation-select").forEach((sel) => {
+        sel.innerHTML = RELATION_OPTIONS.map((opt) =>
+          opt
+            ? `<option value="${opt}">${opt}</option>`
+            : `<option value="">اختر صلة القرابة</option>`
+        ).join("");
+      });
+    }
+    populateRelationSelects();
+
+    function cleanNationalId4(val = "") {
+      return String(val || "").replace(/\D/g, "").slice(0, 4);
+    }
+
+    document.querySelectorAll("[id$='-auth1-nid'], [id$='-auth2-nid']").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        inp.value = cleanNationalId4(inp.value);
+      });
+    });
+
+    function collectAuthorizedPersons(prefix) {
+      const list = [];
+      for (let i = 1; i <= 2; i += 1) {
+        const relation = (el(`${prefix}-auth${i}-relation`)?.value || "").trim();
+        const fullName = (el(`${prefix}-auth${i}-name`)?.value || "").trim();
+        const nationalIdLast4 = cleanNationalId4(el(`${prefix}-auth${i}-nid`)?.value || "");
+        const phone = (el(`${prefix}-auth${i}-phone`)?.value || "").trim();
+        if (relation || fullName || nationalIdLast4 || phone) {
+          list.push({ relation, fullName, nationalIdLast4, phone });
+        }
+      }
+      return list.slice(0, 2);
+    }
+
+    function populateAuthorizedPersons(prefix, list = []) {
+      const safe = Array.isArray(list) ? list.slice(0, 2) : [];
+      for (let i = 1; i <= 2; i += 1) {
+        const item = safe[i - 1] || {};
+        if (el(`${prefix}-auth${i}-relation`)) el(`${prefix}-auth${i}-relation`).value = item.relation || "";
+        if (el(`${prefix}-auth${i}-name`)) el(`${prefix}-auth${i}-name`).value = item.fullName || "";
+        if (el(`${prefix}-auth${i}-nid`)) el(`${prefix}-auth${i}-nid`).value = cleanNationalId4(item.nationalIdLast4 || "");
+        if (el(`${prefix}-auth${i}-phone`)) el(`${prefix}-auth${i}-phone`).value = item.phone || "";
+      }
+    }
+
+    function renderAuthorizedPersonsTiles(list = []) {
+      const safe = Array.isArray(list) ? list.slice(0, 2) : [];
+      for (let i = 0; i < 2; i += 1) {
+        const tile = el(`auth-person-${i}-tile`);
+        const relEl = el(`auth-person-${i}-rel`);
+        const nameEl = el(`auth-person-${i}-name`);
+        const nidEl = el(`auth-person-${i}-nid`);
+        if (!tile || !relEl || !nameEl || !nidEl) continue;
+
+        const item = safe[i];
+        if (!item || (!item.fullName && !item.relation && !item.nationalIdLast4)) {
+          relEl.textContent = `مخول ${i + 1}`;
+          nameEl.textContent = "—";
+          nidEl.textContent = "ID: ----";
+          tile.href = "#";
+          tile.classList.add("disabled");
+          tile.setAttribute("aria-disabled", "true");
+          tile.setAttribute("tabindex", "-1");
+          continue;
+        }
+
+        relEl.textContent = item.relation || `مخول ${i + 1}`;
+        nameEl.textContent = item.fullName || "—";
+        nidEl.textContent = `ID: ${cleanNationalId4(item.nationalIdLast4) || "----"}`;
+
+        const cleanPhone = String(item.phone || "").replace(/[^+\d]/g, "");
+        if (cleanPhone) {
+          tile.href = `tel:${cleanPhone}`;
+          tile.classList.remove("disabled");
+          tile.removeAttribute("aria-disabled");
+          tile.removeAttribute("tabindex");
+        } else {
+          tile.href = "#";
+          tile.classList.add("disabled");
+          tile.setAttribute("aria-disabled", "true");
+          tile.setAttribute("tabindex", "-1");
+        }
+      }
+    }
 
     function buildCardId(schoolNum, teacherPin, uid) {
       const s = String(schoolNum || "").trim();
@@ -1236,6 +1405,14 @@
       delete base.email;
       delete base.guardianEmail;
       delete base.extraContacts;
+      base.authorizedPersons = Array.isArray(obj.authorizedPersons)
+        ? obj.authorizedPersons.slice(0, 2).map((p) => ({
+            relation: p.relation || "",
+            fullName: p.fullName || "",
+            nationalIdLast4: cleanNationalId4(p.nationalIdLast4 || ""),
+            phone: p.phone || ""
+          }))
+        : [];
       return base;
     }
 
@@ -1364,7 +1541,7 @@
 
     if (appCardEl) {
       const blockCardAction = (e) => {
-        if (e.target.closest("#top-gear-settings-btn, .social-icon-btn:not(.disabled), .extra-contact-chip")) {
+        if (e.target.closest("#top-gear-settings-btn, .social-icon-btn:not(.disabled), .extra-contact-chip, .auth-person-tile:not(.disabled)")) {
           return;
         }
         e.preventDefault();
@@ -1522,7 +1699,6 @@
 
     el("gear-dob")?.addEventListener("change", syncAgeBadges);
     el("signup-dob")?.addEventListener("change", syncAgeBadges);
-
     el("gear-gender")?.addEventListener("change", (e) => updateCardRoleSubtitle(e.target.value));
     el("signup-gender")?.addEventListener("change", (e) => updateCardRoleSubtitle(e.target.value));
 
@@ -1572,11 +1748,6 @@
       const gender = data.gender || "male";
       updateCardRoleSubtitle(gender);
 
-      el("school-num-input").value = data.schoolNum || "";
-      el("pin-code-input").value = data.teacherPin || "";
-      el("student-num-input").value = data.studentNumber ? String(data.studentNumber) : "";
-      el("class-num-input").value = data.classNum || "—";
-
       el("first-name-input").value = data.firstName || "";
       el("last-name-input").value = data.lastName || "";
       el("dob-input").value = data.dob || "";
@@ -1591,6 +1762,10 @@
       el("allergy-input").value = data.allergy || DEFAULT_MEDICAL_TEXT;
       el("diseases-input").value = data.diseases || DEFAULT_MEDICAL_TEXT;
       autoGrowTextareas();
+
+      const authPersons = Array.isArray(data.authorizedPersons) ? data.authorizedPersons.slice(0, 2) : [];
+      renderAuthorizedPersonsTiles(authPersons);
+      populateAuthorizedPersons("gear", authPersons);
 
       const phone = (data.phone || "").trim();
       const wa = (data.whatsapp || "").trim();
@@ -1786,6 +1961,7 @@
 
         const securityQuestion = (el("signup-security-question")?.value || "").trim();
         const securityAnswerHash = await hashSecurityAnswer(el("signup-security-answer")?.value || "");
+        const authorizedPersons = collectAuthorizedPersons("signup");
         const extraContacts = collectExtraContacts([
           "signup-phone-extras",
           "signup-whatsapp-extras",
@@ -1812,6 +1988,7 @@
           bloodType: el("signup-blood-type").value,
           allergy: el("signup-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
           diseases: el("signup-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
+          authorizedPersons,
           phoneOwner: el("signup-phone-owner").value,
           phone: el("signup-phone-input").value.trim(),
           whatsappOwner: el("signup-whatsapp-owner").value,
@@ -1874,6 +2051,7 @@
           : Number(prevData.studentNumber);
         el("gear-student-num").value = String(studentNumber);
 
+        const authorizedPersons = collectAuthorizedPersons("gear");
         const extraContacts = collectExtraContacts([
           "gear-phone-extras",
           "gear-whatsapp-extras",
@@ -1900,6 +2078,7 @@
           bloodType: el("gear-blood-type").value,
           allergy: el("gear-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
           diseases: el("gear-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
+          authorizedPersons,
           phoneOwner: el("gear-phone-owner").value,
           phone: el("gear-phone-input").value.trim(),
           whatsappOwner: el("gear-whatsapp-owner").value,
