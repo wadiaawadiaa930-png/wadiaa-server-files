@@ -88,6 +88,20 @@
       border: 1px solid var(--border); border-radius: var(--radius-lg);
       padding: 18px; box-shadow: 0 18px 42px rgba(11, 45, 77, 0.10);
       min-width: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .app-card label,
+    .app-card .banner-text,
+    .app-card .social-contact-title,
+    .app-card .age-pill,
+    .app-card .owner-tag {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      pointer-events: none;
     }
 
     .top-banner {
@@ -115,6 +129,7 @@
       width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
       background: #ffffff; color: var(--navy); display: inline-flex; align-items: center; justify-content: center;
       cursor: pointer; padding: 0; flex-shrink: 0; transition: all 0.18s ease;
+      pointer-events: auto;
     }
     .gear-btn.active { background: var(--navy); color: #ffffff; }
 
@@ -123,6 +138,7 @@
       pointer-events: none;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
       cursor: default;
       background-color: #f8fafc;
       color: var(--text);
@@ -208,9 +224,13 @@
       padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border);
       background: #ffffff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800;
       text-decoration: none; cursor: pointer; min-width: 0;
+      pointer-events: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
     .social-icon-btn.disabled { opacity: 0.45; pointer-events: none; cursor: default; }
-    .social-icon-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+    .social-icon-btn svg { width: 22px; height: 22px; flex-shrink: 0; pointer-events: none; }
     .owner-tag {
       display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
       background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap;
@@ -223,8 +243,12 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 7px 10px; border-radius: 10px; background: #ffffff; border: 1px solid var(--border);
       text-decoration: none; color: var(--navy); font-size: 12px; font-weight: 700;
+      pointer-events: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
-    .extra-contact-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .extra-contact-left { display: flex; align-items: center; gap: 8px; min-width: 0; pointer-events: none; }
     .extra-contact-left svg { width: 17px; height: 17px; flex-shrink: 0; }
     .extra-contact-val { direction: ltr; unicode-bidi: isolate; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -238,6 +262,7 @@
       width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius-lg); padding: 18px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.25);
       max-height: 92vh; overflow-y: auto; min-width: 0;
+      user-select: text; -webkit-user-select: text;
     }
     .auth-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
     .auth-modal-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--navy); flex: 1; }
@@ -401,11 +426,13 @@
           <button id="top-gear-settings-btn" class="gear-btn" type="button" title="الإعدادات" aria-label="الإعدادات">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
           </button>
         </div>
       </header>
+
+      <hr class="section-divider" />
 
       <section class="school-pin-strip">
         <div class="school-pin-field">
@@ -1063,6 +1090,19 @@
     let isPublicCardMode = false;
     let verifyPollTimer = null;
     let lastDayKey = "";
+
+    const mainCard = document.querySelector("#app-main-screen .app-card");
+    if (mainCard) {
+      const blockCardAction = (e) => {
+        if (e.target.closest("#top-gear-settings-btn, .social-icon-btn:not(.disabled), .extra-contact-chip")) {
+          return;
+        }
+        e.preventDefault();
+      };
+      ["selectstart", "copy", "cut", "dragstart", "contextmenu"].forEach((evt) => {
+        mainCard.addEventListener(evt, blockCardAction);
+      });
+    }
 
     const CONTACT_ICONS = {
       phone: `<svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>`,
