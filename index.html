@@ -47,7 +47,7 @@
     .auth-gate-card {
       width: 100%; max-width: 500px; background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius-lg); padding: 20px; box-shadow: 0 20px 46px rgba(11, 45, 77, 0.14);
-      min-width: 0; max-width: 100%;
+      min-width: 0;
     }
     .auth-gate-brand {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -75,6 +75,23 @@
     .support-wa-pill:hover { background: #15803d; }
     .support-wa-pill svg { width: 19px; height: 19px; fill: currentColor; }
 
+    .signup-help-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #fdf2f8; border: 1px solid #fbcfe8;
+    }
+    .signup-help-copy { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+    .signup-help-title { font-size: 12px; font-weight: 800; color: #9d174d; }
+    .signup-help-desc { font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.45; }
+    .signup-insta-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 12px; border-radius: 10px;
+      background: #e1306c; color: #ffffff; text-decoration: none;
+      font-size: 12px; font-weight: 800; flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(225, 48, 108, 0.22);
+    }
+    .signup-insta-btn svg { width: 16px; height: 16px; fill: currentColor; }
+
     .toast {
       position: fixed; top: 18px; left: 50%;
       transform: translateX(-50%) translateY(-16px); z-index: 20000;
@@ -90,7 +107,7 @@
       width: 100%; max-width: 560px; background-color: var(--card);
       border: 1px solid var(--border); border-radius: var(--radius-lg);
       padding: 18px; box-shadow: 0 18px 42px rgba(11, 45, 77, 0.10);
-      min-width: 0; max-width: 100%;
+      min-width: 0;
     }
 
     .top-banner {
@@ -262,10 +279,6 @@
       color: var(--navy);
       font-size: 12px;
       font-weight: 700;
-    }
-    .extra-contact-chip.disabled {
-      opacity: 0.45;
-      pointer-events: none;
     }
     .extra-contact-left {
       display: flex;
@@ -507,8 +520,8 @@
         <div class="school-pin-field">
           <label for="student-num-input">رقم التلميذ</label>
           <input id="student-num-input" type="text" dir="ltr" readonly tabindex="-1" />
-          <label for="class-num-input" style="margin-top:6px;">رقم القسم</label>
-          <input id="class-num-input" type="text" dir="ltr" readonly tabindex="-1" placeholder="—" />
+          <label for="class-num-input" style="margin-top:6px;">المستوى الدراسي</label>
+          <input id="class-num-input" type="text" readonly tabindex="-1" placeholder="—" />
         </div>
       </section>
 
@@ -638,8 +651,15 @@
             </div>
             <div class="profile-grid" style="grid-template-columns:1fr 1fr;">
               <div>
-                <label for="gear-class-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم القسم</label>
-                <input id="gear-class-num" type="text" dir="ltr" placeholder="مثال: 1م1 أو 4أ" />
+                <label for="gear-class-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">المستوى الدراسي</label>
+                <select id="gear-class-num">
+                  <option value="تحضيري">تحضيري</option>
+                  <option value="السنة الأولى">السنة الأولى</option>
+                  <option value="السنة الثانية">السنة الثانية</option>
+                  <option value="السنة الثالثة">السنة الثالثة</option>
+                  <option value="السنة الرابعة">السنة الرابعة</option>
+                  <option value="السنة الخامسة">السنة الخامسة</option>
+                </select>
               </div>
               <div>
                 <label for="gear-guardian-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الإيميل</label>
@@ -817,6 +837,17 @@
         </form>
 
         <form id="parent-signup-form" class="hidden-view">
+          <div class="signup-help-banner">
+            <div class="signup-help-copy">
+              <span class="signup-help-title">لا تعرف كيف تسجل؟</span>
+              <span class="signup-help-desc">أدخل رقم المدرسة ورقم PIN واختر المستوى الدراسي، ثم فعّل حسابك عبر رابط الإيميل ليُولَّد رقم التلميذ تلقائياً. وإن احتجت مساعدة راسل صفحة التواصل.</span>
+            </div>
+            <a class="signup-insta-btn" href="https://www.instagram.com/wadiaawadiaa930?knvt=MWNmdWFwa2puNjd2eg==" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+              <span>صفحة التواصل</span>
+            </a>
+          </div>
+
           <div class="settings-repo-group">
             <div class="settings-repo-head">الربط والحساب</div>
             <div class="profile-grid">
@@ -835,8 +866,15 @@
             </div>
             <div class="profile-grid" style="grid-template-columns:1fr 1fr;">
               <div>
-                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم القسم</label>
-                <input id="signup-class-num" type="text" dir="ltr" placeholder="مثال: 1م1 أو 4أ" />
+                <label for="signup-class-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">المستوى الدراسي</label>
+                <select id="signup-class-num">
+                  <option value="تحضيري">تحضيري</option>
+                  <option value="السنة الأولى">السنة الأولى</option>
+                  <option value="السنة الثانية">السنة الثانية</option>
+                  <option value="السنة الثالثة">السنة الثالثة</option>
+                  <option value="السنة الرابعة">السنة الرابعة</option>
+                  <option value="السنة الخامسة">السنة الخامسة</option>
+                </select>
               </div>
               <div>
                 <label for="parent-signup-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">البريد الإلكتروني</label>
@@ -1040,6 +1078,14 @@
     const GH_SYNC_PROXY_URL = "";
     const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
     const WADIAA_SECRET = "wadiaa-qr-secret-2026";
+    const STUDY_LEVELS = [
+      "تحضيري",
+      "السنة الأولى",
+      "السنة الثانية",
+      "السنة الثالثة",
+      "السنة الرابعة",
+      "السنة الخامسة"
+    ];
 
     const existingApp = getApps().find((a) => a.name === "wadiaa-parent-app");
     const app = existingApp || initializeApp(firebaseConfig, "wadiaa-parent-app");
@@ -1171,6 +1217,14 @@
       showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
     }
 
+    function clearMsgs() {
+      [el("parent-modal-msg"), el("gate-modal-msg")].forEach((node) => {
+        if (!node) return;
+        node.textContent = "";
+        node.className = "";
+      });
+    }
+
     function setMsg(text, isErr = false) {
       const target = auth.currentUser && modal?.classList.contains("open") ? el("parent-modal-msg") : el("gate-modal-msg");
       if (!target) return;
@@ -1191,8 +1245,24 @@
       return String(v || "").trim().replace(/\s+/g, "");
     }
 
-    function normalizeClassNum(v) {
-      return String(v || "").trim().replace(/\s+/g, " ");
+    function normalizeStudyLevel(v) {
+      const s = String(v || "").trim().replace(/\s+/g, " ");
+      if (STUDY_LEVELS.includes(s)) return s;
+      const aliases = {
+        "تحضيري": "تحضيري",
+        "السنة الأولى": "السنة الأولى",
+        "الاولى": "السنة الأولى",
+        "الأولى": "السنة الأولى",
+        "السنة الثانية": "السنة الثانية",
+        "الثانية": "السنة الثانية",
+        "السنة الثالثة": "السنة الثالثة",
+        "الثالثة": "السنة الثالثة",
+        "السنة الرابعة": "السنة الرابعة",
+        "الرابعة": "السنة الرابعة",
+        "السنة الخامسة": "السنة الخامسة",
+        "الخامسة": "السنة الخامسة"
+      };
+      return aliases[s] || "تحضيري";
     }
 
     function normalizePinNumber(v) {
@@ -1224,7 +1294,17 @@
     }
 
     function sanitizeCounterPart(v) {
-      return String(v || "0").trim().replace(/[^A-Za-z0-9_-]/g, "_") || "0";
+      const raw = String(v || "0").trim();
+      const map = {
+        "تحضيري": "prep",
+        "السنة الأولى": "y1",
+        "السنة الثانية": "y2",
+        "السنة الثالثة": "y3",
+        "السنة الرابعة": "y4",
+        "السنة الخامسة": "y5"
+      };
+      if (map[raw]) return map[raw];
+      return raw.replace(/[^A-Za-z0-9_-]/g, "_") || "0";
     }
 
     function parseStudentNumberInt(v) {
@@ -1442,25 +1522,26 @@
         schoolNum: params.school || cardData.schoolNum,
         teacherPin: params.pin || normalizePinNumber(cardData.teacherPin),
         studentNum: params.student || cardData.studentNum,
+        studyLevel: normalizeStudyLevel(cardData.studyLevel ?? cardData.classNum ?? cardData.student?.studyLevel),
         parentEmail: normalizeEmail(cardData.parentEmail || params.parentEmail)
       });
       return true;
     }
 
-    async function allocateSequentialStudentNum(schoolNum, teacherPin, classNum = "0") {
+    async function allocateSequentialStudentNum(schoolNum, teacherPin, studyLevel = "تحضيري") {
       const cleanSchool = cleanExactCode(schoolNum) || "0";
       const cleanPin = normalizePinNumber(teacherPin) || "1";
-      const cleanClass = normalizeClassNum(classNum) || "0";
+      const cleanLevel = normalizeStudyLevel(studyLevel);
       const sKey = sanitizeCounterPart(cleanSchool);
       const pKey = sanitizeCounterPart(cleanPin);
-      const cKey = sanitizeCounterPart(cleanClass);
+      const lKey = sanitizeCounterPart(cleanLevel);
 
       const reservedSnap = await getDocs(
         query(
           collection(db, "reserved_student_numbers"),
           where("schoolNum", "==", cleanSchool),
           where("teacherPin", "==", cleanPin),
-          where("classNum", "==", cleanClass)
+          where("studyLevel", "==", cleanLevel)
         )
       ).catch(() => null);
 
@@ -1472,7 +1553,7 @@
         smallestReservedDoc = sorted.find((d) => parseStudentNumberInt(d.data()?.studentNumber) >= 1) || null;
       }
 
-      const counterRef = doc(db, "counters", `student_seq_${sKey}_${pKey}_${cKey}`);
+      const counterRef = doc(db, "counters", `student_seq_${sKey}_${pKey}_${lKey}`);
 
       const allocatedInt = await runTransaction(db, async (tx) => {
         if (smallestReservedDoc) {
@@ -1496,7 +1577,7 @@
         tx.set(counterRef, {
           schoolNum: cleanSchool,
           teacherPin: cleanPin,
-          classNum: cleanClass,
+          studyLevel: cleanLevel,
           lastNumber: nextNum,
           lastSeq: nextNum,
           updatedAt: serverTimestamp()
@@ -1508,18 +1589,18 @@
       return formatStudentNumber(allocatedInt);
     }
 
-    async function reserveStudentNumberOnDelete({ uid, schoolNum, teacherPin, classNum = "0", studentNum }) {
+    async function reserveStudentNumberOnDelete({ uid, schoolNum, teacherPin, studyLevel = "تحضيري", studentNum }) {
       const cleanSchool = cleanExactCode(schoolNum) || "0";
       const cleanPin = normalizePinNumber(teacherPin) || "1";
-      const cleanClass = normalizeClassNum(classNum) || "0";
+      const cleanLevel = normalizeStudyLevel(studyLevel);
       const numInt = parseStudentNumberInt(studentNum);
       if (numInt < 1) return;
 
-      const slotId = `${sanitizeCounterPart(cleanSchool)}_${sanitizeCounterPart(cleanPin)}_${sanitizeCounterPart(cleanClass)}_${numInt}`;
+      const slotId = `${sanitizeCounterPart(cleanSchool)}_${sanitizeCounterPart(cleanPin)}_${sanitizeCounterPart(cleanLevel)}_${numInt}`;
       await setDoc(doc(db, "reserved_student_numbers", slotId), {
         schoolNum: cleanSchool,
         teacherPin: cleanPin,
-        classNum: cleanClass,
+        studyLevel: cleanLevel,
         studentNumber: numInt,
         releasedByUid: uid,
         createdAt: serverTimestamp()
@@ -1631,7 +1712,7 @@
       freezeInput("school-num-input", data.schoolNum);
       freezeInput("pin-code-input", normalizePinNumber(data.teacherPin) || data.teacherPin);
       freezeInput("student-num-input", data.studentNum ?? data.studentNumber);
-      freezeInput("class-num-input", data.classNum ?? data.student?.classNum ?? "");
+      freezeInput("class-num-input", normalizeStudyLevel(data.studyLevel ?? data.classNum ?? data.student?.studyLevel ?? "تحضيري"));
 
       freezeInput("first-name-input", data.student?.firstName);
       freezeInput("last-name-input", data.student?.lastName);
@@ -1657,11 +1738,11 @@
       const idToken = user ? await user.getIdToken().catch(() => "") : "";
       const school = cleanExactCode(payload.schoolNum || "0") || "0";
       const pin = normalizePinNumber(payload.teacherPin) || "1";
-      const cls = sanitizeCounterPart(normalizeClassNum(payload.classNum) || "0");
+      const lvl = sanitizeCounterPart(normalizeStudyLevel(payload.studyLevel || payload.classNum || "تحضيري"));
       const st = cleanExactCode(payload.studentNum || "");
       const fileName = st
-        ? `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_${encodeURIComponent(cls)}_${encodeURIComponent(st)}.json`
-        : `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_${encodeURIComponent(cls)}_pending_${payload.parentUid || ""}.json`;
+        ? `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_${encodeURIComponent(lvl)}_${encodeURIComponent(st)}.json`
+        : `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_${encodeURIComponent(lvl)}_pending_${payload.parentUid || ""}.json`;
 
       const res = await fetch(GH_SYNC_PROXY_URL, {
         method: "POST",
@@ -1677,7 +1758,7 @@
           fileName,
           schoolNum: school,
           teacherPin: pin,
-          classNum: payload.classNum || "",
+          studyLevel: payload.studyLevel || "",
           studentNum: st,
           parentUid: payload.parentUid || "",
           payload
@@ -1701,6 +1782,7 @@
         return;
       }
       if (!auth.currentUser) return;
+      clearMsgs();
       restoreAuthFormsToModal();
       modal.classList.add("open");
       el("parent-session-box").classList.remove("hidden-view");
@@ -1719,7 +1801,7 @@
 
     function closeSettingsModal() {
       modal.classList.remove("open");
-      el("parent-modal-msg").className = "";
+      clearMsgs();
     }
 
     el("top-gear-settings-btn")?.addEventListener("click", openSettingsModal);
@@ -1727,12 +1809,14 @@
     modal?.addEventListener("click", (e) => { if (e.target === modal) closeSettingsModal(); });
 
     el("tab-parent-login")?.addEventListener("click", () => {
+      clearMsgs();
       el("tab-parent-login").classList.add("active");
       el("tab-parent-signup").classList.remove("active");
       el("parent-login-form").classList.remove("hidden-view");
       el("parent-signup-form").classList.add("hidden-view");
     });
     el("tab-parent-signup")?.addEventListener("click", () => {
+      clearMsgs();
       el("tab-parent-signup").classList.add("active");
       el("tab-parent-login").classList.remove("active");
       el("parent-signup-form").classList.remove("hidden-view");
@@ -1773,7 +1857,7 @@
       if (!teacherPin) return setMsg("رقم PIN يجب أن يبدأ من 1 (بدون أصفار بادئة).", true);
       el("parent-signup-pin").value = teacherPin;
 
-      const classNum = normalizeClassNum(el("signup-class-num")?.value);
+      const studyLevel = normalizeStudyLevel(el("signup-class-num")?.value);
       const email = normalizeEmail(el("parent-signup-email").value);
       const pw = el("parent-signup-password").value || "";
       const cpw = el("parent-signup-password-confirm").value || "";
@@ -1794,7 +1878,8 @@
           appRole: "parent",
           schoolNum,
           teacherPin,
-          classNum,
+          studyLevel,
+          classNum: studyLevel,
           studentNum: "",
           studentNumber: 0,
           emailVerified: false,
@@ -1802,7 +1887,8 @@
             firstName: el("signup-first-name").value.trim(),
             lastName: el("signup-last-name").value.trim(),
             gender,
-            classNum,
+            studyLevel,
+            classNum: studyLevel,
             dob: el("signup-dob").value.trim(),
             birthPlace: el("signup-birth-place").value.trim()
           },
@@ -1832,9 +1918,9 @@
           updatedAtIso: new Date().toISOString()
         };
 
-        const cardDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(classNum || "0")}_pending_${cred.user.uid}`;
+        const cardDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(studyLevel)}_pending_${cred.user.uid}`;
         await setDoc(doc(db, "parent_users", cred.user.uid), {
-          uid: cred.user.uid, email, parentEmail: email, appRole: "parent", schoolNum, teacherPin, classNum, studentNum: "", studentNumber: 0,
+          uid: cred.user.uid, email, parentEmail: email, appRole: "parent", schoolNum, teacherPin, studyLevel, classNum: studyLevel, studentNum: "", studentNumber: 0,
           emailVerified: false, cardDocId, updatedAt: serverTimestamp()
         }, { merge: true });
         await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
@@ -1850,6 +1936,7 @@
 
     el("parent-login-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      clearMsgs();
       const email = normalizeEmail(el("parent-login-email").value);
       const pw = el("parent-login-password").value || "";
       try {
@@ -1890,7 +1977,7 @@
       if (!teacherPin) return setMsg("رقم PIN يجب أن يبدأ من 1 (بدون أصفار بادئة).", true);
       el("parent-teacher-pin").value = teacherPin;
 
-      const classNum = normalizeClassNum(el("gear-class-num")?.value);
+      const studyLevel = normalizeStudyLevel(el("gear-class-num")?.value);
       const email = normalizeEmail(el("gear-guardian-email").value || user.email);
       const gender = normalizeGender(el("gear-gender")?.value);
       const phonePrimary = el("gear-phone-input").value.trim();
@@ -1902,21 +1989,20 @@
         const prevUserData = userSnap?.exists() ? (userSnap.data() || {}) : {};
         const prevSchool = cleanExactCode(prevUserData.schoolNum || "0") || "0";
         const prevPin = normalizePinNumber(prevUserData.teacherPin) || "1";
-        const prevClass = normalizeClassNum(prevUserData.classNum || "0") || "0";
-        const nextClassKey = classNum || "0";
+        const prevLevel = normalizeStudyLevel(prevUserData.studyLevel ?? prevUserData.classNum ?? "تحضيري");
         let studentNum = cleanExactCode(el("gear-student-num").value);
 
-        if (studentNum && (prevSchool !== schoolNum || prevPin !== teacherPin || prevClass !== nextClassKey)) {
+        if (studentNum && (prevSchool !== schoolNum || prevPin !== teacherPin || prevLevel !== studyLevel)) {
           await reserveStudentNumberOnDelete({
             uid: user.uid,
             schoolNum: prevSchool,
             teacherPin: prevPin,
-            classNum: prevClass,
+            studyLevel: prevLevel,
             studentNum
           });
-          studentNum = await allocateSequentialStudentNum(schoolNum, teacherPin, nextClassKey);
+          studentNum = await allocateSequentialStudentNum(schoolNum, teacherPin, studyLevel);
         } else if (!studentNum) {
-          studentNum = await allocateSequentialStudentNum(schoolNum, teacherPin, nextClassKey);
+          studentNum = await allocateSequentialStudentNum(schoolNum, teacherPin, studyLevel);
         }
 
         const studentNumberInt = parseStudentNumberInt(studentNum) || 1;
@@ -1933,7 +2019,8 @@
           appRole: "parent",
           schoolNum,
           teacherPin,
-          classNum,
+          studyLevel,
+          classNum: studyLevel,
           studentNum,
           studentNumber: studentNumberInt,
           emailVerified: true,
@@ -1941,7 +2028,8 @@
             firstName: el("gear-first-name").value.trim(),
             lastName: el("gear-last-name").value.trim(),
             gender,
-            classNum,
+            studyLevel,
+            classNum: studyLevel,
             dob: el("gear-dob").value.trim(),
             birthPlace: el("gear-birth-place").value.trim()
           },
@@ -1971,10 +2059,10 @@
           updatedAtIso: new Date().toISOString()
         };
 
-        const cardDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(nextClassKey)}_${studentNumberInt}_${user.uid}`;
+        const cardDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(studyLevel)}_${studentNumberInt}_${user.uid}`;
 
         await setDoc(doc(db, "parent_users", user.uid), {
-          uid: user.uid, email, parentEmail: email, appRole: "parent", schoolNum, teacherPin, classNum, studentNum, studentNumber: studentNumberInt,
+          uid: user.uid, email, parentEmail: email, appRole: "parent", schoolNum, teacherPin, studyLevel, classNum: studyLevel, studentNum, studentNumber: studentNumberInt,
           emailVerified: true, cardDocId, updatedAt: serverTimestamp()
         }, { merge: true });
         await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
@@ -2008,12 +2096,12 @@
       const uid = user.uid;
       const schoolNum = cleanExactCode(el("parent-school-num").value || el("school-num-input").value || "0");
       const teacherPin = normalizePinNumber(el("parent-teacher-pin").value || el("pin-code-input").value) || "1";
-      const classNum = normalizeClassNum(el("gear-class-num")?.value || el("class-num-input")?.value || "0") || "0";
+      const studyLevel = normalizeStudyLevel(el("gear-class-num")?.value || el("class-num-input")?.value || "تحضيري");
       const studentNum = cleanExactCode(el("gear-student-num").value || el("student-num-input").value || "");
 
       try {
-        await reserveStudentNumberOnDelete({ uid, schoolNum, teacherPin, classNum, studentNum });
-        await deleteGitHubJson({ schoolNum, teacherPin, classNum, studentNum, parentUid: uid }).catch(() => {});
+        await reserveStudentNumberOnDelete({ uid, schoolNum, teacherPin, studyLevel, studentNum });
+        await deleteGitHubJson({ schoolNum, teacherPin, studyLevel, studentNum, parentUid: uid }).catch(() => {});
         const snap = await getDocs(query(collection(db, "parent_cards"), where("parentUid", "==", uid))).catch(() => null);
         if (snap) await Promise.allSettled(snap.docs.map((d) => deleteDoc(doc(db, "parent_cards", d.id))));
         await deleteDoc(doc(db, "parent_users", uid)).catch(() => {});
@@ -2022,7 +2110,11 @@
         closeSettingsModal();
         showToast("تم حذف الحساب وحجز رقمه");
       } catch (err) {
-        setMsg("تعذر الحذف: " + (err.code || err.message), true);
+        if (err?.code === "auth/requires-recent-login") {
+          setMsg("انتهت صلاحية الجلسة. سجّل الخروج ثم أعد الدخول وافتح الإعدادات للحذف.", true);
+        } else {
+          setMsg("تعذر الحذف: " + (err.code || err.message), true);
+        }
       }
     });
 
@@ -2042,10 +2134,15 @@
       setMsg("تمت إعادة إرسال رابط التفعيل.", false);
     });
 
-    el("gate-signout-btn")?.addEventListener("click", () => signOut(auth));
+    el("gate-signout-btn")?.addEventListener("click", () => {
+      clearMsgs();
+      signOut(auth);
+    });
+
     el("parent-logout-btn")?.addEventListener("click", async () => {
       gearUnlockedForSession = false;
       closeSettingsModal();
+      clearMsgs();
       await signOut(auth);
     });
 
@@ -2076,19 +2173,20 @@
 
       const schoolNum = cleanExactCode(pd.schoolNum || card.schoolNum || "0") || "0";
       const teacherPin = normalizePinNumber(pd.teacherPin || card.teacherPin) || "1";
-      const classNum = normalizeClassNum(pd.classNum || card.classNum || card.student?.classNum || "");
+      const studyLevel = normalizeStudyLevel(pd.studyLevel ?? pd.classNum ?? card.studyLevel ?? card.classNum ?? card.student?.studyLevel ?? "تحضيري");
       let studentNum = cleanExactCode(pd.studentNum || card.studentNum || "");
       const parentEmail = normalizeEmail(user.email || pd.parentEmail || card.parentEmail);
 
-      if (!studentNum) {
-        studentNum = await allocateSequentialStudentNum(schoolNum, teacherPin, classNum || "0").catch(() => "");
+      const hadStudentNum = parseStudentNumberInt(studentNum) >= 1;
+      if (!hadStudentNum) {
+        studentNum = await allocateSequentialStudentNum(schoolNum, teacherPin, studyLevel).catch(() => "");
       }
       const studentNumberInt = parseStudentNumberInt(studentNum);
       if (studentNumberInt >= 1) studentNum = formatStudentNumber(studentNumberInt);
 
       const cardDocId = studentNumberInt >= 1
-        ? `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(classNum || "0")}_${studentNumberInt}_${user.uid}`
-        : `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(classNum || "0")}_pending_${user.uid}`;
+        ? `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(studyLevel)}_${studentNumberInt}_${user.uid}`
+        : `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(studyLevel)}_pending_${user.uid}`;
 
       const gender = normalizeGender(card.student?.gender ?? card.gender ?? "male");
 
@@ -2099,11 +2197,12 @@
         appRole: "parent",
         schoolNum,
         teacherPin,
-        classNum,
+        studyLevel,
+        classNum: studyLevel,
         studentNum,
         studentNumber: studentNumberInt,
         emailVerified: true,
-        student: { ...(card.student || {}), gender, classNum },
+        student: { ...(card.student || {}), gender, studyLevel, classNum: studyLevel },
         parents: card.parents || {},
         medical: card.medical || { allergy: DEFAULT_MEDICAL_TEXT, diseases: DEFAULT_MEDICAL_TEXT },
         contacts: {
@@ -2113,17 +2212,20 @@
           ...(card.contacts || { email: parentEmail }),
           mapsOwner: "father"
         },
-        updatedAtIso: new Date().toISOString()
+        updatedAtIso: card.updatedAtIso || new Date().toISOString()
       };
 
-      try {
-        await setDoc(doc(db, "parent_users", user.uid), {
-          uid: user.uid, email: parentEmail, parentEmail, appRole: "parent", schoolNum, teacherPin, classNum, studentNum, studentNumber: studentNumberInt,
-          emailVerified: true, cardDocId, updatedAt: serverTimestamp()
-        }, { merge: true });
-        await setDoc(doc(db, "parent_cards", cardDocId), { ...mergedCard, updatedAt: serverTimestamp() }, { merge: true });
-      } catch (err) {
-        setMsg("تعذر حفظ البطاقة في Firestore: " + (err.code || err.message), true);
+      const needsInitialWrite = !userSnap?.exists() || !cardDoc || !hadStudentNum || pd.emailVerified !== true || cardDoc.id !== cardDocId;
+      if (needsInitialWrite) {
+        try {
+          await setDoc(doc(db, "parent_users", user.uid), {
+            uid: user.uid, email: parentEmail, parentEmail, appRole: "parent", schoolNum, teacherPin, studyLevel, classNum: studyLevel, studentNum, studentNumber: studentNumberInt,
+            emailVerified: true, cardDocId, updatedAt: serverTimestamp()
+          }, { merge: true });
+          await setDoc(doc(db, "parent_cards", cardDocId), { ...mergedCard, updatedAt: serverTimestamp() }, { merge: true });
+        } catch (err) {
+          setMsg("تعذر حفظ البطاقة في Firestore: " + (err.code || err.message), true);
+        }
       }
 
       if (cardsSnap) {
@@ -2139,7 +2241,7 @@
       el("parent-school-num").value = schoolNum;
       el("parent-teacher-pin").value = teacherPin;
       el("gear-student-num").value = studentNum;
-      el("gear-class-num").value = classNum;
+      el("gear-class-num").value = studyLevel;
       el("gear-guardian-email").value = parentEmail;
       el("gear-first-name").value = mergedCard.student.firstName || "";
       el("gear-last-name").value = mergedCard.student.lastName || "";
