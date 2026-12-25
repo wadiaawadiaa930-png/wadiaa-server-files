@@ -218,39 +218,51 @@
       background: #f8fbfe; border: 1px solid var(--border);
     }
     .social-contact-title { font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 8px; display: block; }
-    .social-icons-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .social-icons-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .social-icon-btn {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-      background: #ffffff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      padding: 12px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: #ffffff; color: var(--navy); font-family: 'Inter', 'Tajawal', sans-serif; font-size: 11.5px; font-weight: 800;
       text-decoration: none; cursor: pointer; min-width: 0;
       pointer-events: auto;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
-    .social-icon-btn.disabled { opacity: 0.45; pointer-events: none; cursor: default; }
-    .social-icon-btn svg { width: 22px; height: 22px; flex-shrink: 0; pointer-events: none; }
+    .social-icon-btn:hover:not(.disabled) {
+      transform: translateY(-1px);
+      border-color: var(--teal);
+      box-shadow: 0 6px 14px rgba(11, 45, 77, 0.08);
+    }
+    .social-icon-btn.disabled { opacity: 0.4; pointer-events: none; cursor: default; background: #f8fafc; }
+    .social-icon-btn svg { width: 24px; height: 24px; flex-shrink: 0; pointer-events: none; }
     .owner-tag {
-      display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
       background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap;
     }
     .owner-tag.father { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
     .owner-tag.mother { background: #fce7f3; color: #be185d; border-color: #f9a8d4; }
 
-    .extra-contacts-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .extra-contacts-list {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 7px;
+    }
+    .extra-contacts-list:empty { display: none; margin-top: 0; }
     .extra-contact-chip {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 7px 10px; border-radius: 10px; background: #ffffff; border: 1px solid var(--border);
-      text-decoration: none; color: var(--navy); font-size: 12px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 9px 7px; border-radius: 10px; background: #ffffff; border: 1px solid var(--border);
+      text-decoration: none; color: var(--navy); font-family: 'Inter', 'Tajawal', sans-serif; font-size: 11px; font-weight: 800;
       pointer-events: auto;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
-    .extra-contact-left { display: flex; align-items: center; gap: 8px; min-width: 0; pointer-events: none; }
-    .extra-contact-left svg { width: 17px; height: 17px; flex-shrink: 0; }
-    .extra-contact-val { direction: ltr; unicode-bidi: isolate; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .extra-contact-chip:hover { transform: translateY(-1px); border-color: var(--teal); }
+    .extra-contact-chip svg { width: 19px; height: 19px; flex-shrink: 0; pointer-events: none; }
 
     .auth-modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 10000;
@@ -331,10 +343,10 @@
     }
     .contact-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .contact-slot-label-wrap { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
-    .contact-slot-label { font-size: 11.5px; font-weight: 800; color: var(--navy); }
+    .contact-slot-label { font-family: 'Inter', 'Tajawal', sans-serif; font-size: 11.5px; font-weight: 800; color: var(--navy); }
     .contact-slot-owner-sel {
       padding: 3px 6px; border-radius: 7px; border: 1px solid var(--border);
-      background: #f4f8fc; color: var(--navy); font-family: inherit; font-size: 11px; font-weight: 800;
+      background: #f4f8fc; color: var(--navy); font-family: 'Inter', 'Tajawal', sans-serif; font-size: 11px; font-weight: 800;
     }
     .add-contact-btn {
       display: inline-flex; align-items: center; gap: 3px;
@@ -510,27 +522,27 @@
       <hr class="section-divider" />
 
       <section class="social-contact-strip">
-        <span class="social-contact-title">تواصل</span>
+        <span class="social-contact-title">Contact</span>
         <div class="social-icons-grid">
           <a id="phone-tel-link" class="social-icon-btn disabled" href="tel:" rel="nofollow" tabindex="-1" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>
-            <span>تليفون</span>
-            <span id="phone-owner-badge" class="owner-tag father">الأب</span>
+            <span>Téléphone</span>
+            <span id="phone-owner-badge" class="owner-tag father">Père</span>
           </a>
           <a id="social-wa-btn" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="#16a34a"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>
-            <span>الواتساب</span>
-            <span id="whatsapp-owner-badge" class="owner-tag father">الأب</span>
+            <span>WhatsApp</span>
+            <span id="whatsapp-owner-badge" class="owner-tag father">Père</span>
           </a>
           <a id="guardian-mail-link" class="social-icon-btn disabled" href="mailto:" rel="nofollow" tabindex="-1" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="#0f2235"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>
-            <span>جيميل</span>
-            <span id="email-owner-badge" class="owner-tag father">الأب</span>
+            <span>Gmail</span>
+            <span id="email-owner-badge" class="owner-tag father">Père</span>
           </a>
           <a id="home-maps-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-            <span>جوجل ماب</span>
-            <span id="maps-owner-badge" class="owner-tag father">منزل</span>
+            <span>Google Maps</span>
+            <span id="maps-owner-badge" class="owner-tag father">Maison</span>
           </a>
         </div>
         <div id="extra-contacts-list" class="extra-contacts-list"></div>
@@ -588,7 +600,7 @@
                 </select>
               </div>
               <div>
-                <label for="gear-guardian-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">جيميل</label>
+                <label for="gear-guardian-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">Gmail</label>
                 <input id="gear-guardian-email" type="email" dir="ltr" />
               </div>
             </div>
@@ -665,56 +677,56 @@
           </div>
 
           <div class="settings-repo-group">
-            <div class="settings-repo-head">تواصل</div>
+            <div class="settings-repo-head">Contact</div>
             <div class="four-contacts-grid">
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-label">تليفون</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="phone" data-target="gear-phone-extras" title="إضافة رقم هاتف">+</button>
+                    <span class="contact-slot-label">Téléphone</span>
+                    <button type="button" class="add-contact-btn" data-add-contact="phone" data-target="gear-phone-extras" title="Ajouter Téléphone">+</button>
                   </div>
                   <select id="gear-phone-owner" class="contact-slot-owner-sel">
-                    <option value="father">الأب</option>
-                    <option value="mother">الأم</option>
+                    <option value="father">Père</option>
+                    <option value="mother">Mère</option>
                   </select>
                 </div>
-                <input id="gear-phone-input" type="tel" dir="ltr" placeholder="رقم هاتف" />
+                <input id="gear-phone-input" type="tel" dir="ltr" placeholder="Téléphone" />
                 <div id="gear-phone-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-label">رقم واتساب</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="whatsapp" data-target="gear-whatsapp-extras" title="إضافة رقم واتساب">+</button>
+                    <span class="contact-slot-label">WhatsApp</span>
+                    <button type="button" class="add-contact-btn" data-add-contact="whatsapp" data-target="gear-whatsapp-extras" title="Ajouter WhatsApp">+</button>
                   </div>
                   <select id="gear-whatsapp-owner" class="contact-slot-owner-sel">
-                    <option value="father">الأب</option>
-                    <option value="mother">الأم</option>
+                    <option value="father">Père</option>
+                    <option value="mother">Mère</option>
                   </select>
                 </div>
-                <input id="gear-whatsapp-input" type="text" dir="ltr" placeholder="رقم واتساب" />
+                <input id="gear-whatsapp-input" type="text" dir="ltr" placeholder="WhatsApp" />
                 <div id="gear-whatsapp-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-label">جيميل</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="email" data-target="gear-email-extras" title="إضافة إيميل">+</button>
+                    <span class="contact-slot-label">Gmail</span>
+                    <button type="button" class="add-contact-btn" data-add-contact="email" data-target="gear-email-extras" title="Ajouter Gmail">+</button>
                   </div>
                   <select id="gear-email-owner" class="contact-slot-owner-sel">
-                    <option value="father">الأب</option>
-                    <option value="mother">الأم</option>
+                    <option value="father">Père</option>
+                    <option value="mother">Mère</option>
                   </select>
                 </div>
-                <input id="gear-email-input" type="email" dir="ltr" placeholder="إيميل" />
+                <input id="gear-email-input" type="email" dir="ltr" placeholder="Gmail" />
                 <div id="gear-email-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">جوجل ماب</span>
-                  <span class="owner-tag father">منزل</span>
+                  <span class="contact-slot-label">Google Maps</span>
+                  <span class="owner-tag father">Maison</span>
                 </div>
-                <input id="gear-home-maps" type="url" dir="ltr" placeholder="رابط أو إحداثيات المنزل" />
+                <input id="gear-home-maps" type="url" dir="ltr" placeholder="Lien ou coordonnées Google Maps" />
               </div>
             </div>
 
@@ -960,56 +972,56 @@
           </div>
 
           <div class="settings-repo-group">
-            <div class="settings-repo-head">تواصل</div>
+            <div class="settings-repo-head">Contact</div>
             <div class="four-contacts-grid">
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-label">تليفون</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="phone" data-target="signup-phone-extras" title="إضافة رقم هاتف">+</button>
+                    <span class="contact-slot-label">Téléphone</span>
+                    <button type="button" class="add-contact-btn" data-add-contact="phone" data-target="signup-phone-extras" title="Ajouter Téléphone">+</button>
                   </div>
                   <select id="signup-phone-owner" class="contact-slot-owner-sel">
-                    <option value="father">الأب</option>
-                    <option value="mother">الأم</option>
+                    <option value="father">Père</option>
+                    <option value="mother">Mère</option>
                   </select>
                 </div>
-                <input id="signup-phone-input" type="tel" dir="ltr" placeholder="رقم هاتف" />
+                <input id="signup-phone-input" type="tel" dir="ltr" placeholder="Téléphone" />
                 <div id="signup-phone-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-label">رقم واتساب</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="whatsapp" data-target="signup-whatsapp-extras" title="إضافة رقم واتساب">+</button>
+                    <span class="contact-slot-label">WhatsApp</span>
+                    <button type="button" class="add-contact-btn" data-add-contact="whatsapp" data-target="signup-whatsapp-extras" title="Ajouter WhatsApp">+</button>
                   </div>
                   <select id="signup-whatsapp-owner" class="contact-slot-owner-sel">
-                    <option value="father">الأب</option>
-                    <option value="mother">الأم</option>
+                    <option value="father">Père</option>
+                    <option value="mother">Mère</option>
                   </select>
                 </div>
-                <input id="signup-whatsapp-input" type="text" dir="ltr" placeholder="رقم واتساب" />
+                <input id="signup-whatsapp-input" type="text" dir="ltr" placeholder="WhatsApp" />
                 <div id="signup-whatsapp-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-label">جيميل</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="email" data-target="signup-email-extras" title="إضافة إيميل">+</button>
+                    <span class="contact-slot-label">Gmail</span>
+                    <button type="button" class="add-contact-btn" data-add-contact="email" data-target="signup-email-extras" title="Ajouter Gmail">+</button>
                   </div>
                   <select id="signup-email-owner" class="contact-slot-owner-sel">
-                    <option value="father">الأب</option>
-                    <option value="mother">الأم</option>
+                    <option value="father">Père</option>
+                    <option value="mother">Mère</option>
                   </select>
                 </div>
-                <input id="signup-email-input" type="email" dir="ltr" placeholder="إيميل" />
+                <input id="signup-email-input" type="email" dir="ltr" placeholder="Gmail" />
                 <div id="signup-email-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">جوجل ماب</span>
-                  <span class="owner-tag father">منزل</span>
+                  <span class="contact-slot-label">Google Maps</span>
+                  <span class="owner-tag father">Maison</span>
                 </div>
-                <input id="signup-home-maps" type="url" dir="ltr" placeholder="رابط أو إحداثيات المنزل" />
+                <input id="signup-home-maps" type="url" dir="ltr" placeholder="Lien ou coordonnées Google Maps" />
               </div>
             </div>
           </div>
@@ -1110,6 +1122,12 @@
       email: `<svg viewBox="0 0 24 24" fill="#0f2235"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>`
     };
 
+    const CONTACT_FR_LABELS = {
+      phone: "Téléphone",
+      whatsapp: "WhatsApp",
+      email: "Gmail"
+    };
+
     function createExtraContactRow(type, value = "", owner = "father") {
       const row = document.createElement("div");
       row.className = "extra-slot-row";
@@ -1123,18 +1141,18 @@
       inp.type = type === "email" ? "email" : (type === "phone" ? "tel" : "text");
       inp.dir = "ltr";
       inp.value = value;
-      inp.placeholder = type === "email" ? "جيميل إضافي" : (type === "whatsapp" ? "واتساب إضافي" : "تليفون إضافي");
+      inp.placeholder = type === "email" ? "Gmail +" : (type === "whatsapp" ? "WhatsApp +" : "Téléphone +");
 
       const sel = document.createElement("select");
       sel.className = "contact-slot-owner-sel";
-      sel.innerHTML = `<option value="father">الأب</option><option value="mother">الأم</option>`;
+      sel.innerHTML = `<option value="father">Père</option><option value="mother">Mère</option>`;
       sel.value = normalizeOwner(owner);
 
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "remove-slot-btn";
       delBtn.textContent = "×";
-      delBtn.title = "حذف";
+      delBtn.title = "Supprimer";
       delBtn.addEventListener("click", () => row.remove());
 
       row.append(iconWrap, inp, sel, delBtn);
@@ -1331,7 +1349,7 @@
     }
 
     function ownerLabel(owner) {
-      return normalizeOwner(owner) === "mother" ? "الأم" : "الأب";
+      return normalizeOwner(owner) === "mother" ? "Mère" : "Père";
     }
 
     function applyOwnerBadge(badgeId, owner) {
@@ -1667,20 +1685,20 @@
         const val = typeof item === "string" ? item : item?.value;
         const owner = typeof item === "string" ? "father" : item?.owner;
         const clean = String(val || "").replace(/[^\d+]/g, "");
-        if (clean) entries.push({ type: "phone", value: val, href: `tel:${clean}`, owner });
+        if (clean) entries.push({ type: "phone", href: `tel:${clean}`, owner });
       });
       (c.extraWhatsapps || []).forEach((item) => {
         const val = typeof item === "string" ? item : item?.value;
         const owner = typeof item === "string" ? "father" : item?.owner;
         const digits = String(val || "").replace(/\D/g, "");
         const href = digits ? `https://wa.me/${digits}` : (/^https?:\/\//i.test(val || "") ? val : "");
-        if (href) entries.push({ type: "whatsapp", value: val, href, owner });
+        if (href) entries.push({ type: "whatsapp", href, owner });
       });
       (c.extraEmails || []).forEach((item) => {
         const val = typeof item === "string" ? item : item?.value;
         const owner = typeof item === "string" ? "father" : item?.owner;
         const clean = String(val || "").trim().replace(/\s+/g, "");
-        if (clean) entries.push({ type: "email", value: clean, href: `mailto:${clean}`, owner });
+        if (clean) entries.push({ type: "email", href: `mailto:${clean}`, owner });
       });
 
       entries.forEach((entry) => {
@@ -1691,20 +1709,17 @@
           a.target = "_blank";
           a.rel = "noopener noreferrer";
         }
-        const left = document.createElement("div");
-        left.className = "extra-contact-left";
-        left.innerHTML = CONTACT_ICONS[entry.type] || CONTACT_ICONS.phone;
-        const span = document.createElement("span");
-        span.className = "extra-contact-val";
-        span.textContent = entry.value;
-        left.appendChild(span);
+        a.innerHTML = CONTACT_ICONS[entry.type] || CONTACT_ICONS.phone;
+
+        const lbl = document.createElement("span");
+        lbl.textContent = CONTACT_FR_LABELS[entry.type] || "Contact";
 
         const tag = document.createElement("span");
         const normOwner = normalizeOwner(entry.owner);
         tag.className = `owner-tag ${normOwner}`;
         tag.textContent = ownerLabel(normOwner);
 
-        a.append(left, tag);
+        a.append(lbl, tag);
         box.appendChild(a);
       });
     }
