@@ -391,11 +391,25 @@
     .settings-repo-group.medical textarea { border-color: #fca5a5; }
     .settings-repo-group.authorized { background: #f3faf8; border-color: #99f6e4; }
     .settings-repo-group.authorized .settings-repo-head { color: #0f766e; border-bottom-color: #5eead4; }
+    .settings-repo-group.storage { background: #f0fdf9; border-color: #99f6e4; }
+    .settings-repo-group.storage .settings-repo-head { color: #0f766e; border-bottom-color: #5eead4; }
     .settings-repo-group.danger { background: #fef2f2; border-color: #fca5a5; }
     .settings-repo-group.danger .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
     .settings-repo-group.danger input { border-color: #fca5a5; }
     .settings-row-inline { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start; min-width: 0; }
     .settings-row-inline > div, .settings-row-inline > select, .settings-row-inline > textarea { min-width: 0; }
+
+    .storage-files-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .storage-file-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 8px; background: #ffffff; border: 1px solid #cbd5e1; font-size: 12px; font-weight: 700;
+    }
+    .storage-file-actions { display: inline-flex; align-items: center; gap: 6px; }
+    .storage-file-item a { color: #0f766e; text-decoration: none; font-weight: 800; }
+    .storage-file-del {
+      border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626;
+      border-radius: 6px; padding: 3px 8px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
 
     .auth-persons-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .auth-person-card {
@@ -817,6 +831,16 @@
               </div>
             </div>
 
+            <div class="settings-repo-group storage" style="margin-top:10px; margin-bottom:10px;">
+              <div class="settings-repo-head">ملفات التلميذ في Firebase Storage (مسار files/)</div>
+              <div id="storage-folder-preview" style="font-size:11.5px;font-weight:800;color:#0f766e;margin-bottom:6px;" dir="ltr">files/...</div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input id="student-file-input" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" style="flex:1;min-width:180px;" />
+                <button id="upload-student-file-btn" type="button" class="auth-submit-btn green" style="width:auto;padding:8px 14px;white-space:nowrap;">حفظ الملف</button>
+              </div>
+              <div id="student-files-list" class="storage-files-list"></div>
+            </div>
+
             <div class="settings-repo-group danger" style="margin-top:10px; margin-bottom:0;">
               <div class="settings-repo-head">حذف الحساب نهائياً ومسح كل معلوماته (بدون حجز رقم التلميذ)</div>
               <div class="auth-field" style="margin-bottom:8px;">
@@ -1187,6 +1211,14 @@
       runTransaction,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import {
+      getStorage,
+      ref as storageRef,
+      uploadBytes,
+      getDownloadURL,
+      listAll,
+      deleteObject
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAlVAJaYSSJq-ezXVV2Cel6s2KAAjmecf4",
@@ -1234,6 +1266,7 @@
     const app = existingApp || initializeApp(firebaseConfig, "wadiaa-parent-app");
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const storage = getStorage(app);
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     const el = (id) => document.getElementById(id);
@@ -1248,6 +1281,69 @@
     let isPublicCardMode = false;
     let lastDayKey = "";
     let unsubscribeUserDoc = null;
+
+    function slugPart(val = "", fallback = "student") {
+      const cleaned = String(val || "")
+        .trim()
+        .replace(/[^\p{L}\p{N}_-]+/gu, "_")
+        .replace(/^_+|_+$/g, "");
+      return cleaned || fallback;
+    }
+
+    function buildStudentStorageFolder(firstName, lastName, studentNumber) {
+      const f = slugPart(firstName, "prenom");
+      const l = slugPart(lastName, "nom");
+      const num = String(studentNumber || "0").replace(/\D/g, "") || "0";
+      return `files/${f}_${l}_${num}`;
+    }
+
+    function updateStorageFolderPreview() {
+      const folder = buildStudentStorageFolder(
+        el("gear-first-name")?.value || el("first-name-input")?.value || "",
+        el("gear-last-name")?.value || el("last-name-input")?.value || "",
+        el("gear-student-num")?.value || ""
+      );
+      if (el("storage-folder-preview")) el("storage-folder-preview").textContent = folder;
+      return folder;
+    }
+
+    async function refreshStudentFilesList() {
+      const wrap = el("student-files-list");
+      if (!wrap || !auth.currentUser) return;
+      const folderPath = updateStorageFolderPreview();
+      try {
+        const res = await listAll(storageRef(storage, folderPath));
+        if (!res.items.length) {
+          wrap.innerHTML = `<div style="font-size:11.5px;color:#64748b;">لا توجد ملفات محفوظة في ${folderPath}</div>`;
+          return;
+        }
+        const rows = await Promise.all(
+          res.items.map(async (itemRef) => {
+            const url = await getDownloadURL(itemRef);
+            const fullPath = itemRef.fullPath;
+            return `<div class="storage-file-item"><span>${itemRef.name}</span><div class="storage-file-actions"><a href="${url}" target="_blank" rel="noopener noreferrer">فتح</a><button type="button" class="storage-file-del" data-file-path="${encodeURIComponent(fullPath)}">حذف</button></div></div>`;
+          })
+        );
+        wrap.innerHTML = rows.join("");
+        wrap.querySelectorAll(".storage-file-del").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const fullPath = decodeURIComponent(btn.dataset.filePath || "");
+            if (!fullPath) return;
+            btn.disabled = true;
+            try {
+              await deleteObject(storageRef(storage, fullPath));
+              await refreshStudentFilesList();
+              setMsg("تم حذف الملف من Firebase Storage.", false);
+            } catch (err) {
+              setMsg(`تعذر حذف الملف (${err?.code || "storage-error"}).`, true);
+              btn.disabled = false;
+            }
+          });
+        });
+      } catch {
+        wrap.innerHTML = "";
+      }
+    }
 
     function formatSaveError(err, fallback = "تعذر حفظ التعديلات", stepName = "") {
       const code = err?.code || "";
@@ -1824,6 +1920,7 @@
       el("gear-email-input").value = mail;
       el("gear-home-maps").value = maps;
       populateGearExtraContacts(data.extraContacts || []);
+      updateStorageFolderPreview();
       syncAgeBadges();
       autoGrowTextareas();
     }
@@ -1880,7 +1977,7 @@
       el("app-main-screen").classList.remove("hidden-view");
     }
 
-    el("top-gear-settings-btn")?.addEventListener("click", () => {
+    el("top-gear-settings-btn")?.addEventListener("click", async () => {
       if (isPublicCardMode) return;
       restoreAuthFormsToModal();
       const user = auth.currentUser;
@@ -1889,6 +1986,7 @@
       if (user) {
         unlockBox.classList.toggle("hidden-view", gearUnlockedForSession);
         settingsPanel.classList.toggle("hidden-view", !gearUnlockedForSession);
+        if (gearUnlockedForSession) await refreshStudentFilesList();
       }
       setMsg("");
       modal.classList.add("open");
@@ -1916,9 +2014,45 @@
         unlockBox.classList.add("hidden-view");
         settingsPanel.classList.remove("hidden-view");
         el("gear-unlock-password").value = "";
+        await refreshStudentFilesList();
         setMsg("تم فتح الإعدادات.");
       } catch {
         setMsg("كلمة السر غير صحيحة.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    el("upload-student-file-btn")?.addEventListener("click", async () => {
+      const user = auth.currentUser;
+      const btn = el("upload-student-file-btn");
+      const file = el("student-file-input")?.files?.[0];
+      if (!user || !btn) return;
+      if (!file) {
+        setMsg("اختر ملفاً أولاً.", true);
+        return;
+      }
+      btn.disabled = true;
+      const folderPath = updateStorageFolderPreview();
+      const ext = slugPart(file.name.includes(".") ? file.name.split(".").pop() : "bin", "bin");
+      const baseName = slugPart(file.name.replace(/\.[^.]+$/, ""), "file");
+      const safeName = `${Date.now()}_${baseName}.${ext}`;
+      const fileRef = storageRef(storage, `${folderPath}/${safeName}`);
+      try {
+        await uploadBytes(fileRef, file);
+        const downloadUrl = await getDownloadURL(fileRef);
+        await setDoc(doc(db, "parent_users", user.uid), {
+          role: "parent",
+          storageFolder: folderPath,
+          lastUploadedFile: { name: safeName, path: `${folderPath}/${safeName}`, url: downloadUrl },
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        el("student-file-input").value = "";
+        await refreshStudentFilesList();
+        setMsg("تم حفظ ملف التلميذ في Firebase Storage.", false);
+        showToast("تم حفظ الملف");
+      } catch (err) {
+        setMsg(`تعذر رفع الملف (${err?.code || "storage-error"}).`, true);
       } finally {
         btn.disabled = false;
       }
@@ -1981,6 +2115,9 @@
         const studentNumber = await allocateUniqueStudentNumber(schoolNum, teacherPin, classNum, uid);
         el("parent-signup-student").value = String(studentNumber);
 
+        const firstName = el("signup-first-name").value.trim();
+        const lastName = el("signup-last-name").value.trim();
+        const storageFolder = buildStudentStorageFolder(firstName, lastName, studentNumber);
         const securityQuestion = (el("signup-security-question")?.value || "").trim();
         const securityAnswerHash = await hashSecurityAnswer(el("signup-security-answer")?.value || "");
         const authorizedPersons = collectAuthorizedPersons("signup");
@@ -1992,15 +2129,17 @@
         const cardData = {
           uid,
           parentUid: uid,
+          role: "parent",
           schoolNum,
           teacherPin,
           cardId,
           studentNumber,
           classNum,
+          storageFolder,
           email,
           guardianEmail: el("signup-email-input").value.trim() || email,
-          firstName: el("signup-first-name").value.trim(),
-          lastName: el("signup-last-name").value.trim(),
+          firstName,
+          lastName,
           gender: el("signup-gender").value,
           dob: el("signup-dob").value,
           birthPlace: el("signup-birth-place").value.trim(),
@@ -2083,6 +2222,9 @@
           : Number(prevData.studentNumber);
         el("gear-student-num").value = String(studentNumber);
 
+        const firstName = el("gear-first-name").value.trim();
+        const lastName = el("gear-last-name").value.trim();
+        const storageFolder = buildStudentStorageFolder(firstName, lastName, studentNumber);
         const authorizedPersons = collectAuthorizedPersons("gear");
         const extraContacts = collectExtraContacts([
           "gear-phone-extras",
@@ -2092,15 +2234,17 @@
         const payload = {
           uid,
           parentUid: uid,
+          role: "parent",
           schoolNum,
           teacherPin,
           cardId: newCardId,
           studentNumber,
           classNum,
+          storageFolder,
           email: user.email || prevData.email || "",
           guardianEmail: el("gear-guardian-email").value.trim(),
-          firstName: el("gear-first-name").value.trim(),
-          lastName: el("gear-last-name").value.trim(),
+          firstName,
+          lastName,
           gender: el("gear-gender").value,
           dob: el("gear-dob").value,
           birthPlace: el("gear-birth-place").value.trim(),
@@ -2143,6 +2287,7 @@
         }
 
         applyCardDataToUI({ ...prevData, ...payload });
+        await refreshStudentFilesList();
         setMsg(SAVE_SUCCESS_MESSAGE, false);
         showToast(SAVE_SUCCESS_MESSAGE);
       } catch (err) {
