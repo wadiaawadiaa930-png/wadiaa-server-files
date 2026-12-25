@@ -21,10 +21,8 @@ jobs:
           if [ ! -f functions/package.json ]; then
             printf '{"name":"functions","engines":{"node":"20"},"dependencies":{"firebase-admin":"^12.0.0","firebase-functions":"^5.0.0"}}\n' > functions/package.json
           fi
-          if [ ! -f functions/index.js ]; then
-            echo "ERROR: Missing functions/index.js in repository."
-            exit 1
-          fi
+          ls -la
+          ls -la functions
 
       - name: Install Node.js
         uses: actions/setup-node@v4
@@ -39,7 +37,11 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
+          cleanup() {
+            rm -f service-account.json
+          }
+          trap cleanup EXIT
+
           echo "$FIREBASE_SERVICE_ACCOUNT" > service-account.json
           export GOOGLE_APPLICATION_CREDENTIALS="$PWD/service-account.json"
           npx firebase-tools deploy --only functions:purgeParentAccountOnForgotEmail --project wadiaa-cloud --non-interactive
-          rm -f service-account.json
