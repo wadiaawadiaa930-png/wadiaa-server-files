@@ -217,7 +217,6 @@
       font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
     }
 
-    /* خانة الأشخاص المخولين المستقلة (شخصان فقط بنفس حجم مربعات الكونتاكت) */
     .authorized-persons-strip {
       padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
       background: #f3faf8; border: 1px solid #99f6e4;
@@ -571,7 +570,6 @@
 
       <hr class="section-divider" />
 
-      <!-- خانة الأشخاص المخولين المستقلة (شخصان فقط) -->
       <section id="authorized-persons-strip" class="authorized-persons-strip">
         <span class="social-contact-title">الأشخاص المخولون (2 كحد أقصى)</span>
         <div class="authorized-persons-grid">
@@ -1400,8 +1398,13 @@
       return copy;
     }
 
+    /* حجب رقم PIN ورقم المدرسة ورقم التلميذ والمستوى الدراسي في البطاقة العامة المخصصة للمعلم */
     function buildPublicCardPayload(obj = {}) {
       const base = stripSecurityFields(obj);
+      delete base.teacherPin;
+      delete base.schoolNum;
+      delete base.studentNumber;
+      delete base.classNum;
       delete base.email;
       delete base.guardianEmail;
       delete base.extraContacts;
@@ -1414,6 +1417,10 @@
           }))
         : [];
       return base;
+    }
+
+    function sanitizePublicCardForDisplay(obj = {}) {
+      return buildPublicCardPayload(obj);
     }
 
     async function safeDeleteDoc(collectionName, docId) {
@@ -1686,7 +1693,7 @@
         months += 12;
       }
       if (years < 0) return "—";
-      return `${years}س ${months}ش ${days}ي`;
+      return `${years} سنة، ${months} شهر، ${days} يوم`;
     }
 
     function syncAgeBadges() {
@@ -1823,7 +1830,7 @@
           showToast("البطاقة غير موجودة");
           return true;
         }
-        const data = snap.data() || {};
+        const data = sanitizePublicCardForDisplay(snap.data() || {});
         if (isAccountSuspendedDoc(data)) {
           showAnnualSuspensionScreen("public");
           return true;
