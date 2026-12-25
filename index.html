@@ -56,30 +56,30 @@
     .auth-gate-brand strong { font-size: 18px; color: var(--navy); display: block; }
 
     .signup-help-banner {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      display: flex; flex-direction: column; gap: 8px;
       padding: 11px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
       background: #fdf2f8; border: 1px solid #fbcfe8;
     }
-    .signup-help-copy { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+    .signup-help-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .signup-help-title { font-size: 12.5px; font-weight: 800; color: #9d174d; }
-    .signup-help-desc { font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.6; }
-    .signup-help-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+    .signup-help-desc { font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.5; }
+    .signup-help-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
     .signup-insta-btn {
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 8px 12px; border-radius: 10px;
       background: #e1306c; color: #ffffff; text-decoration: none;
-      font-size: 12px; font-weight: 800; flex-shrink: 0;
+      font-size: 12px; font-weight: 800;
       box-shadow: 0 4px 10px rgba(225, 48, 108, 0.22);
     }
-    .signup-insta-btn svg { width: 16px; height: 16px; fill: currentColor; }
+    .signup-insta-btn svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
     .signup-wa-btn {
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 8px 12px; border-radius: 10px;
       background: #16a34a; color: #ffffff; text-decoration: none;
-      font-size: 12px; font-weight: 800; flex-shrink: 0;
+      font-size: 12px; font-weight: 800;
       box-shadow: 0 4px 10px rgba(22, 163, 74, 0.24);
     }
-    .signup-wa-btn svg { width: 16px; height: 16px; fill: currentColor; }
+    .signup-wa-btn svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
 
     .toast {
       position: fixed; top: 18px; left: 50%;
@@ -381,7 +381,7 @@
     }
 
     @media (max-width: 600px) {
-      .school-pin-strip, .identity-strip, .parents-strip, .medical-strip, .profile-grid, .four-contacts-grid, .settings-row-inline {
+      .school-pin-strip, .identity-strip, .parents-strip, .medical-strip, .profile-grid, .four-contacts-grid, .settings-row-inline, .signup-help-actions {
         grid-template-columns: 1fr !important;
       }
       .social-icons-grid { grid-template-columns: repeat(2, 1fr) !important; }
@@ -834,16 +834,16 @@
           <div class="signup-help-banner">
             <div class="signup-help-copy">
               <span class="signup-help-title">لا تعرف كيف تسجل؟</span>
-              <span class="signup-help-desc">أدخل رقم المدرسة ورمز المعلم (PIN)، اختر المستوى الدراسي، ثم سجل بالبريد الإلكتروني وكلمة المرور. بعدها افتح بريدك الإلكتروني واضغط على رابط التفعيل لتنشيط حسابك. وإذا لم تجد رسالة التفعيل، تفقد مجلد <strong>Spam</strong>.</span>
+              <span class="signup-help-desc">أدخل رقم المدرسة ورمز PIN والمستوى، ثم سجل بالبريد وكلمة المرور وفعّل الرابط (تفقد Spam).</span>
             </div>
             <div class="signup-help-actions">
-              <a class="signup-insta-btn" href="https://www.instagram.com/wadiaawadiaa930?knvt=MWNmdWFwa2puNjd2eg==" target="_blank" rel="noopener noreferrer">
-                <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
-                <span>صفحة التواصل</span>
-              </a>
               <a class="signup-wa-btn" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer" title="WhatsApp: 0564566015">
                 <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>
-                <span>WhatsApp</span>
+                <span>صفحة التواصل</span>
+              </a>
+              <a class="signup-insta-btn" href="https://www.instagram.com/wadiaawadiaa930?knvt=MWNmdWFwa2puNjd2eg==" target="_blank" rel="noopener noreferrer" title="Instagram">
+                <svg viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+                <span>صفحة التواصل</span>
               </a>
             </div>
           </div>
@@ -1090,6 +1090,7 @@
     };
 
     const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
+    const SUSPENSION_REASON = "هذا الحساب متوقف بسبب الاشتراك السنوي";
     const WADIAA_SECRET = "wadiaa-qr-secret-2026";
     const STUDY_LEVELS = [
       "تحضيري",
@@ -1117,6 +1118,38 @@
     let isPublicCardMode = false;
     let verifyPollTimer = null;
     let lastDayKey = "";
+
+    function isAccountSuspendedDoc(d) {
+      if (!d) return false;
+      return (
+        d.subscriptionSuspended === true ||
+        d.accountStatus === "suspended_annual_subscription" ||
+        d.emailActivationLocked === true
+      );
+    }
+
+    function showAnnualSuspensionScreen(target = "gate") {
+      setLedState("unverified");
+      if (target === "public") {
+        el("auth-gate-screen").classList.add("hidden-view");
+        el("app-main-screen").classList.remove("hidden-view");
+        const card = document.querySelector("#app-main-screen .app-card");
+        if (card) {
+          card.innerHTML = `
+            <div style="padding:24px;text-align:center;border:1px solid #fecaca;background:#fef2f2;border-radius:16px;">
+              <h2 style="margin:0 0 8px;color:#991b1b;font-size:18px;">${SUSPENSION_REASON}</h2>
+              <p style="margin:0;color:#7f1d1d;font-size:13px;font-weight:700;">تم إيقاف الحساب والواجهة حتى تجديد الاشتراك السنوي.</p>
+            </div>
+          `;
+        }
+        return;
+      }
+      el("auth-gate-screen").classList.remove("hidden-view");
+      el("app-main-screen").classList.add("hidden-view");
+      el("gate-verify-box").classList.add("hidden-view");
+      authFormsWrapper.classList.add("hidden-view");
+      setMsg(SUSPENSION_REASON, true);
+    }
 
     const mainCard = document.querySelector("#app-main-screen .app-card");
     if (mainCard) {
@@ -1592,8 +1625,26 @@
       }
 
       if (!cardData) {
+        if (params.school && params.pin && params.student) {
+          const parentSnap = await getDocs(query(
+            collection(db, "parent_cards"),
+            where("schoolNum", "==", params.school),
+            where("teacherPin", "==", params.pin),
+            where("studentNum", "==", params.student)
+          )).catch(() => null);
+          const suspendedMatch = parentSnap?.docs.some((d) => isAccountSuspendedDoc(d.data() || {}));
+          if (suspendedMatch) {
+            showAnnualSuspensionScreen("public");
+            return true;
+          }
+        }
         setMsg("لم يتم العثور على بيانات البطاقة العامة.", true);
         return false;
+      }
+
+      if (isAccountSuspendedDoc(cardData)) {
+        showAnnualSuspensionScreen("public");
+        return true;
       }
 
       isPublicCardMode = true;
@@ -1956,6 +2007,8 @@
           studentNum: "",
           studentNumber: 0,
           emailVerified: false,
+          subscriptionSuspended: false,
+          accountStatus: "active",
           securityQuestion: secQuestion,
           securityAnswerHash,
           student: {
@@ -1996,7 +2049,7 @@
         const cardDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(studyLevel)}_pending_${cred.user.uid}`;
         await setDoc(doc(db, "parent_users", cred.user.uid), {
           uid: cred.user.uid, email, parentEmail: email, appRole: "parent", schoolNum, teacherPin, studyLevel, classNum: studyLevel, studentNum: "", studentNumber: 0,
-          emailVerified: false, cardDocId, updatedAt: serverTimestamp()
+          emailVerified: false, subscriptionSuspended: false, accountStatus: "active", cardDocId, updatedAt: serverTimestamp()
         }, { merge: true });
         await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
 
@@ -2070,6 +2123,11 @@
         const cardsSnap = await getDocs(query(collection(db, "parent_cards"), where("parentUid", "==", user.uid))).catch(() => null);
         const existingCard = cardsSnap && !cardsSnap.empty ? (cardsSnap.docs[0].data() || {}) : {};
 
+        if (isAccountSuspendedDoc(prevUserData) || isAccountSuspendedDoc(existingCard)) {
+          showAnnualSuspensionScreen("gate");
+          return;
+        }
+
         if (studentNum && (prevSchool !== schoolNum || prevPin !== teacherPin || prevLevel !== studyLevel)) {
           await reserveStudentNumberOnForgotDelete({
             uid: user.uid,
@@ -2102,6 +2160,8 @@
           studentNum,
           studentNumber: studentNumberInt,
           emailVerified: true,
+          subscriptionSuspended: false,
+          accountStatus: "active",
           securityQuestion: existingCard.securityQuestion || "",
           securityAnswerHash: existingCard.securityAnswerHash || "",
           student: {
@@ -2144,7 +2204,7 @@
 
         await setDoc(doc(db, "parent_users", user.uid), {
           uid: user.uid, email, parentEmail: email, appRole: "parent", schoolNum, teacherPin, studyLevel, classNum: studyLevel, studentNum, studentNumber: studentNumberInt,
-          emailVerified: true, cardDocId, updatedAt: serverTimestamp()
+          emailVerified: true, subscriptionSuspended: false, accountStatus: "active", cardDocId, updatedAt: serverTimestamp()
         }, { merge: true });
         await setDoc(doc(db, "parent_cards", cardDocId), { ...cardPayload, updatedAt: serverTimestamp() }, { merge: true });
         await syncPublicCardDoc(publicDocId, cardPayload);
@@ -2248,16 +2308,24 @@
       clearInterval(verifyPollTimer);
       isPublicCardMode = false;
       restoreAuthFormsToModal();
-      setLedState("verified");
-      el("auth-gate-screen").classList.add("hidden-view");
-      el("app-main-screen").classList.remove("hidden-view");
-      el("gate-verify-box").classList.add("hidden-view");
 
       const userSnap = await getDoc(doc(db, "parent_users", user.uid)).catch(() => null);
       const pd = userSnap?.exists() ? (userSnap.data() || {}) : {};
       const cardsSnap = await getDocs(query(collection(db, "parent_cards"), where("parentUid", "==", user.uid))).catch(() => null);
       const cardDoc = cardsSnap && !cardsSnap.empty ? cardsSnap.docs[0] : null;
       const card = cardDoc ? (cardDoc.data() || {}) : {};
+
+      if (isAccountSuspendedDoc(pd) || isAccountSuspendedDoc(card)) {
+        gearUnlockedForSession = false;
+        closeSettingsModal();
+        showAnnualSuspensionScreen("gate");
+        return;
+      }
+
+      setLedState("verified");
+      el("auth-gate-screen").classList.add("hidden-view");
+      el("app-main-screen").classList.remove("hidden-view");
+      el("gate-verify-box").classList.add("hidden-view");
 
       const schoolNum = cleanExactCode(pd.schoolNum || card.schoolNum || "0") || "0";
       const teacherPin = normalizePinNumber(pd.teacherPin || card.teacherPin) || "1";
@@ -2290,6 +2358,8 @@
         studentNum,
         studentNumber: studentNumberInt,
         emailVerified: true,
+        subscriptionSuspended: false,
+        accountStatus: "active",
         student: { ...(card.student || {}), gender, studyLevel, classNum: studyLevel },
         parents: card.parents || {},
         medical: card.medical || { allergy: DEFAULT_MEDICAL_TEXT, diseases: DEFAULT_MEDICAL_TEXT },
@@ -2308,7 +2378,7 @@
         try {
           await setDoc(doc(db, "parent_users", user.uid), {
             uid: user.uid, email: parentEmail, parentEmail, appRole: "parent", schoolNum, teacherPin, studyLevel, classNum: studyLevel, studentNum, studentNumber: studentNumberInt,
-            emailVerified: true, cardDocId, updatedAt: serverTimestamp()
+            emailVerified: true, subscriptionSuspended: false, accountStatus: "active", cardDocId, updatedAt: serverTimestamp()
           }, { merge: true });
           await setDoc(doc(db, "parent_cards", cardDocId), { ...mergedCard, updatedAt: serverTimestamp() }, { merge: true });
         } catch (err) {
