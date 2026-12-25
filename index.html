@@ -842,7 +842,7 @@
             </div>
 
             <div class="settings-repo-group danger" style="margin-top:10px; margin-bottom:0;">
-              <div class="settings-repo-head">حذف الحساب نهائياً ومسح كل معلوماته (بدون حجز رقم التلميذ)</div>
+              <div class="settings-repo-head">حذف الحساب نهائياً ومسح كل معلوماته وملفاته</div>
               <div class="auth-field" style="margin-bottom:8px;">
                 <label for="delete-account-password">أدخل كلمة سر الحساب لتأكيد الحذف</label>
                 <div class="password-input-wrap">
@@ -1281,6 +1281,7 @@
     let isPublicCardMode = false;
     let lastDayKey = "";
     let unsubscribeUserDoc = null;
+    let isDeletingAccount = false;
 
     function slugPart(val = "", fallback = "student") {
       const cleaned = String(val || "")
@@ -1342,6 +1343,17 @@
         });
       } catch {
         wrap.innerHTML = "";
+      }
+    }
+
+    async function deleteStorageFolderRecursively(folderPath) {
+      if (!folderPath) return;
+      try {
+        const res = await listAll(storageRef(storage, folderPath));
+        await Promise.all(res.items.map((item) => deleteObject(item).catch(() => {})));
+        await Promise.all(res.prefixes.map((prefix) => deleteStorageFolderRecursively(prefix.fullPath)));
+      } catch {
+        // تجاهل إذا لم يكن المجلد موجوداً
       }
     }
 
@@ -2111,13 +2123,9 @@
         createdUser = cred.user;
         const uid = createdUser.uid;
         const cardId = buildCardId(schoolNum, teacherPin, uid);
-        stepName = "student_counters";
-        const studentNumber = await allocateUniqueStudentNumber(schoolNum, teacherPin, classNum, uid);
-        el("parent-signup-student").value = String(studentNumber);
 
         const firstName = el("signup-first-name").value.trim();
         const lastName = el("signup-last-name").value.trim();
-        const storageFolder = buildStudentStorageFolder(firstName, lastName, studentNumber);
         const securityQuestion = (el("signup-security-question")?.value || "").trim();
         const securityAnswerHash = await hashSecurityAnswer(el("signup-security-answer")?.value || "");
         const authorizedPersons = collectAuthorizedPersons("signup");
@@ -2126,16 +2134,18 @@
           "signup-whatsapp-extras",
           "signup-email-extras"
         ]);
-        const cardData = {
+
+        stepName = "parent_users";
+        const baseCardData = {
           uid,
           parentUid: uid,
           role: "parent",
           schoolNum,
           teacherPin,
           cardId,
-          studentNumber,
+          studentNumber: null,
           classNum,
-          storageFolder,
+          storageFolder: "",
           email,
           guardianEmail: el("signup-email-input").value.trim() || email,
           firstName,
@@ -2163,13 +2173,23 @@
           accountStatus: "active",
           createdAt: serverTimestamp()
         };
+        await setDoc(doc(db, "parent_users", uid), baseCardData);
 
-        stepName = "parent_users";
-        await setDoc(doc(db, "parent_users", uid), cardData);
+        stepName = "student_counters";
+        const studentNumber = await allocateUniqueStudentNumber(schoolNum, teacherPin, classNum, uid);
+        const storageFolder = buildStudentStorageFolder(firstName, lastName, studentNumber);
+        el("parent-signup-student").value = String(studentNumber);
+
+        await setDoc(doc(db, "parent_users", uid), { studentNumber, storageFolder }, { merge: true });
         if (cardId) {
           stepName = "parent_cards";
-          await setDoc(doc(db, "parent_cards", cardId), stripSecurityFields(cardData), { merge: true });
+          await setDoc(
+            doc(db, "parent_cards", cardId),
+            stripSecurityFields({ ...baseCardData, studentNumber, storageFolder }),
+            { merge: true }
+          );
         }
+
         await sendEmailVerification(createdUser);
         setMsg(`${SAVE_SUCCESS_MESSAGE} وتم إرسال رابط التفعيل إلى بريدك (تفقد Spam).`, false);
         showToast(SAVE_SUCCESS_MESSAGE);
@@ -2359,9 +2379,15 @@
       }
 
       btn.disabled = true;
+      isDeletingAccount = true;
       try {
         const cred = EmailAuthProvider.credential(user.email, pass);
         await reauthenticateWithCredential(user, cred);
+
+        if (unsubscribeUserDoc) {
+          unsubscribeUserDoc();
+          unsubscribeUserDoc = null;
+        }
 
         const uid = user.uid;
         const userSnap = await getDoc(doc(db, "parent_users", uid)).catch(() => null);
@@ -2374,6 +2400,15 @@
             uid
           );
 
+        const folderPath =
+          userData.storageFolder ||
+          buildStudentStorageFolder(
+            userData.firstName || el("gear-first-name").value,
+            userData.lastName || el("gear-last-name").value,
+            userData.studentNumber || el("gear-student-num").value
+          );
+        await deleteStorageFolderRecursively(folderPath);
+
         if (cardId) {
           await safeDeleteDoc("parent_cards", cardId);
           await safeDeleteDoc("public_cards", cardId);
@@ -2384,7 +2419,7 @@
         el("delete-account-password").value = "";
         gearUnlockedForSession = false;
         modal.classList.remove("open");
-        showToast("تم حذف الحساب");
+        showToast("تم حذف الحساب والملكية");
       } catch (err) {
         if (err?.code === "auth/wrong-password" || err?.code === "auth/invalid-credential") {
           setMsg("كلمة سر الحساب غير صحيحة.", true);
@@ -2394,6 +2429,7 @@
           setMsg(formatSaveError(err, "تعذر حذف الحساب"), true);
         }
       } finally {
+        isDeletingAccount = false;
         btn.disabled = false;
       }
     });
@@ -2418,6 +2454,8 @@
         mountAuthFormsInGate();
         return;
       }
+
+      if (isDeletingAccount) return;
 
       unsubscribeUserDoc = onSnapshot(
         doc(db, "parent_users", user.uid),
