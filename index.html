@@ -317,6 +317,7 @@
     .auth-field input, .auth-field select, .auth-field textarea {
       width: 100%; min-width: 0; padding: 9px 11px; border-radius: 10px;
       border: 1px solid var(--border); font-family: inherit; font-size: 13px; outline: none; background: #fff;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .password-input-wrap { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; }
     .password-input-wrap input { width: 100%; min-width: 0; padding-left: 68px; }
@@ -346,16 +347,38 @@
 
     .settings-repo-group {
       background: #f8fbfe; border: 1px solid var(--border); border-radius: var(--radius-md);
-      padding: 10px 12px; margin-bottom: 10px; min-width: 0; max-width: 100%;
+      padding: 12px 13px; margin-bottom: 11px; min-width: 0; max-width: 100%;
+      box-shadow: 0 2px 8px rgba(11, 45, 77, 0.04);
     }
     .settings-repo-head {
-      font-size: 12px; font-weight: 800; color: var(--navy);
-      padding-bottom: 6px; margin-bottom: 8px; border-bottom: 1px dashed var(--border);
+      font-size: 12.5px; font-weight: 800; color: var(--navy);
+      padding-bottom: 7px; margin-bottom: 9px; border-bottom: 1px solid #dce6f0;
+    }
+    .settings-repo-group input,
+    .settings-repo-group select,
+    .settings-repo-group textarea {
+      width: 100%; min-width: 0; padding: 8.5px 10px; border-radius: 9px;
+      border: 1px solid #cbd8e6; background: #ffffff; color: var(--text);
+      font-family: 'Tajawal', 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .settings-repo-group input:focus,
+    .settings-repo-group select:focus,
+    .settings-repo-group textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(11, 138, 116, 0.12);
+    }
+    .settings-repo-group input[readonly] {
+      background: #f1f5f9; color: #334155;
     }
     .settings-repo-group.medical { background: #fff8f8; border-color: #fecaca; }
     .settings-repo-group.medical .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
+    .settings-repo-group.medical input,
+    .settings-repo-group.medical select,
+    .settings-repo-group.medical textarea { border-color: #fca5a5; }
     .settings-repo-group.danger { background: #fef2f2; border-color: #fca5a5; }
     .settings-repo-group.danger .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
+    .settings-repo-group.danger input { border-color: #fca5a5; }
     .settings-row-inline { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start; min-width: 0; }
     .settings-row-inline > div, .settings-row-inline > select, .settings-row-inline > textarea { min-width: 0; }
 
@@ -755,6 +778,13 @@
 
             <div class="settings-repo-group danger" style="margin-top:10px; margin-bottom:0;">
               <div class="settings-repo-head">حذف الحساب نهائياً ومسح كل معلوماته (بدون حجز رقم التلميذ)</div>
+              <div class="auth-field" style="margin-bottom:8px;">
+                <label for="delete-account-password">أدخل كلمة سر الحساب لتأكيد الحذف</label>
+                <div class="password-input-wrap">
+                  <input id="delete-account-password" type="password" autocomplete="current-password" placeholder="كلمة سر الحساب" />
+                  <button type="button" class="toggle-pass-btn" data-target="delete-account-password">إظهار</button>
+                </div>
+              </div>
               <button id="parent-delete-account-btn" type="button" class="auth-delete-btn">
                 حذف الحساب نهائياً ومسح كل معلوماته
               </button>
@@ -847,14 +877,14 @@
         <form id="parent-signup-form" class="hidden-view">
           <div class="signup-help-banner">
             <div class="signup-help-copy">
-              <span class="signup-help-title">كيف لا تعرف كيف تسجل؟</span>
+              <span class="signup-help-title">طريقة التسجيل</span>
               <ol class="signup-help-steps">
                 <li>أدخل رقم المدرسة.</li>
                 <li>أدخل رقم PIN الخاص بالمعلم.</li>
                 <li>أدخل المعلومات (الاسم، اللقب، المستوى، كلمة المرور...).</li>
                 <li>سجل بريدك الإلكتروني واضغط على زر التسجيل.</li>
                 <li>فعّل حسابك عبر الجيمايل.</li>
-                <li>إذا لم تأتك رسالة جيمايل، تفقد صندوق Spam.</li>
+                <li>إذا لم تأتك رسالة Gmail، تفقد صندوق Spam.</li>
               </ol>
             </div>
             <div class="signup-help-actions">
@@ -1093,6 +1123,7 @@
       setDoc,
       deleteDoc,
       onSnapshot,
+      runTransaction,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
@@ -1140,6 +1171,58 @@
       const s = String(schoolNum || "").trim();
       const p = String(teacherPin || "").trim();
       return s && p && uid ? `${s}_${p}_${uid}` : "";
+    }
+
+    function normalizeLevelKey(classNum = "") {
+      const idx = STUDY_LEVELS.indexOf(String(classNum || "").trim());
+      return idx >= 0 ? `L${idx + 1}` : encodeURIComponent(String(classNum || "L0").trim());
+    }
+
+    function buildStudentCounterId(schoolNum, teacherPin, classNum) {
+      const s = String(schoolNum || "").trim();
+      const p = String(teacherPin || "").trim();
+      const l = normalizeLevelKey(classNum);
+      return `${s}_${p}_${l}`;
+    }
+
+    async function allocateUniqueStudentNumber(schoolNum, teacherPin, classNum, uid) {
+      const counterId = buildStudentCounterId(schoolNum, teacherPin, classNum);
+      const counterRef = doc(db, "student_counters", counterId);
+      const assigned = await runTransaction(db, async (tx) => {
+        const snap = await tx.get(counterRef);
+        const data = snap.exists() ? snap.data() : {};
+        const assignments = { ...(data.assignments || {}) };
+
+        if (assignments[uid] && Number(assignments[uid]) > 0) {
+          return Number(assignments[uid]);
+        }
+
+        const used = new Set(
+          Object.values(assignments)
+            .map((v) => Number(v) || 0)
+            .filter((v) => v > 0)
+        );
+        let nextNum = Math.max(1, (Number(data.lastNumber) || 0) + 1);
+        while (used.has(nextNum)) {
+          nextNum += 1;
+        }
+
+        assignments[uid] = nextNum;
+        tx.set(
+          counterRef,
+          {
+            schoolNum: String(schoolNum || "").trim(),
+            teacherPin: String(teacherPin || "").trim(),
+            classNum: String(classNum || "").trim(),
+            lastNumber: nextNum,
+            assignments,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+        return nextNum;
+      });
+      return assigned;
     }
 
     function stripSecurityFields(obj = {}) {
@@ -1697,6 +1780,9 @@
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
         const uid = cred.user.uid;
         const cardId = buildCardId(schoolNum, teacherPin, uid);
+        const studentNumber = await allocateUniqueStudentNumber(schoolNum, teacherPin, classNum, uid);
+        el("parent-signup-student").value = String(studentNumber);
+
         const securityQuestion = (el("signup-security-question")?.value || "").trim();
         const securityAnswerHash = await hashSecurityAnswer(el("signup-security-answer")?.value || "");
         const extraContacts = collectExtraContacts([
@@ -1710,7 +1796,7 @@
           schoolNum,
           teacherPin,
           cardId,
-          studentNumber: 0,
+          studentNumber,
           classNum,
           email,
           guardianEmail: el("signup-email-input").value.trim() || email,
@@ -1759,6 +1845,7 @@
 
       const schoolNum = el("parent-school-num").value.trim();
       const teacherPin = el("parent-teacher-pin").value.trim();
+      const classNum = el("gear-class-num").value;
       if (!schoolNum || !teacherPin) {
         setMsg("يرجى إدخال رقم المدرسة ورقم PIN.", true);
         return;
@@ -1766,50 +1853,60 @@
 
       const uid = user.uid;
       const newCardId = buildCardId(schoolNum, teacherPin, uid);
-      const studentNumber = Math.max(0, parseInt(el("gear-student-num").value || "0", 10) || 0);
-      const extraContacts = collectExtraContacts([
-        "gear-phone-extras",
-        "gear-whatsapp-extras",
-        "gear-email-extras"
-      ]);
-      const payload = {
-        uid,
-        parentUid: uid,
-        schoolNum,
-        teacherPin,
-        cardId: newCardId,
-        studentNumber,
-        classNum: el("gear-class-num").value,
-        email: user.email || "",
-        guardianEmail: el("gear-guardian-email").value.trim(),
-        firstName: el("gear-first-name").value.trim(),
-        lastName: el("gear-last-name").value.trim(),
-        gender: el("gear-gender").value,
-        dob: el("gear-dob").value,
-        birthPlace: el("gear-birth-place").value.trim(),
-        fatherName: el("gear-father-name").value.trim(),
-        motherFirstName: el("gear-mother-first").value.trim(),
-        motherLastName: el("gear-mother-last").value.trim(),
-        bloodType: el("gear-blood-type").value,
-        allergy: el("gear-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
-        diseases: el("gear-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
-        phoneOwner: el("gear-phone-owner").value,
-        phone: el("gear-phone-input").value.trim(),
-        whatsappOwner: el("gear-whatsapp-owner").value,
-        whatsapp: el("gear-whatsapp-input").value.trim(),
-        emailOwner: el("gear-email-owner").value,
-        homeMaps: el("gear-home-maps").value.trim(),
-        extraContacts,
-        subscriptionSuspended: false,
-        accountStatus: "active",
-        updatedAt: serverTimestamp()
-      };
-
       btn.disabled = true;
       try {
         const prevSnap = await getDoc(doc(db, "parent_users", uid));
         const prevData = prevSnap.exists() ? prevSnap.data() : {};
         const prevCardId = prevData.cardId || buildCardId(prevData.schoolNum, prevData.teacherPin, uid);
+        const scopeChanged =
+          String(prevData.schoolNum || "").trim() !== schoolNum ||
+          String(prevData.teacherPin || "").trim() !== teacherPin ||
+          String(prevData.classNum || "").trim() !== classNum ||
+          !(Number(prevData.studentNumber) > 0);
+
+        const studentNumber = scopeChanged
+          ? await allocateUniqueStudentNumber(schoolNum, teacherPin, classNum, uid)
+          : Number(prevData.studentNumber);
+        el("gear-student-num").value = String(studentNumber);
+
+        const extraContacts = collectExtraContacts([
+          "gear-phone-extras",
+          "gear-whatsapp-extras",
+          "gear-email-extras"
+        ]);
+        const payload = {
+          uid,
+          parentUid: uid,
+          schoolNum,
+          teacherPin,
+          cardId: newCardId,
+          studentNumber,
+          classNum,
+          email: user.email || "",
+          guardianEmail: el("gear-guardian-email").value.trim(),
+          firstName: el("gear-first-name").value.trim(),
+          lastName: el("gear-last-name").value.trim(),
+          gender: el("gear-gender").value,
+          dob: el("gear-dob").value,
+          birthPlace: el("gear-birth-place").value.trim(),
+          fatherName: el("gear-father-name").value.trim(),
+          motherFirstName: el("gear-mother-first").value.trim(),
+          motherLastName: el("gear-mother-last").value.trim(),
+          bloodType: el("gear-blood-type").value,
+          allergy: el("gear-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
+          diseases: el("gear-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
+          phoneOwner: el("gear-phone-owner").value,
+          phone: el("gear-phone-input").value.trim(),
+          whatsappOwner: el("gear-whatsapp-owner").value,
+          whatsapp: el("gear-whatsapp-input").value.trim(),
+          emailOwner: el("gear-email-owner").value,
+          homeMaps: el("gear-home-maps").value.trim(),
+          extraContacts,
+          subscriptionSuspended: false,
+          accountStatus: "active",
+          updatedAt: serverTimestamp()
+        };
+
         const cleanCardPayload = stripSecurityFields(payload);
         const publicCardPayload = buildPublicCardPayload(payload);
 
@@ -1887,11 +1984,17 @@
     el("parent-delete-account-btn")?.addEventListener("click", async () => {
       const user = auth.currentUser;
       const btn = el("parent-delete-account-btn");
-      if (!user || !btn) return;
+      const pass = el("delete-account-password")?.value || "";
+      if (!user || !user.email || !btn) return;
+      if (!pass) {
+        setMsg("أدخل كلمة سر الحساب أولاً لتأكيد الحذف.", true);
+        return;
+      }
 
       btn.disabled = true;
       try {
-        await deleteUser(user);
+        const cred = EmailAuthProvider.credential(user.email, pass);
+        await reauthenticateWithCredential(user, cred);
 
         const uid = user.uid;
         const userSnap = await getDoc(doc(db, "parent_users", uid)).catch(() => null);
@@ -1909,12 +2012,16 @@
           await safeDeleteDoc("public_cards", cardId);
         }
         await safeDeleteDoc("parent_users", uid);
+        await deleteUser(user);
 
+        el("delete-account-password").value = "";
         gearUnlockedForSession = false;
         modal.classList.remove("open");
         showToast("تم حذف الحساب");
       } catch (err) {
-        if (err?.code === "auth/requires-recent-login") {
+        if (err?.code === "auth/wrong-password" || err?.code === "auth/invalid-credential") {
+          setMsg("كلمة سر الحساب غير صحيحة.", true);
+        } else if (err?.code === "auth/requires-recent-login") {
           setMsg("أعد تسجيل الدخول ثم حاول حذف الحساب.", true);
         } else {
           setMsg("تعذر حذف الحساب: " + (err?.code || err?.message || ""), true);
