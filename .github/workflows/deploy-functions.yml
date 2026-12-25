@@ -1,53 +1,67 @@
-name: Deploy Firebase Functions
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { initializeApp } = require("firebase-admin/app");
+const { getAuth } = require("firebase-admin/auth");
+const { getFirestore } = require("firebase-admin/firestore");
 
-on:
-  push:
-    branches:
-      - main
+initializeApp();
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Repo
-        uses: actions/checkout@v4
+exports.purgeParentAccountOnForgotEmail = onCall(
+  { region: "us-central1" },
+  async (request) => {
+    const email = (request.data?.email || "").trim().toLowerCase();
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
+    if (!email || !email.includes("@")) {
+      throw new HttpsError("invalid-argument", "يرجى إدخال بريد إلكتروني صحيح.");
+    }
 
-      - name: Prepare Functions Directory
-        run: |
-          mkdir -p functions
-          if [ -f package.json ] && [ ! -f functions/package.json ]; then
-            cp package.json functions/package.json
-          fi
-          if [ -f index.js ] && [ ! -f functions/index.js ]; then
-            cp index.js functions/index.js
-          fi
-          if [ ! -f functions/package.json ]; then
-            cat <<'EOF' > functions/package.json
-          {
-            "name": "functions",
-            "engines": { "node": "20" },
-            "dependencies": {
-              "firebase-admin": "^12.0.0",
-              "firebase-functions": "^5.0.0"
-            }
-          }
-          EOF
-          fi
+    const auth = getAuth();
+    const db = getFirestore();
 
-      - name: Install Dependencies
-        working-directory: functions
-        run: npm install --no-audit --no-fund
+    try {
+      const userRecord = await auth.getUserByEmail(email);
+      const uid = userRecord.uid;
 
-      - name: Deploy purgeParentAccountOnForgotEmail
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-        run: |
-          echo "$FIREBASE_SERVICE_ACCOUNT" > service-account.json
-          export GOOGLE_APPLICATION_CREDENTIALS="$PWD/service-account.json"
-          npx firebase-tools deploy --only functions:purgeParentAccountOnForgotEmail --project wadiaa-cloud --non-interactive
-          rm -f service-account.json
+      // حذف بيانات الحساب المرتبطة بولي الأمر إن وجدت
+      const collectionsToClean = ["parents", "users"];
+      for (const col of collectionsToClean) {
+        const docRef = db.collection(col).doc(uid);
+        const snap = await docRef.get();
+        if (snap.exists) {
+          await docRef.delete();
+        }
+      }
+
+      // حذف مستندات إضافية مرتبطة بالبريد الإلكتروني إن وجدت
+      const pendingSnap = await db
+        .collection("pending_parent_accounts")
+        .where("email", "==", email)
+        .get();
+
+      const batch = db.batch();
+      pendingSnap.forEach((doc) => batch.delete(doc.ref));
+      await batch.commit();
+
+      // حذف حساب المصادقة ليتمكن المستخدم من إعادة التسجيل بالبريد نفسه
+      await auth.deleteUser(uid);
+
+      return {
+        ok: true,
+        deletedUid: uid,
+        message: "تم حذف الحساب بنجاح.",
+      };
+    } catch (error) {
+      if (error.code === "auth/user-not-found") {
+        return {
+          ok: true,
+          alreadyDeleted: true,
+          message: "لا يوجد حساب مسجل بهذا البريد.",
+        };
+      }
+
+      throw new HttpsError(
+        "internal",
+        error?.message || "تعذر حذف الحساب أثناء المعالجة."
+      );
+    }
+  }
+);
