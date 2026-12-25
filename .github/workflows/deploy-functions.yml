@@ -17,9 +17,17 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Prepare Functions Directory
+        run: |
+          if [ ! -f functions/package.json ]; then
+            mkdir -p functions
+            [ -f package.json ] && cp package.json functions/package.json
+            [ -f index.js ] && cp index.js functions/index.js
+          fi
+
       - name: Install Dependencies
         working-directory: functions
-        run: npm ci --no-audit --no-fund || npm install
+        run: npm install --no-audit --no-fund
 
       - name: Deploy purgeParentAccountOnForgotEmail
         env:
