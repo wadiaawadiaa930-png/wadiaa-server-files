@@ -1092,6 +1092,7 @@
       getDoc,
       setDoc,
       deleteDoc,
+      onSnapshot,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
@@ -1133,6 +1134,7 @@
     let gearUnlockedForSession = false;
     let isPublicCardMode = false;
     let lastDayKey = "";
+    let unsubscribeUserDoc = null;
 
     function buildCardId(schoolNum, teacherPin, uid) {
       const s = String(schoolNum || "").trim();
@@ -1145,6 +1147,14 @@
       delete copy.securityQuestion;
       delete copy.securityAnswerHash;
       return copy;
+    }
+
+    function buildPublicCardPayload(obj = {}) {
+      const base = stripSecurityFields(obj);
+      delete base.email;
+      delete base.guardianEmail;
+      delete base.extraContacts;
+      return base;
     }
 
     async function safeDeleteDoc(collectionName, docId) {
@@ -1569,6 +1579,30 @@
       return true;
     }
 
+    function applyUserScreenState(user, data = {}) {
+      if (isAccountSuspendedDoc(data)) {
+        signOut(auth).catch(() => {});
+        showAnnualSuspensionScreen("gate");
+        return;
+      }
+
+      applyCardDataToUI(data);
+
+      if (!user.emailVerified) {
+        setLedState("pending");
+        el("auth-gate-screen").classList.remove("hidden-view");
+        el("app-main-screen").classList.add("hidden-view");
+        authFormsWrapper.classList.add("hidden-view");
+        el("gate-verify-box").classList.remove("hidden-view");
+        return;
+      }
+
+      setLedState("verified");
+      el("gate-verify-box").classList.add("hidden-view");
+      el("auth-gate-screen").classList.add("hidden-view");
+      el("app-main-screen").classList.remove("hidden-view");
+    }
+
     el("top-gear-settings-btn")?.addEventListener("click", () => {
       if (isPublicCardMode) return;
       restoreAuthFormsToModal();
@@ -1777,13 +1811,14 @@
         const prevData = prevSnap.exists() ? prevSnap.data() : {};
         const prevCardId = prevData.cardId || buildCardId(prevData.schoolNum, prevData.teacherPin, uid);
         const cleanCardPayload = stripSecurityFields(payload);
+        const publicCardPayload = buildPublicCardPayload(payload);
 
         await setDoc(doc(db, "parent_users", uid), payload, { merge: true });
         await setDoc(doc(db, "parent_cards", newCardId), cleanCardPayload, { merge: true });
 
         await user.reload();
         if (user.emailVerified) {
-          await setDoc(doc(db, "public_cards", newCardId), cleanCardPayload, { merge: true });
+          await setDoc(doc(db, "public_cards", newCardId), publicCardPayload, { merge: true });
         }
 
         if (prevCardId && prevCardId !== newCardId) {
@@ -1803,18 +1838,21 @@
 
     el("parent-logout-btn")?.addEventListener("click", async () => {
       gearUnlockedForSession = false;
+      if (unsubscribeUserDoc) {
+        unsubscribeUserDoc();
+        unsubscribeUserDoc = null;
+      }
       await signOut(auth);
       modal.classList.remove("open");
     });
 
     el("gate-check-now-btn")?.addEventListener("click", async () => {
-      if (!auth.currentUser) return;
-      await auth.currentUser.reload();
-      if (auth.currentUser.emailVerified) {
-        setLedState("verified");
-        el("gate-verify-box").classList.add("hidden-view");
-        el("auth-gate-screen").classList.add("hidden-view");
-        el("app-main-screen").classList.remove("hidden-view");
+      const user = auth.currentUser;
+      if (!user) return;
+      await user.reload();
+      if (user.emailVerified) {
+        const snap = await getDoc(doc(db, "parent_users", user.uid));
+        applyUserScreenState(user, snap.exists() ? snap.data() : {});
       } else {
         setMsg("لم يتم تفعيل البريد بعد. تفقد صندوق Spam.", true);
       }
@@ -1853,9 +1891,11 @@
 
       btn.disabled = true;
       try {
+        await deleteUser(user);
+
         const uid = user.uid;
-        const userSnap = await getDoc(doc(db, "parent_users", uid));
-        const userData = userSnap.exists() ? userSnap.data() : {};
+        const userSnap = await getDoc(doc(db, "parent_users", uid)).catch(() => null);
+        const userData = userSnap?.exists() ? userSnap.data() : {};
         const cardId =
           userData.cardId ||
           buildCardId(
@@ -1868,9 +1908,7 @@
           await safeDeleteDoc("parent_cards", cardId);
           await safeDeleteDoc("public_cards", cardId);
         }
-
         await safeDeleteDoc("parent_users", uid);
-        await deleteUser(user);
 
         gearUnlockedForSession = false;
         modal.classList.remove("open");
@@ -1887,6 +1925,11 @@
     });
 
     onAuthStateChanged(auth, async (user) => {
+      if (unsubscribeUserDoc) {
+        unsubscribeUserDoc();
+        unsubscribeUserDoc = null;
+      }
+
       const isPublic = await loadPublicCardIfRequested();
       if (isPublic) return;
 
@@ -1902,29 +1945,16 @@
         return;
       }
 
-      const snap = await getDoc(doc(db, "parent_users", user.uid));
-      const data = snap.exists() ? snap.data() : {};
-      if (isAccountSuspendedDoc(data)) {
-        await signOut(auth);
-        showAnnualSuspensionScreen("gate");
-        return;
-      }
-
-      applyCardDataToUI(data);
-
-      if (!user.emailVerified) {
-        setLedState("pending");
-        el("auth-gate-screen").classList.remove("hidden-view");
-        el("app-main-screen").classList.add("hidden-view");
-        authFormsWrapper.classList.add("hidden-view");
-        el("gate-verify-box").classList.remove("hidden-view");
-        return;
-      }
-
-      setLedState("verified");
-      el("gate-verify-box").classList.add("hidden-view");
-      el("auth-gate-screen").classList.add("hidden-view");
-      el("app-main-screen").classList.remove("hidden-view");
+      unsubscribeUserDoc = onSnapshot(
+        doc(db, "parent_users", user.uid),
+        (snap) => {
+          const data = snap.exists() ? snap.data() : {};
+          applyUserScreenState(user, data);
+        },
+        () => {
+          setMsg("تعذر متابعة بيانات الحساب من Firestore.", true);
+        }
+      );
     });
 
     setInterval(() => {
