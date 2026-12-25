@@ -118,14 +118,6 @@
     }
     .gear-btn.active { background: var(--navy); color: #ffffff; }
 
-    .support-wa-pill {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 36px; height: 36px; padding: 0;
-      border-radius: 10px; background: #16a34a; color: #ffffff; text-decoration: none;
-      flex-shrink: 0; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.22);
-    }
-    .support-wa-pill svg { width: 19px; height: 19px; fill: currentColor; }
-
     .app-card input[readonly],
     .app-card textarea[readonly] {
       pointer-events: none;
@@ -210,7 +202,7 @@
       background: #f8fbfe; border: 1px solid var(--border);
     }
     .social-contact-title { font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 8px; display: block; }
-    .social-icons-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .social-icons-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .social-icon-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
       padding: 10px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border);
@@ -353,12 +345,9 @@
     .recovery-box {
       margin-top: 12px; padding: 10px 12px; border-radius: 12px;
       background: #f8fbfe; border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .recovery-toggle-btn {
-      width: 100%; background: transparent; border: none; color: var(--navy);
-      font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: right; padding: 0;
-    }
-    .recovery-fields { display: none; margin-top: 8px; }
+    .recovery-fields { display: none; margin-top: 4px; }
     .recovery-fields.open { display: block; }
 
     #parent-modal-msg, #gate-modal-msg {
@@ -415,9 +404,6 @@
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
           </button>
-          <a class="support-wa-pill" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer" title="واتساب الدعم" aria-label="واتساب الدعم">
-            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>
-          </a>
         </div>
       </header>
 
@@ -455,8 +441,8 @@
             <span id="auto-age-badge" class="age-pill" title="العمر بالسنوات والأشهر والأيام">—</span>
           </label>
           <input id="dob-input" type="date" dir="ltr" readonly tabindex="-1" />
-          <label for="birth-place-input" style="margin-top:6px;">مكان الازدياد</label>
-          <input id="birth-place-input" type="text" readonly tabindex="-1" placeholder="مكان الازدياد" />
+          <label for="birth-place-input" style="margin-top:6px;">مكان الولادة</label>
+          <input id="birth-place-input" type="text" readonly tabindex="-1" placeholder="مكان الولادة" />
         </div>
       </section>
 
@@ -501,7 +487,7 @@
         <div class="social-icons-grid">
           <a id="phone-tel-link" class="social-icon-btn disabled" href="tel:" rel="nofollow" tabindex="-1" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>
-            <span>الهاتف</span>
+            <span>تليفون</span>
             <span id="phone-owner-badge" class="owner-tag father">الأب</span>
           </a>
           <a id="social-wa-btn" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-disabled="true">
@@ -511,12 +497,12 @@
           </a>
           <a id="guardian-mail-link" class="social-icon-btn disabled" href="mailto:" rel="nofollow" tabindex="-1" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="#0f2235"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>
-            <span>الإيميل</span>
+            <span>جيميل</span>
             <span id="email-owner-badge" class="owner-tag father">الأب</span>
           </a>
           <a id="home-maps-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-            <span>خرائط جوجل</span>
+            <span>جوجل ماب</span>
             <span id="maps-owner-badge" class="owner-tag father">منزل</span>
           </a>
         </div>
@@ -575,7 +561,7 @@
                 </select>
               </div>
               <div>
-                <label for="gear-guardian-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الإيميل</label>
+                <label for="gear-guardian-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">جيميل</label>
                 <input id="gear-guardian-email" type="email" dir="ltr" />
               </div>
             </div>
@@ -607,7 +593,7 @@
                 <div id="gear-age-preview" class="age-pill" style="margin-top:5px;">—</div>
               </div>
               <div>
-                <label for="gear-birth-place" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">مكان الازدياد</label>
+                <label for="gear-birth-place" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">مكان الولادة</label>
                 <input id="gear-birth-place" type="text" />
               </div>
               <div>
@@ -657,7 +643,7 @@
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-label">رقم هاتف</span>
+                    <span class="contact-slot-label">تليفون</span>
                     <button type="button" class="add-contact-btn" data-add-contact="phone" data-target="gear-phone-extras" title="إضافة رقم هاتف">+</button>
                   </div>
                   <select id="gear-phone-owner" class="contact-slot-owner-sel">
@@ -685,7 +671,7 @@
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-label">إيميل</span>
+                    <span class="contact-slot-label">جيميل</span>
                     <button type="button" class="add-contact-btn" data-add-contact="email" data-target="gear-email-extras" title="إضافة إيميل">+</button>
                   </div>
                   <select id="gear-email-owner" class="contact-slot-owner-sel">
@@ -698,7 +684,7 @@
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">خرائط جوجل</span>
+                  <span class="contact-slot-label">جوجل ماب</span>
                   <span class="owner-tag father">منزل</span>
                 </div>
                 <input id="gear-home-maps" type="url" dir="ltr" placeholder="رابط أو إحداثيات المنزل" />
@@ -742,10 +728,9 @@
           <button id="parent-login-submit" class="auth-submit-btn" type="submit">دخول</button>
 
           <div class="recovery-box">
-            <button id="toggle-recovery-btn" class="recovery-toggle-btn" type="button">نسيت كلمة المرور؟ أو نسيان البريد وحذف/استبدال الحساب</button>
+            <button id="send-reset-btn" type="button" class="auth-submit-btn" style="padding:9px; font-size:12.5px;">نسيت كلمة المرور (إرسال رابط التعديل)</button>
+            <button id="toggle-recovery-btn" type="button" class="auth-close-btn" style="width:100%; padding:9px; font-size:12.5px;">نسيان البريد وحذف / استبدال الحساب</button>
             <div id="recovery-fields" class="recovery-fields">
-              <button id="send-reset-btn" type="button" class="auth-submit-btn" style="padding:9px; font-size:12.5px; margin-bottom:10px;">إرسال رابط تغيير كلمة المرور</button>
-
               <div class="settings-repo-group danger" style="margin-bottom:0;">
                 <div class="settings-repo-head">نسيان البريد: حذف الحساب القديم وحجز رقم التلميذ</div>
                 <div class="profile-grid">
@@ -903,8 +888,8 @@
                 <div id="signup-age-preview" class="age-pill" style="margin-top:5px;">—</div>
               </div>
               <div>
-                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">مكان الازدياد</label>
-                <input id="signup-birth-place" type="text" placeholder="مكان الازدياد" />
+                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">مكان الولادة</label>
+                <input id="signup-birth-place" type="text" placeholder="مكان الولادة" />
               </div>
               <div>
                 <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اسم الأب</label>
@@ -953,7 +938,7 @@
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-label">رقم هاتف</span>
+                    <span class="contact-slot-label">تليفون</span>
                     <button type="button" class="add-contact-btn" data-add-contact="phone" data-target="signup-phone-extras" title="إضافة رقم هاتف">+</button>
                   </div>
                   <select id="signup-phone-owner" class="contact-slot-owner-sel">
@@ -981,7 +966,7 @@
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
                   <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-label">إيميل</span>
+                    <span class="contact-slot-label">جيميل</span>
                     <button type="button" class="add-contact-btn" data-add-contact="email" data-target="signup-email-extras" title="إضافة إيميل">+</button>
                   </div>
                   <select id="signup-email-owner" class="contact-slot-owner-sel">
@@ -994,7 +979,7 @@
               </div>
               <div class="contact-slot-card">
                 <div class="contact-slot-head">
-                  <span class="contact-slot-label">خرائط جوجل</span>
+                  <span class="contact-slot-label">جوجل ماب</span>
                   <span class="owner-tag father">منزل</span>
                 </div>
                 <input id="signup-home-maps" type="url" dir="ltr" placeholder="رابط أو إحداثيات المنزل" />
@@ -1050,11 +1035,6 @@
       measurementId: "G-S61JVLKNH1"
     };
 
-    const GH_OWNER = "wadiaawadiaa930-png";
-    const GH_REPO = "wadiaa-server-files";
-    const GH_FOLDER_PATH = "pdfs";
-    const GH_SYNC_PROXY_URL = "";
-    const ACCOUNT_PURGE_ENDPOINT = "";
     const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
     const WADIAA_SECRET = "wadiaa-qr-secret-2026";
     const STUDY_LEVELS = [
@@ -1103,7 +1083,7 @@
       inp.type = type === "email" ? "email" : (type === "phone" ? "tel" : "text");
       inp.dir = "ltr";
       inp.value = value;
-      inp.placeholder = type === "email" ? "إيميل إضافي" : (type === "whatsapp" ? "واتساب إضافي" : "هاتف إضافي");
+      inp.placeholder = type === "email" ? "جيميل إضافي" : (type === "whatsapp" ? "واتساب إضافي" : "تليفون إضافي");
 
       const sel = document.createElement("select");
       sel.className = "contact-slot-owner-sel";
@@ -1762,62 +1742,6 @@
       syncReadonlyCardAndLinks(data);
     }
 
-    async function callGitHubSyncProxy(action, payload) {
-      if (!GH_SYNC_PROXY_URL) return false;
-      const user = auth.currentUser;
-      const idToken = user ? await user.getIdToken().catch(() => "") : "";
-      const school = cleanExactCode(payload.schoolNum || "0") || "0";
-      const pin = normalizePinNumber(payload.teacherPin) || "1";
-      const lvl = sanitizeCounterPart(normalizeStudyLevel(payload.studyLevel || payload.classNum || "تحضيري"));
-      const st = cleanExactCode(payload.studentNum || "");
-      const fileName = st
-        ? `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_${encodeURIComponent(lvl)}_${encodeURIComponent(st)}.json`
-        : `card_${encodeURIComponent(school)}_${encodeURIComponent(pin)}_${encodeURIComponent(lvl)}_pending_${payload.parentUid || ""}.json`;
-
-      const res = await fetch(GH_SYNC_PROXY_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(idToken ? { Authorization: `Bearer ${idToken}` } : {})
-        },
-        body: JSON.stringify({
-          action,
-          owner: GH_OWNER,
-          repo: GH_REPO,
-          path: `${GH_FOLDER_PATH}/${fileName}`,
-          fileName,
-          schoolNum: school,
-          teacherPin: pin,
-          studyLevel: payload.studyLevel || "",
-          studentNum: st,
-          parentUid: payload.parentUid || "",
-          payload
-        })
-      }).catch(() => null);
-
-      return Boolean(res && res.ok);
-    }
-
-    async function syncGitHubJson(payload) {
-      return callGitHubSyncProxy("save_parent_card", payload);
-    }
-
-    async function deleteGitHubJson(payload) {
-      return callGitHubSyncProxy("delete_parent_card", payload);
-    }
-
-    async function callAccountPurgeEndpoint(payload) {
-      if (!ACCOUNT_PURGE_ENDPOINT) return null;
-      const res = await fetch(ACCOUNT_PURGE_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      }).catch(() => null);
-      if (!res) return { ok: false, error: "network" };
-      const data = await res.json().catch(() => ({}));
-      return { ok: res.ok, ...data };
-    }
-
     function openSettingsModal() {
       if (isPublicCardMode && !auth.currentUser) {
         showToast("وضع القراءة العامة: سجّل دخول صاحب الحساب للتعديل");
@@ -1886,7 +1810,7 @@
       if (!mail) return setMsg("أدخل البريد الإلكتروني أولاً.", true);
       try {
         await sendPasswordResetEmail(auth, mail);
-        setMsg("تم إرسال رابط تغيير كلمة المرور إلى بريدك.", false);
+        setMsg("تم إرسال رابط تعديل كلمة المرور إلى بريدك عبر Firebase.", false);
       } catch (err) {
         setMsg("تعذر الإرسال: " + (err.code || err.message), true);
       }
@@ -1908,33 +1832,14 @@
         return setMsg("اختر سؤال الأمان وأدخل إجابته لتأكيد الاستبدال.", true);
       }
 
-      if (!window.confirm("سيتم حذف بيانات الحساب القديم وحجز رقم التلميذ لإعادة استخدامه. هل تريد المتابعة؟")) return;
+      if (!window.confirm("سيتم حذف بيانات البطاقة العامة وحجز رقم التلميذ لإعادة استخدامه. هل تريد المتابعة؟")) return;
 
       try {
-        const ansHash = await sha256Hex(secAnswer);
-
-        if (ACCOUNT_PURGE_ENDPOINT) {
-          const purgeRes = await callAccountPurgeEndpoint({
-            mode: "forgot_email_delete",
-            schoolNum,
-            teacherPin,
-            studyLevel,
-            studentNumber: studentNumInput,
-            securityQuestion: secQuestion,
-            securityAnswerHash: ansHash
-          });
-          if (purgeRes?.ok) {
-            setMsg("تم التحقق وحذف الحساب القديم وحجز رقم التلميذ بنجاح.", false);
-            showToast("تم حجز رقم التلميذ");
-            return;
-          }
-          return setMsg(purgeRes?.message || "تعذر التحقق أو حذف الحساب القديم من الخادم.", true);
-        }
-
+        await sha256Hex(secAnswer);
         const publicDocId = `${sanitizeCounterPart(schoolNum)}_${sanitizeCounterPart(teacherPin)}_${sanitizeCounterPart(studyLevel)}_${studentNumInput}`;
         await deletePublicCardDoc(publicDocId);
         setMsg(
-          "قواعد Firestore تمنع حذف parent_cards وحجز الرقم بدون تسجيل دخول. اربط ACCOUNT_PURGE_ENDPOINT بدالة Cloud Function للتحقق من سؤال الأمان وحذف الحساب نهائياً.",
+          "تمت إزالة البطاقة العامة. أما حذف parent_cards وحجز الرقم نهائياً بدون تسجيل دخول فيتطلب صلاحيات خادم أو قواعد Firestore مخصصة.",
           true
         );
       } catch (err) {
@@ -2190,7 +2095,6 @@
         renderExtraContactInputs("gear-whatsapp-extras", "whatsapp", extraWhatsapps);
         renderExtraContactInputs("gear-email-extras", "email", extraEmails);
         applyCardToMainView(cardPayload);
-        await syncGitHubJson(cardPayload).catch(() => false);
         setMsg("تم حفظ جميع المعلومات بنجاح.", false);
         showToast("تم حفظ جميع المعلومات");
       } catch (err) {
@@ -2211,7 +2115,6 @@
       const numInt = parseStudentNumberInt(studentNum);
 
       try {
-        await deleteGitHubJson({ schoolNum, teacherPin, studyLevel, studentNum, parentUid: uid }).catch(() => {});
         const snap = await getDocs(query(collection(db, "parent_cards"), where("parentUid", "==", uid))).catch(() => null);
         if (snap) await Promise.allSettled(snap.docs.map((d) => deleteDoc(doc(db, "parent_cards", d.id))));
         if (numInt >= 1) {
