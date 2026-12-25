@@ -793,7 +793,7 @@
             </div>
 
             <div class="settings-repo-group danger" style="margin-top:10px; margin-bottom:0;">
-              <div class="settings-repo-head">حذف الحساب نهائياً ومسح كل معلوماته</div>
+              <div class="settings-repo-head">حذف الحساب نهائياً ومسح كل معلوماته (بدون حجز رقم التلميذ)</div>
               <button id="parent-delete-account-btn" type="button" class="auth-delete-btn">
                 حذف الحساب نهائياً ومسح كل معلوماته
               </button>
@@ -829,9 +829,55 @@
           <button id="parent-login-submit" class="auth-submit-btn" type="submit">دخول</button>
 
           <div class="recovery-box">
-            <button id="toggle-recovery-btn" class="recovery-toggle-btn" type="button">نسيت كلمة المرور؟ استرجاع الحساب</button>
+            <button id="toggle-recovery-btn" class="recovery-toggle-btn" type="button">نسيت كلمة المرور؟ أو حذف حساب قديم وحجز رقم التلميذ</button>
             <div id="recovery-fields" class="recovery-fields">
-              <button id="send-reset-btn" type="button" class="auth-submit-btn" style="padding:9px; font-size:12.5px;">إرسال رابط تغيير كلمة المرور</button>
+              <button id="send-reset-btn" type="button" class="auth-submit-btn" style="padding:9px; font-size:12.5px; margin-bottom:10px;">إرسال رابط تغيير كلمة المرور</button>
+
+              <div class="settings-repo-group danger" style="margin-bottom:0;">
+                <div class="settings-repo-head">حذف حساب قديم (نسيان البريد) وحجز رقم التلميذ</div>
+                <div class="profile-grid">
+                  <div>
+                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">البريد القديم</label>
+                    <input id="forgot-old-email" type="email" dir="ltr" placeholder="old@email.com" />
+                  </div>
+                  <div>
+                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم المدرسة</label>
+                    <input id="forgot-school-num" type="text" dir="ltr" />
+                  </div>
+                  <div>
+                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم PIN</label>
+                    <input id="forgot-teacher-pin" type="text" inputmode="numeric" dir="ltr" placeholder="1" />
+                  </div>
+                </div>
+                <div class="profile-grid">
+                  <div>
+                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">المستوى الدراسي</label>
+                    <select id="forgot-study-level">
+                      <option value="تحضيري">تحضيري</option>
+                      <option value="السنة الأولى">السنة الأولى</option>
+                      <option value="السنة الثانية">السنة الثانية</option>
+                      <option value="السنة الثالثة">السنة الثالثة</option>
+                      <option value="السنة الرابعة">السنة الرابعة</option>
+                      <option value="السنة الخامسة">السنة الخامسة</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">الاسم</label>
+                    <input id="forgot-first-name" type="text" placeholder="الاسم" />
+                  </div>
+                  <div>
+                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">اللقب</label>
+                    <input id="forgot-last-name" type="text" placeholder="اللقب" />
+                  </div>
+                </div>
+                <div class="auth-field" style="margin-bottom:8px;">
+                  <label style="font-size:11px;font-weight:800;">رقم التلميذ (اختياري للتأكيد)</label>
+                  <input id="forgot-student-num" type="text" dir="ltr" placeholder="مثال: 1" />
+                </div>
+                <button id="forgot-email-delete-btn" type="button" class="auth-delete-btn">
+                  حذف الحساب القديم وحجز رقم التلميذ
+                </button>
+              </div>
             </div>
           </div>
         </form>
@@ -1076,6 +1122,7 @@
     const GH_REPO = "wadiaa-server-files";
     const GH_FOLDER_PATH = "pdfs";
     const GH_SYNC_PROXY_URL = "";
+    const ACCOUNT_PURGE_ENDPOINT = "";
     const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
     const WADIAA_SECRET = "wadiaa-qr-secret-2026";
     const STUDY_LEVELS = [
@@ -1413,7 +1460,7 @@
     el("gear-gender")?.addEventListener("change", (e) => applyCardRoleTitle(e.target.value));
     el("signup-gender")?.addEventListener("change", (e) => applyCardRoleTitle(e.target.value));
 
-    ["parent-teacher-pin", "parent-signup-pin"].forEach((id) => {
+    ["parent-teacher-pin", "parent-signup-pin", "forgot-teacher-pin"].forEach((id) => {
       const node = el(id);
       if (!node) return;
       node.addEventListener("blur", () => {
@@ -1589,7 +1636,7 @@
       return formatStudentNumber(allocatedInt);
     }
 
-    async function reserveStudentNumberOnDelete({ uid, schoolNum, teacherPin, studyLevel = "تحضيري", studentNum }) {
+    async function reserveStudentNumberOnForgotDelete({ uid = "", oldEmail = "", schoolNum, teacherPin, studyLevel = "تحضيري", studentNum }) {
       const cleanSchool = cleanExactCode(schoolNum) || "0";
       const cleanPin = normalizePinNumber(teacherPin) || "1";
       const cleanLevel = normalizeStudyLevel(studyLevel);
@@ -1602,7 +1649,9 @@
         teacherPin: cleanPin,
         studyLevel: cleanLevel,
         studentNumber: numInt,
-        releasedByUid: uid,
+        releasedByUid: uid || "forgot_email_flow",
+        releasedFromEmail: normalizeEmail(oldEmail),
+        reason: "forgot_email_delete",
         createdAt: serverTimestamp()
       }).catch(() => {});
     }
@@ -1776,6 +1825,16 @@
       return callGitHubSyncProxy("delete_parent_card", payload);
     }
 
+    async function callAccountPurgeEndpoint(payload) {
+      if (!ACCOUNT_PURGE_ENDPOINT) return false;
+      const res = await fetch(ACCOUNT_PURGE_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).catch(() => null);
+      return Boolean(res && res.ok);
+    }
+
     function openSettingsModal() {
       if (isPublicCardMode && !auth.currentUser) {
         showToast("وضع القراءة العامة: سجّل دخول صاحب الحساب للتعديل");
@@ -1847,6 +1906,96 @@
         setMsg("تم إرسال رابط تغيير كلمة المرور إلى بريدك.", false);
       } catch (err) {
         setMsg("تعذر الإرسال: " + (err.code || err.message), true);
+      }
+    });
+
+    el("forgot-email-delete-btn")?.addEventListener("click", async () => {
+      clearMsgs();
+      const oldEmail = normalizeEmail(el("forgot-old-email")?.value);
+      const schoolNum = cleanExactCode(el("forgot-school-num")?.value);
+      const teacherPin = normalizePinNumber(el("forgot-teacher-pin")?.value);
+      const studyLevel = normalizeStudyLevel(el("forgot-study-level")?.value);
+      const firstName = (el("forgot-first-name")?.value || "").trim();
+      const lastName = (el("forgot-last-name")?.value || "").trim();
+      const studentNumInput = parseStudentNumberInt(el("forgot-student-num")?.value);
+
+      if (!oldEmail || !schoolNum || !teacherPin || !firstName || !lastName) {
+        return setMsg("أدخل البريد القديم، رقم المدرسة، رقم PIN، المستوى الدراسي، الاسم واللقب.", true);
+      }
+
+      if (!window.confirm("سيتم حذف بيانات الحساب القديم وحجز رقم التلميذ لإعادة استخدامه. هل تريد المتابعة؟")) return;
+
+      try {
+        const qSnap = await getDocs(
+          query(
+            collection(db, "parent_cards"),
+            where("schoolNum", "==", schoolNum),
+            where("teacherPin", "==", teacherPin)
+          )
+        );
+
+        const matchedDocs = (qSnap?.docs || []).filter((d) => {
+          const row = d.data() || {};
+          const rowEmail = normalizeEmail(row.parentEmail || row.contacts?.email || "");
+          const rowLevel = normalizeStudyLevel(row.studyLevel ?? row.classNum ?? row.student?.studyLevel);
+          const rowFirst = (row.student?.firstName || "").trim();
+          const rowLast = (row.student?.lastName || "").trim();
+          const rowStudentNum = parseStudentNumberInt(row.studentNumber ?? row.studentNum);
+
+          const emailMatch = rowEmail === oldEmail;
+          const levelMatch = rowLevel === studyLevel;
+          const nameMatch = rowFirst === firstName && rowLast === lastName;
+          const studentMatch = studentNumInput ? rowStudentNum === studentNumInput : true;
+          return emailMatch && levelMatch && nameMatch && studentMatch;
+        });
+
+        if (!matchedDocs.length) {
+          return setMsg("لم يتم العثور على حساب مطابق للبيانات المدخلة.", true);
+        }
+
+        const firstRow = matchedDocs[0].data() || {};
+        const resolvedStudentNum = studentNumInput || parseStudentNumberInt(firstRow.studentNumber ?? firstRow.studentNum);
+        const targetUid = firstRow.parentUid || "";
+
+        if (resolvedStudentNum >= 1) {
+          await reserveStudentNumberOnForgotDelete({
+            uid: targetUid,
+            oldEmail,
+            schoolNum,
+            teacherPin,
+            studyLevel,
+            studentNum: resolvedStudentNum
+          });
+        }
+
+        await Promise.allSettled(matchedDocs.map((d) => deleteDoc(doc(db, "parent_cards", d.id))));
+        await deleteGitHubJson({
+          schoolNum,
+          teacherPin,
+          studyLevel,
+          studentNum: resolvedStudentNum ? String(resolvedStudentNum) : "",
+          parentUid: targetUid
+        }).catch(() => {});
+
+        const purgedAuth = await callAccountPurgeEndpoint({
+          mode: "forgot_email_delete",
+          oldEmail,
+          schoolNum,
+          teacherPin,
+          studyLevel,
+          studentNumber: resolvedStudentNum,
+          parentUid: targetUid
+        });
+
+        setMsg(
+          purgedAuth
+            ? "تم حذف الحساب القديم وحجز رقم التلميذ بنجاح."
+            : "تم حذف بطاقة التلميذ وحجز رقمه. (لحذف حساب Auth القديم نهائياً، اربط ACCOUNT_PURGE_ENDPOINT بـ Cloud Function).",
+          false
+        );
+        showToast("تم حجز رقم التلميذ");
+      } catch (err) {
+        setMsg("تعذر تنفيذ الحذف: " + (err.code || err.message), true);
       }
     });
 
@@ -1993,8 +2142,9 @@
         let studentNum = cleanExactCode(el("gear-student-num").value);
 
         if (studentNum && (prevSchool !== schoolNum || prevPin !== teacherPin || prevLevel !== studyLevel)) {
-          await reserveStudentNumberOnDelete({
+          await reserveStudentNumberOnForgotDelete({
             uid: user.uid,
+            oldEmail: email,
             schoolNum: prevSchool,
             teacherPin: prevPin,
             studyLevel: prevLevel,
@@ -2091,7 +2241,7 @@
     el("parent-delete-account-btn")?.addEventListener("click", async () => {
       const user = auth.currentUser;
       if (!user || !gearUnlockedForSession) return setMsg("أكّد كلمة السر أولاً.", true);
-      if (!window.confirm("سيتم حذف الحساب وملفاته من Firebase نهائياً وحجز رقم التلميذ للحساب التالي. هل تريد المتابعة؟")) return;
+      if (!window.confirm("سيتم حذف الحساب وملفاته وكل معلوماته نهائياً دون حجز رقم التلميذ. هل تريد المتابعة؟")) return;
 
       const uid = user.uid;
       const schoolNum = cleanExactCode(el("parent-school-num").value || el("school-num-input").value || "0");
@@ -2100,7 +2250,6 @@
       const studentNum = cleanExactCode(el("gear-student-num").value || el("student-num-input").value || "");
 
       try {
-        await reserveStudentNumberOnDelete({ uid, schoolNum, teacherPin, studyLevel, studentNum });
         await deleteGitHubJson({ schoolNum, teacherPin, studyLevel, studentNum, parentUid: uid }).catch(() => {});
         const snap = await getDocs(query(collection(db, "parent_cards"), where("parentUid", "==", uid))).catch(() => null);
         if (snap) await Promise.allSettled(snap.docs.map((d) => deleteDoc(doc(db, "parent_cards", d.id))));
@@ -2108,7 +2257,7 @@
         await deleteUser(user);
         gearUnlockedForSession = false;
         closeSettingsModal();
-        showToast("تم حذف الحساب وحجز رقمه");
+        showToast("تم حذف الحساب نهائياً");
       } catch (err) {
         if (err?.code === "auth/requires-recent-login") {
           setMsg("انتهت صلاحية الجلسة. سجّل الخروج ثم أعد الدخول وافتح الإعدادات للحذف.", true);
