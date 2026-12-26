@@ -1180,18 +1180,16 @@
       setDoc,
       deleteDoc,
       onSnapshot,
-      runTransaction,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyAlVAJaYSSJq-ezXVV2Cel6s2KAAjmecf4",
-      authDomain: "wadiaa-cloud.firebaseapp.com",
-      projectId: "wadiaa-cloud",
-      storageBucket: "wadiaa-cloud.firebasestorage.app",
-      messagingSenderId: "824172552990",
-      appId: "1:824172552990:web:4f410db4c5135b8aa89f0f",
-      measurementId: "G-S61JVLKNH1"
+      apiKey: "PUT_YOUR_API_KEY_HERE",
+      authDomain: "wadiaa-files-bbc17.firebaseapp.com",
+      projectId: "wadiaa-files-bbc17",
+      storageBucket: "wadiaa-files-bbc17.firebasestorage.app",
+      messagingSenderId: "15359736142",
+      appId: "1:15359736142:web:f154bc0cf90391819d861f"
     };
 
     const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
@@ -1226,8 +1224,8 @@
       "مرافق معتمد"
     ];
 
-    const existingApp = getApps().find((a) => a.name === "wadiaa-parent-app");
-    const app = existingApp || initializeApp(firebaseConfig, "wadiaa-parent-app");
+    const existingApp = getApps().find((a) => a.name === "wadiaa-files-app");
+    const app = existingApp || initializeApp(firebaseConfig, "wadiaa-files-app");
     const auth = getAuth(app);
     const db = getFirestore(app);
     setPersistence(auth, browserLocalPersistence).catch(() => {});
@@ -1266,10 +1264,7 @@
       const code = err?.code || "";
       const prefix = stepName ? ` [${stepName}]` : "";
       if (code === "permission-denied") {
-        return `تعذر حفظ التعديلات${prefix}: تم الرفض من قواعد Firestore (permission-denied). تأكد من مطابقة رقم المدرسة وPIN وملكية الحساب.`;
-      }
-      if (code === "failed-precondition") {
-        return `تعذر حفظ التعديلات${prefix}: شرط العداد أو الفهرس غير مكتمل (failed-precondition).`;
+        return `تعذر حفظ التعديلات${prefix}: تم الرفض من قواعد Firestore (permission-denied). تأكد من تسجيل الدخول وملكية الحساب.`;
       }
       if (code === "unavailable") {
         return `تعذر حفظ التعديلات${prefix}: الشبكة أو الخادم غير متاح حالياً.`;
@@ -1369,55 +1364,12 @@
       return s && p && uid ? `${s}_${p}_${uid}` : "";
     }
 
-    function normalizeLevelKey(classNum = "") {
-      const idx = STUDY_LEVELS.indexOf(String(classNum || "").trim());
-      return idx >= 0 ? `L${idx + 1}` : encodeURIComponent(String(classNum || "L0").trim());
-    }
-
-    function buildStudentCounterId(schoolNum, teacherPin, classNum) {
-      const s = String(schoolNum || "").trim();
-      const p = String(teacherPin || "").trim();
-      const l = normalizeLevelKey(classNum);
-      return `${s}_${p}_${l}`;
-    }
-
-    async function allocateUniqueStudentNumber(schoolNum, teacherPin, classNum, uid) {
-      const counterId = buildStudentCounterId(schoolNum, teacherPin, classNum);
-      const counterRef = doc(db, "student_counters", counterId);
-      return await runTransaction(db, async (tx) => {
-        const snap = await tx.get(counterRef);
-        const data = snap.exists() ? snap.data() : {};
-        const assignments = { ...(data.assignments || {}) };
-
-        if (assignments[uid] && Number(assignments[uid]) > 0) {
-          return Number(assignments[uid]);
-        }
-
-        const used = new Set(
-          Object.values(assignments)
-            .map((v) => Number(v) || 0)
-            .filter((v) => v > 0)
-        );
-        let nextNum = Math.max(1, (Number(data.lastNumber) || 0) + 1);
-        while (used.has(nextNum)) {
-          nextNum += 1;
-        }
-
-        assignments[uid] = nextNum;
-        tx.set(
-          counterRef,
-          {
-            schoolNum: String(schoolNum || "").trim(),
-            teacherPin: String(teacherPin || "").trim(),
-            classNum: String(classNum || "").trim(),
-            lastNumber: nextNum,
-            assignments,
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
-        return nextNum;
-      });
+    async function allocateLocalStudentNumber(uid) {
+      const snap = await getDoc(doc(db, "profiles", uid));
+      const existing = Number(snap.exists() ? snap.data()?.studentNumber : 0);
+      if (existing > 0) return existing;
+      const hash = Array.from(String(uid || "")).reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 9000, 1000);
+      return hash;
     }
 
     function stripSecurityFields(obj = {}) {
@@ -1850,7 +1802,7 @@
       el("app-main-screen").classList.remove("hidden-view");
 
       try {
-        const snap = await getDoc(doc(db, "public_cards", cardId));
+        const snap = await getDoc(doc(db, "profiles", cardId));
         if (!snap.exists()) {
           showToast("البطاقة غير موجودة");
           return true;
@@ -1949,7 +1901,7 @@
       if (btn) btn.disabled = true;
       try {
         const res = await signInWithEmailAndPassword(auth, email, pass);
-        const userSnap = await getDoc(doc(db, "parent_users", res.user.uid));
+        const userSnap = await getDoc(doc(db, "profiles", res.user.uid));
         if (userSnap.exists() && isAccountSuspendedDoc(userSnap.data())) {
           await signOut(auth);
           showAnnualSuspensionScreen("gate");
@@ -2005,18 +1957,22 @@
           "signup-whatsapp-extras",
           "signup-email-extras"
         ]);
+        const studentNumber = await allocateLocalStudentNumber(uid);
+        const storageFolder = buildStudentStorageFolder(firstName, lastName, studentNumber);
+        el("parent-signup-student").value = String(studentNumber);
 
-        stepName = "parent_users";
+        stepName = "profiles";
         const baseCardData = {
           uid,
+          ownerId: uid,
           parentUid: uid,
           role: "parent",
           schoolNum,
           teacherPin,
           cardId,
-          studentNumber: null,
+          studentNumber,
           classNum,
-          storageFolder: "",
+          storageFolder,
           email,
           guardianEmail: el("signup-email-input").value.trim() || email,
           firstName,
@@ -2042,24 +1998,10 @@
           securityAnswerHash,
           subscriptionSuspended: false,
           accountStatus: "active",
-          createdAt: serverTimestamp()
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
         };
-        await setDoc(doc(db, "parent_users", uid), baseCardData);
-
-        stepName = "student_counters";
-        const studentNumber = await allocateUniqueStudentNumber(schoolNum, teacherPin, classNum, uid);
-        const storageFolder = buildStudentStorageFolder(firstName, lastName, studentNumber);
-        el("parent-signup-student").value = String(studentNumber);
-
-        await setDoc(doc(db, "parent_users", uid), { studentNumber, storageFolder }, { merge: true });
-        if (cardId) {
-          stepName = "parent_cards";
-          await setDoc(
-            doc(db, "parent_cards", cardId),
-            stripSecurityFields({ ...baseCardData, studentNumber, storageFolder }),
-            { merge: true }
-          );
-        }
+        await setDoc(doc(db, "profiles", uid), baseCardData, { merge: true });
 
         await sendEmailVerification(createdUser);
         setMsg(`${SAVE_SUCCESS_MESSAGE} وتم إرسال رابط التفعيل إلى بريدك (تفقد Spam).`, false);
@@ -2091,26 +2033,18 @@
       const uid = user.uid;
       const newCardId = buildCardId(schoolNum, teacherPin, uid);
       btn.disabled = true;
-      let stepName = "parent_users (قراءة)";
+      let stepName = "profiles (قراءة)";
       try {
-        const prevSnap = await getDoc(doc(db, "parent_users", uid));
+        const prevSnap = await getDoc(doc(db, "profiles", uid));
         const prevData = prevSnap.exists() ? prevSnap.data() : {};
         if (isAccountSuspendedDoc(prevData)) {
           setMsg(SUSPENSION_REASON, true);
           return;
         }
 
-        const prevCardId = prevData.cardId || buildCardId(prevData.schoolNum, prevData.teacherPin, uid);
-        const scopeChanged =
-          String(prevData.schoolNum || "").trim() !== schoolNum ||
-          String(prevData.teacherPin || "").trim() !== teacherPin ||
-          String(prevData.classNum || "").trim() !== classNum ||
-          !(Number(prevData.studentNumber) > 0);
-
-        stepName = "student_counters";
-        const studentNumber = scopeChanged
-          ? await allocateUniqueStudentNumber(schoolNum, teacherPin, classNum, uid)
-          : Number(prevData.studentNumber);
+        const studentNumber = Number(prevData.studentNumber) > 0
+          ? Number(prevData.studentNumber)
+          : await allocateLocalStudentNumber(uid);
         el("gear-student-num").value = String(studentNumber);
 
         const firstName = el("gear-first-name").value.trim();
@@ -2126,6 +2060,7 @@
 
         const payload = {
           uid,
+          ownerId: uid,
           parentUid: uid,
           role: "parent",
           schoolNum,
@@ -2158,26 +2093,8 @@
           updatedAt: serverTimestamp()
         };
 
-        const cleanCardPayload = stripSecurityFields(payload);
-        const publicCardPayload = buildPublicCardPayload(payload);
-
-        stepName = "parent_users";
-        await setDoc(doc(db, "parent_users", uid), payload, { merge: true });
-
-        stepName = "parent_cards";
-        await setDoc(doc(db, "parent_cards", newCardId), cleanCardPayload, { merge: true });
-
-        await user.reload().catch(() => {});
-        if (user.emailVerified) {
-          stepName = "public_cards";
-          await setDoc(doc(db, "public_cards", newCardId), publicCardPayload, { merge: true });
-        }
-
-        if (prevCardId && prevCardId !== newCardId) {
-          stepName = "حذف البطاقة القديمة";
-          await safeDeleteDoc("parent_cards", prevCardId);
-          await safeDeleteDoc("public_cards", prevCardId);
-        }
+        stepName = "profiles";
+        await setDoc(doc(db, "profiles", uid), payload, { merge: true });
 
         applyCardDataToUI({ ...prevData, ...payload });
         setMsg(SAVE_SUCCESS_MESSAGE, false);
@@ -2208,7 +2125,7 @@
       if (!user) return;
       await user.reload();
       if (user.emailVerified) {
-        const snap = await getDoc(doc(db, "parent_users", user.uid));
+        const snap = await getDoc(doc(db, "profiles", user.uid));
         applyUserScreenState(user, snap.exists() ? snap.data() : {});
       } else {
         setMsg("لم يتم تفعيل البريد بعد. تفقد صندوق Spam.", true);
@@ -2263,21 +2180,7 @@
         }
 
         const uid = user.uid;
-        const userSnap = await getDoc(doc(db, "parent_users", uid)).catch(() => null);
-        const userData = userSnap?.exists() ? userSnap.data() : {};
-        const cardId =
-          userData.cardId ||
-          buildCardId(
-            el("parent-school-num").value || userData.schoolNum,
-            el("parent-teacher-pin").value || userData.teacherPin,
-            uid
-          );
-
-        if (cardId) {
-          await safeDeleteDoc("parent_cards", cardId);
-          await safeDeleteDoc("public_cards", cardId);
-        }
-        await safeDeleteDoc("parent_users", uid);
+        await safeDeleteDoc("profiles", uid);
         await deleteUser(user);
 
         el("delete-account-password").value = "";
@@ -2326,7 +2229,7 @@
       currentAccountEmail = user.email || "";
 
       unsubscribeUserDoc = onSnapshot(
-        doc(db, "parent_users", user.uid),
+        doc(db, "profiles", user.uid),
         (snap) => {
           const data = snap.exists() ? snap.data() : {};
           applyUserScreenState(user, data);
