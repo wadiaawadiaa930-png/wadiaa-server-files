@@ -1227,6 +1227,7 @@
       setDoc,
       deleteDoc,
       onSnapshot,
+      runTransaction,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
@@ -1485,12 +1486,69 @@
       return s && p && uid ? `${s}_${p}_${uid}` : "";
     }
 
-    async function allocateLocalStudentNumber(uid) {
-      const snap = await getDoc(doc(db, "profiles", uid));
-      const existing = Number(snap.exists() ? snap.data()?.studentNumber : 0);
-      if (existing > 0) return existing;
-      const hash = Array.from(String(uid || "")).reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) % 9000, 1000);
-      return hash;
+    function buildCounterId(schoolNum, teacherPin) {
+      const s = String(schoolNum || "").trim();
+      const p = String(teacherPin || "").trim();
+      return s && p ? `${s}_${p}` : "";
+    }
+
+    async function allocateSequentialStudentNumber(uid, schoolNum, teacherPin) {
+      if (!uid) throw new Error("MISSING_UID");
+
+      const cleanSchool = String(schoolNum || "").trim();
+      const cleanPin = String(teacherPin || "").trim();
+      const counterId = buildCounterId(cleanSchool, cleanPin);
+      if (!counterId) {
+        throw new Error("MISSING_SCHOOL_OR_PIN");
+      }
+
+      const profileRef = doc(db, "profiles", uid);
+      const counterRef = doc(db, "student_counters", counterId);
+
+      return await runTransaction(db, async (transaction) => {
+        const profileSnap = await transaction.get(profileRef);
+        const existingData = profileSnap.exists() ? profileSnap.data() : {};
+
+        const sameGroup =
+          String(existingData.schoolNum || "").trim() === cleanSchool &&
+          String(existingData.teacherPin || "").trim() === cleanPin;
+
+        const existingNumber = Number(existingData.studentNumber || 0);
+        if (sameGroup && existingNumber > 0) {
+          return existingNumber;
+        }
+
+        const counterSnap = await transaction.get(counterRef);
+        const currentLast = counterSnap.exists()
+          ? Number(counterSnap.data()?.lastNumber || 0)
+          : 0;
+
+        const nextNumber = currentLast + 1;
+
+        transaction.set(
+          counterRef,
+          {
+            schoolNum: cleanSchool,
+            teacherPin: cleanPin,
+            lastNumber: nextNumber,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+
+        transaction.set(
+          profileRef,
+          {
+            studentNumber: nextNumber,
+            schoolNum: cleanSchool,
+            teacherPin: cleanPin,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+
+        return nextNumber;
+      });
     }
 
     function stripSecurityFields(obj = {}) {
@@ -2095,7 +2153,9 @@
           "signup-whatsapp-extras",
           "signup-email-extras"
         ]);
-        const studentNumber = await allocateLocalStudentNumber(uid);
+
+        stepName = "student_counters (Transaction)";
+        const studentNumber = await allocateSequentialStudentNumber(uid, schoolNum, teacherPin);
         const storageFolder = buildStudentStorageFolder(firstName, lastName, studentNumber);
         const manualAddress = (el("signup-manual-address")?.value || "").trim();
         const homeMaps = (el("signup-home-maps")?.value || "").trim();
@@ -2184,9 +2244,8 @@
           return;
         }
 
-        const studentNumber = Number(prevData.studentNumber) > 0
-          ? Number(prevData.studentNumber)
-          : await allocateLocalStudentNumber(uid);
+        stepName = "student_counters (Transaction)";
+        const studentNumber = await allocateSequentialStudentNumber(uid, schoolNum, teacherPin);
         el("gear-student-num").value = String(studentNumber);
 
         const firstName = el("gear-first-name").value.trim();
