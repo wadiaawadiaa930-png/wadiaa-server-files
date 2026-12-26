@@ -477,6 +477,12 @@
     }
     .recovery-fields { display: none; margin-top: 4px; }
     .recovery-fields.open { display: block; }
+    .recovery-step-note {
+      font-size: 11.5px; font-weight: 700; color: #7f1d1d;
+      background: #fff5f5; border: 1px dashed #fca5a5;
+      border-radius: 8px; padding: 7px 9px; margin-bottom: 8px; line-height: 1.5;
+    }
+    .recovery-actions-stack { display: flex; flex-direction: column; gap: 7px; }
 
     #parent-modal-msg, #gate-modal-msg {
       margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
@@ -892,10 +898,13 @@
 
           <div class="recovery-box">
             <button id="send-reset-btn" type="button" class="auth-submit-btn" style="padding:9px; font-size:12.5px;">نسيت كلمة المرور (إرسال رابط التعديل)</button>
-            <button id="toggle-recovery-btn" type="button" class="auth-close-btn" style="width:100%; padding:9px; font-size:12.5px;">نسيان البريد وحذف / استبدال الحساب</button>
+            <button id="toggle-recovery-btn" type="button" class="auth-close-btn" style="width:100%; padding:9px; font-size:12.5px;">نسيان البريد واستبداله بإيميل جديد (حفظ البيانات)</button>
             <div id="recovery-fields" class="recovery-fields">
               <div class="settings-repo-group danger" style="margin-bottom:0;">
-                <div class="settings-repo-head">نسيان البريد: حذف الحساب القديم وحجز رقم التلميذ</div>
+                <div class="settings-repo-head">استبدال الإيميل القديم بإيميل جديد وتفعيله</div>
+                <div class="recovery-step-note">
+                  1) أدخل بيانات الحساب القديم وسؤال الأمان. 2) أدخل الإيميل الجديد واضغط «إرسال رابط التفعيل للإيميل الجديد». 3) بعد الضغط على رابط Gmail، اضغط «تأكيد التفعيل وإتمام الاستبدال» لحذف القديم وحفظ كل المعلومات.
+                </div>
                 <div class="profile-grid">
                   <div>
                     <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم المدرسة</label>
@@ -907,7 +916,7 @@
                   </div>
                   <div>
                     <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ</label>
-                    <input id="forgot-student-num" type="text" dir="ltr" placeholder="مثال: 1" />
+                    <input id="forgot-student-num" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 1" />
                   </div>
                 </div>
                 <div class="profile-grid">
@@ -937,9 +946,36 @@
                   <label style="font-size:11px;font-weight:800;">إجابة سؤال الأمان</label>
                   <input id="forgot-security-answer" type="text" placeholder="أدخل الإجابة بدقة" />
                 </div>
-                <button id="forgot-email-delete-btn" type="button" class="auth-delete-btn">
-                  حذف الحساب القديم وحجز رقم التلميذ
-                </button>
+
+                <div class="auth-field" style="margin-bottom:8px;">
+                  <label style="font-size:11px;font-weight:800;">الإيميل الجديد</label>
+                  <input id="recovery-new-email" type="email" dir="ltr" placeholder="new-email@gmail.com" autocomplete="email" />
+                </div>
+                <div class="profile-grid" style="grid-template-columns:1fr 1fr; margin-bottom:8px;">
+                  <div>
+                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">كلمة مرور للإيميل الجديد</label>
+                    <div class="password-input-wrap">
+                      <input id="recovery-new-password" type="password" minlength="6" autocomplete="new-password" />
+                      <button type="button" class="toggle-pass-btn" data-target="recovery-new-password">إظهار</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">تأكيد كلمة المرور</label>
+                    <div class="password-input-wrap">
+                      <input id="recovery-new-password-confirm" type="password" minlength="6" autocomplete="new-password" />
+                      <button type="button" class="toggle-pass-btn" data-target="recovery-new-password-confirm">إظهار</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="recovery-actions-stack">
+                  <button id="recovery-send-verify-btn" type="button" class="auth-submit-btn">
+                    إرسال رابط التفعيل للإيميل الجديد
+                  </button>
+                  <button id="forgot-email-delete-btn" type="button" class="auth-submit-btn green">
+                    تأكيد التفعيل وإتمام الاستبدال (حذف القديم وحفظ البيانات)
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -1033,7 +1069,7 @@
 
             <div class="profile-grid" style="grid-template-columns:1fr 1fr; margin-top:6px;">
               <div>
-                <label for="signup-security-question" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">سؤال أمان (اختياري لاستبدال البريد)</label>
+                <label for="signup-security-question" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">سؤال أمان (لاستبدال البريد)</label>
                 <select id="signup-security-question">
                   <option value="">بدون سؤال أمان</option>
                   <option value="ما اسم جدك؟">ما اسم جدك؟</option>
@@ -1044,7 +1080,7 @@
               </div>
               <div>
                 <label for="signup-security-answer" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">إجابة سؤال الأمان</label>
-                <input id="signup-security-answer" type="text" placeholder="اختياري" />
+                <input id="signup-security-answer" type="text" placeholder="أدخل الإجابة" />
               </div>
             </div>
           </div>
@@ -1230,6 +1266,10 @@
       runTransaction,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import {
+      getFunctions,
+      httpsCallable
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-functions.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCIUnZakFSFIBM9AG_vW2gRBOKt8nzgKCs",
@@ -1277,6 +1317,8 @@
     const app = existingApp || initializeApp(firebaseConfig, "wadiaa-files-app");
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const functions = getFunctions(app, "europe-west1");
+    const replaceStudentEmailCallable = httpsCallable(functions, "replaceStudentEmailWithRecovery");
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     const el = (id) => document.getElementById(id);
@@ -1292,6 +1334,7 @@
     let lastDayKey = "";
     let unsubscribeUserDoc = null;
     let isDeletingAccount = false;
+    let isRecoveringEmail = false;
     let currentAccountEmail = "";
     let currentStudentPhotoDataUrl = "";
 
@@ -1385,6 +1428,9 @@
     function formatSaveError(err, fallback = "تعذر حفظ التعديلات", stepName = "") {
       const code = err?.code || "";
       const prefix = stepName ? ` [${stepName}]` : "";
+      if (err?.message && code.startsWith("functions/")) {
+        return err.message;
+      }
       if (code === "permission-denied") {
         return `تعذر حفظ التعديلات${prefix}: تم الرفض من قواعد Firestore (permission-denied). تأكد من تسجيل الدخول وملكية الحساب.`;
       }
@@ -1591,8 +1637,19 @@
       }
     }
 
+    function normalizeAnswerForHash(answer = "") {
+      return String(answer || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/\s+/g, " ");
+    }
+
     async function hashSecurityAnswer(answer = "") {
-      const normalized = String(answer || "").trim().toLowerCase();
+      const normalized = normalizeAnswerForHash(answer);
       if (!normalized || !crypto?.subtle) return "";
       const buf = new TextEncoder().encode(normalized);
       const digest = await crypto.subtle.digest("SHA-256", buf);
@@ -2196,14 +2253,28 @@
           homeMaps,
           manualAddress,
           extraContacts,
-          securityQuestion,
-          securityAnswerHash,
           subscriptionSuspended: false,
           accountStatus: "active",
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp()
         };
         await setDoc(doc(db, "profiles", uid), baseCardData, { merge: true });
+
+        if (securityQuestion && securityAnswerHash) {
+          stepName = "recovery_secrets";
+          await setDoc(
+            doc(db, "recovery_secrets", uid),
+            {
+              schoolNum,
+              teacherPin,
+              studentNumber,
+              securityQuestion,
+              securityAnswerHash,
+              updatedAt: serverTimestamp()
+            },
+            { merge: true }
+          );
+        }
 
         await sendEmailVerification(createdUser);
         setMsg(`${SAVE_SUCCESS_MESSAGE} وتم إرسال رابط التفعيل إلى بريدك (تفقد Spam).`, false);
@@ -2358,10 +2429,140 @@
 
     el("toggle-recovery-btn")?.addEventListener("click", () => {
       el("recovery-fields")?.classList.toggle("open");
+      setMsg("");
     });
 
-    el("forgot-email-delete-btn")?.addEventListener("click", () => {
-      setMsg("حذف حساب Auth القديم وحجز رقم التلميذ يتطلب Cloud Function آمنة؛ تواصل مع الإدارة أو استخدم تسجيل الدخول ثم حذف الحساب.", true);
+    function readRecoveryInputs() {
+      const schoolNum = (el("forgot-school-num")?.value || "").trim();
+      const teacherPin = (el("forgot-teacher-pin")?.value || "").trim();
+      const studentNumber = Number((el("forgot-student-num")?.value || "").trim());
+      const securityQuestion = (el("forgot-security-question")?.value || "").trim();
+      const securityAnswer = (el("forgot-security-answer")?.value || "").trim();
+      const newEmail = (el("recovery-new-email")?.value || "").trim();
+      const newPass = el("recovery-new-password")?.value || "";
+      const newPassConfirm = el("recovery-new-password-confirm")?.value || "";
+      return {
+        schoolNum,
+        teacherPin,
+        studentNumber,
+        securityQuestion,
+        securityAnswer,
+        newEmail,
+        newPass,
+        newPassConfirm
+      };
+    }
+
+    el("recovery-send-verify-btn")?.addEventListener("click", async () => {
+      const btn = el("recovery-send-verify-btn");
+      const info = readRecoveryInputs();
+      if (!info.schoolNum || !info.teacherPin || !Number.isInteger(info.studentNumber) || info.studentNumber <= 0) {
+        setMsg("أدخل رقم المدرسة ورقم PIN ورقم التلميذ القديم أولاً.", true);
+        return;
+      }
+      if (!info.securityQuestion || !info.securityAnswer) {
+        setMsg("اختر سؤال الأمان وأدخل إجابته بدقة.", true);
+        return;
+      }
+      if (!info.newEmail || !info.newPass) {
+        setMsg("أدخل الإيميل الجديد وكلمة المرور الجديدة.", true);
+        return;
+      }
+      if (info.newPass !== info.newPassConfirm) {
+        setMsg("كلمتا المرور للإيميل الجديد غير متطابقتين.", true);
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      isRecoveringEmail = true;
+      try {
+        let activeUser = auth.currentUser;
+        if (!activeUser || (activeUser.email || "").toLowerCase() !== info.newEmail.toLowerCase()) {
+          try {
+            const created = await createUserWithEmailAndPassword(auth, info.newEmail, info.newPass);
+            activeUser = created.user;
+          } catch (err) {
+            if (err?.code === "auth/email-already-in-use") {
+              const signedIn = await signInWithEmailAndPassword(auth, info.newEmail, info.newPass);
+              activeUser = signedIn.user;
+            } else {
+              throw err;
+            }
+          }
+        }
+
+        await activeUser.reload();
+        if (activeUser.emailVerified) {
+          setMsg("الإيميل الجديد مفعّل بالفعل. اضغط «تأكيد التفعيل وإتمام الاستبدال» الآن.", false);
+        } else {
+          await sendEmailVerification(activeUser);
+          setMsg("تم إرسال رابط التفعيل إلى الإيميل الجديد. افتح Gmail واضغط الرابط، ثم اضغط «تأكيد التفعيل وإتمام الاستبدال».", false);
+          showToast("تم إرسال رابط التفعيل");
+        }
+      } catch (err) {
+        setMsg(formatSaveError(err, "تعذر إرسال رابط التفعيل للإيميل الجديد"), true);
+      } finally {
+        isRecoveringEmail = false;
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    el("forgot-email-delete-btn")?.addEventListener("click", async () => {
+      const btn = el("forgot-email-delete-btn");
+      const info = readRecoveryInputs();
+
+      if (!info.schoolNum || !info.teacherPin || !Number.isInteger(info.studentNumber) || info.studentNumber <= 0) {
+        setMsg("أدخل رقم المدرسة ورقم PIN ورقم التلميذ القديم أولاً.", true);
+        return;
+      }
+      if (!info.securityQuestion || !info.securityAnswer) {
+        setMsg("اختر سؤال الأمان وأدخل إجابته بدقة.", true);
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      isRecoveringEmail = true;
+      try {
+        let activeUser = auth.currentUser;
+        if (!activeUser && info.newEmail && info.newPass) {
+          const signedIn = await signInWithEmailAndPassword(auth, info.newEmail, info.newPass);
+          activeUser = signedIn.user;
+        }
+        if (!activeUser) {
+          setMsg("أدخل الإيميل الجديد وكلمة المرور واضغط «إرسال رابط التفعيل للإيميل الجديد» أولاً.", true);
+          return;
+        }
+
+        await activeUser.reload();
+        if (!activeUser.emailVerified) {
+          setMsg("الإيميل الجديد لم يُفعّل بعد. اضغط على رابط التفعيل في Gmail (أو Spam) ثم أعد المحاولة.", true);
+          return;
+        }
+
+        const res = await replaceStudentEmailCallable({
+          schoolNum: info.schoolNum,
+          teacherPin: info.teacherPin,
+          studentNumber: info.studentNumber,
+          securityQuestion: info.securityQuestion,
+          securityAnswer: info.securityAnswer
+        });
+
+        const resultData = res?.data || {};
+        currentAccountEmail = resultData.email || activeUser.email || "";
+        const snap = await getDoc(doc(db, "profiles", activeUser.uid));
+        const profileData = snap.exists() ? snap.data() : {};
+
+        modal.classList.remove("open");
+        restoreAuthFormsToModal();
+        applyUserScreenState(activeUser, profileData);
+        setMsg("تم تفعيل الإيميل الجديد وحذف القديم مع حفظ كل معلومات التلميذ.", false);
+        showToast("تم استبدال الإيميل وحفظ البيانات");
+      } catch (err) {
+        setMsg(formatSaveError(err, "تعذر إتمام استبدال الإيميل"), true);
+      } finally {
+        isRecoveringEmail = false;
+        if (btn) btn.disabled = false;
+      }
     });
 
     el("parent-delete-account-btn")?.addEventListener("click", async () => {
@@ -2387,6 +2588,7 @@
 
         const uid = user.uid;
         await safeDeleteDoc("profiles", uid);
+        await safeDeleteDoc("recovery_secrets", uid);
         await deleteUser(user);
 
         el("delete-account-password").value = "";
@@ -2421,6 +2623,7 @@
       applyPublicReadMode(false);
 
       if (!user) {
+        if (isRecoveringEmail) return;
         gearUnlockedForSession = false;
         currentAccountEmail = "";
         setLedState("unverified");
@@ -2431,7 +2634,7 @@
         return;
       }
 
-      if (isDeletingAccount) return;
+      if (isDeletingAccount || isRecoveringEmail) return;
 
       currentAccountEmail = user.email || "";
 
